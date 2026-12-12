@@ -1,0 +1,579 @@
+// ЛУПИК — оболочка приложения (окно с банкой).
+// Показывает страницу ui/index.html, по нажатию на банку запускает движок core.sh.
+// Пароль Мака нужен один раз: при первом включении движок копируется в
+// /usr/local/lupik (его владелец — система) и добавляется разрешение запускать
+// именно этот один файл без пароля. Статус движка читаем из файла в /tmp.
+// Кнопка обновления: скачивает новую версию с GitHub, пересобирает и перезапускает (Update-Lupik.sh).
+
+import Cocoa
+import WebKit
+
+// Прозрачная полоса сверху окна: за неё можно таскать окно
+// (сама веб-страница перетаскивать окно не умеет).
+final class DragStrip: NSView {
+    // Правый край (кнопка обновления) не перехватываем: пусть кнопка получает щелчки
+    override func hitTest(_ point: NSPoint) -> NSView? {
+        let free = 64.0 * frame.width / 440.0
+        if point.x > frame.maxX - free { return nil }
+        return super.hitTest(point)
+    }
+    override var mouseDownCanMoveWindow: Bool { return true }
+    override func acceptsFirstMouse(for event: NSEvent?) -> Bool { return true }
+    override func mouseDown(with event: NSEvent) {
+        window?.performDrag(with: event)
+    }
+}
+
+final class LupikApp: NSObject, NSApplicationDelegate, NSWindowDelegate, WKScriptMessageHandler {
+
+    private var window: NSWindow!
+    private var web: WKWebView!
+    private var timer: Timer?
+    private var coreActive = false
+    private var starting = false
+    private var engine: Process?
+    private var updating = false
+    private var checking = false
+    private var updTimer: Timer?
+    private var updStarted = Date()
+    private var quitForUpdate = false
+    private var activity: NSObjectProtocol?
+    private let pid = ProcessInfo.processInfo.processIdentifier
+
+    private let installDir = "/usr/local/lupik"
+    private var installedCore: String { return installDir + "/core.sh" }
+    private var statusPath: String { return "/tmp/lupik-\(pid).status.json" }
+    private var stopPath: String { return "/tmp/lupik-\(pid).stop" }
+    private let updStatePath = "/tmp/lupik-update.state"
+    private let updLogPath = "/tmp/lupik-update.log"
+
+    // MARK: запуск приложения
+
+    func applicationDidFinishLaunching(_ notification: Notification) {
+        buildMenu()
+
+        // Не даём Маку «усыплять» приложение, когда окно свёрнуто в Dock
+        activity = ProcessInfo.processInfo.beginActivity(
+            options: ProcessInfo.ActivityOptions.userInitiatedAllowingIdleSystemSleep,
+            reason: "ЛУПИК следит за шлюзом")
+
+        let conf = WKWebViewConfiguration()
+        conf.userContentController.add(self, name: "lupik")
+        web = WKWebView(frame: NSRect(x: 0, y: 0, width: 440, height: 720), configuration: conf)
+        web.autoresizingMask = [.width, .height]
+
+        let container = NSView(frame: NSRect(x: 0, y: 0, width: 440, height: 720))
+        container.addSubview(web)
+        let strip = DragStrip(frame: NSRect(x: 0, y: 720 - 44, width: 440, height: 44))
+        strip.autoresizingMask = [.width, .minYMargin]
+        container.addSubview(strip)
+
+        window = NSWindow(contentRect: NSRect(x: 0, y: 0, width: 440, height: 720),
+                          styleMask: [.titled, .closable, .miniaturizable, .resizable, .fullSizeContentView],
+                          backing: .buffered,
+                          defer: false)
+        window.title = "ЛУПИК"
+        window.titlebarAppearsTransparent = true
+        window.titleVisibility = .hidden
+        window.backgroundColor = NSColor(calibratedRed: 0.035, green: 0.031, blue: 0.051, alpha: 1.0)
+        window.contentView = container
+        window.delegate = self
+
+        // Размер можно менять, но пропорции окна сохраняются: страница сама подгоняет масштаб
+        let size = window.frame.size
+        window.aspectRatio = size
+        window.minSize = NSSize(width: 330, height: (330.0 * size.height / size.width).rounded())
+        window.center()
+        // Запоминаем, где вы поставили окно и какого оно размера
+        window.setFrameAutosaveName("LupikMainWindow")
+
+        window.makeKeyAndOrderFront(nil)
+        NSApp.activate(ignoringOtherApps: true)
+
+        if let res = Bundle.main.resourceURL {
+            let dir = res.appendingPathComponent("ui")
+            web.loadFileURL(dir.appendingPathComponent("index.html"), allowingReadAccessTo: dir)
+        }
+
+        timer = Timer.scheduledTimer(timeInterval: 1.0, target: self, selector: #selector(poll),
+                                     userInfo: nil, repeats: true)
+    }
+
+    func applicationShouldTerminateAfterLastWindowClosed(_ sender: NSApplication) -> Bool {
+        return false
+    }
+
+    // Красный крестик не закрывает ЛУПИК, а убирает окно в Dock (шлюз продолжает работать)
+    func windowShouldClose(_ sender: NSWindow) -> Bool {
+        sender.miniaturize(nil)
+        return false
+    }
+
+    // Щелчок по значку в Dock возвращает окно
+    func applicationShouldHandleReopen(_ sender: NSApplication, hasVisibleWindows flag: Bool) -> Bool {
+        if let w = window {
+            if w.isMiniaturized { w.deminiaturize(nil) }
+            w.makeKeyAndOrderFront(nil)
+        }
+        return true
+    }
+
+    // При выходе просим движок выключиться и ждём, пока он вернёт настройки Мака
+    func applicationWillTerminate(_ notification: Notification) {
+        guard coreActive else { return }
+        FileManager.default.createFile(atPath: stopPath, contents: Data())
+        for _ in 0..<40 {
+            if let d = FileManager.default.contents(atPath: statusPath),
+               let s = String(data: d, encoding: .utf8),
+               s.contains("\"state\":\"stopped\"") || s.contains("\"state\":\"error\"") {
+                break
+            }
+            Thread.sleep(forTimeInterval: 0.1)
+        }
+    }
+
+    // MARK: кнопка в окне
+
+    func userContentController(_ userContentController: WKUserContentController,
+                               didReceive message: WKScriptMessage) {
+        guard let body = message.body as? [String: Any], let cmd = body["cmd"] as? String else { return }
+        if cmd == "start" {
+            startCore()
+        } else if cmd == "stop" {
+            stopCore()
+        } else if cmd == "hello" {
+            sendHello()
+        } else if cmd == "checkUpdate" {
+            checkUpdate()
+        } else if cmd == "applyUpdate" {
+            applyUpdate()
+        }
+    }
+
+    private func startCore() {
+        if starting { return }
+        if updating {
+            js("window.lupik.onStartError('Идёт обновление ЛУПИК. Подождите, пока окно перезапустится')")
+            return
+        }
+        try? FileManager.default.removeItem(atPath: stopPath)
+        guard let core = Bundle.main.path(forResource: "core", ofType: "sh") else {
+            js("window.lupik.onStartError('Не найден файл движка внутри приложения')")
+            return
+        }
+        starting = true
+        coreActive = true
+        let startedAt = Date()
+        DispatchQueue.global(qos: .userInitiated).async {
+            if self.helperReady(core) {
+                // Движок уже установлен и разрешён: запускаем без пароля
+                DispatchQueue.main.async {
+                    self.starting = false
+                    if let msg = self.launchViaSudo(startedAt: startedAt) {
+                        self.coreActive = false
+                        self.js("window.lupik.onStartError(" + self.jsQuote(msg) + ")")
+                    }
+                }
+            } else {
+                // Первый запуск (или движок обновился): один раз просим пароль
+                let msg = self.installAndLaunch(core)
+                DispatchQueue.main.async {
+                    self.starting = false
+                    if let m = msg {
+                        self.coreActive = false
+                        self.js("window.lupik.onStartError(" + self.jsQuote(m) + ")")
+                    }
+                }
+            }
+        }
+    }
+
+    private func stopCore() {
+        FileManager.default.createFile(atPath: stopPath, contents: Data())
+    }
+
+    // MARK: запуск движка
+
+    // Установлен ли такой же движок и разрешён ли его запуск без пароля
+    private func helperReady(_ bundled: String) -> Bool {
+        if !FileManager.default.contentsEqual(atPath: bundled, andPath: installedCore) { return false }
+        return runQuiet("/usr/bin/sudo", ["-n", "-l", installedCore]) == 0
+    }
+
+    private func runQuiet(_ path: String, _ args: [String]) -> Int32 {
+        let p = Process()
+        p.executableURL = URL(fileURLWithPath: path)
+        p.arguments = args
+        p.standardInput = FileHandle.nullDevice
+        p.standardOutput = FileHandle.nullDevice
+        p.standardError = FileHandle.nullDevice
+        do { try p.run() } catch { return -1 }
+        p.waitUntilExit()
+        return p.terminationStatus
+    }
+
+    // Запуск без пароля. Возвращает текст ошибки или nil, если всё хорошо.
+    private func launchViaSudo(startedAt: Date) -> String? {
+        let p = Process()
+        p.executableURL = URL(fileURLWithPath: "/usr/bin/sudo")
+        p.arguments = ["-n", installedCore, String(pid)]
+        p.standardInput = FileHandle.nullDevice
+        p.standardOutput = FileHandle.nullDevice
+        p.standardError = FileHandle.nullDevice
+        p.terminationHandler = { [weak self] proc in
+            DispatchQueue.main.async {
+                guard let me = self else { return }
+                me.engine = nil
+                // Движок сразу завершился и ничего не написал: значит, не запустился
+                if proc.terminationStatus != 0 && !me.statusWritten(since: startedAt) {
+                    me.coreActive = false
+                    me.js("window.lupik && window.lupik.onStartError("
+                          + me.jsQuote("Не удалось запустить шлюз. Нажмите на банку ещё раз") + ")")
+                }
+            }
+        }
+        do { try p.run() } catch { return "Не удалось запустить шлюз" }
+        engine = p
+        return nil
+    }
+
+    private func statusWritten(since: Date) -> Bool {
+        guard let attrs = try? FileManager.default.attributesOfItem(atPath: statusPath),
+              let m = attrs[.modificationDate] as? Date else { return false }
+        return m >= since.addingTimeInterval(-1)
+    }
+
+    // Один раз (с паролем): кладём движок в /usr/local/lupik, разрешаем запускать
+    // только его без пароля и сразу запускаем. nil — успех, "cancel" — отмена пароля.
+    private func installAndLaunch(_ core: String) -> String? {
+        let user = NSUserName()
+        var who = "%admin"
+        if !user.isEmpty && user.range(of: "^[A-Za-z0-9._-]+$", options: .regularExpression) != nil {
+            who = user
+        }
+        let rule = who + " ALL=(root) NOPASSWD: " + installedCore
+        let steps: [String] = [
+            "/bin/mkdir -p " + installDir,
+            "/usr/sbin/chown root:wheel " + installDir,
+            "/bin/chmod 755 " + installDir,
+            "/usr/bin/install -m 755 -o root -g wheel " + shellQuote(core) + " " + installedCore,
+            "T=$(/usr/bin/mktemp /tmp/lupik-sudoers.XXXXXX)",
+            "/bin/echo " + shellQuote(rule) + " > $T",
+            "/usr/sbin/chown root:wheel $T",
+            "/bin/chmod 440 $T",
+            "/usr/sbin/visudo -c -f $T",
+            "/bin/mkdir -p /etc/sudoers.d",
+            "/bin/mv $T /etc/sudoers.d/lupik",
+            "( /bin/bash " + installedCore + " " + String(pid) + " >/dev/null 2>&1 & )"
+        ]
+        let shellCmd = steps.joined(separator: " && ")
+        let source = "do shell script \"" + appleScriptEscape(shellCmd) + "\" with administrator privileges"
+        var err: NSDictionary?
+        let script = NSAppleScript(source: source)
+        _ = script?.executeAndReturnError(&err)
+        if let e = err {
+            let code = (e["NSAppleScriptErrorNumber"] as? Int) ?? 0
+            if code == -128 { return "cancel" }
+            return "Не удалось получить права администратора"
+        }
+        return nil
+    }
+
+    // MARK: обновление программы
+
+    private var appVersion: String {
+        return (Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String) ?? "?"
+    }
+    private var appBuild: Int {
+        return Int((Bundle.main.infoDictionary?["CFBundleVersion"] as? String) ?? "0") ?? 0
+    }
+
+    // Откуда брать обновления: файл update.conf внутри приложения (REPO=владелец/репозиторий)
+    private func updateSource() -> (repo: String, branch: String)? {
+        guard let path = Bundle.main.path(forResource: "update", ofType: "conf"),
+              let text = try? String(contentsOfFile: path, encoding: .utf8) else { return nil }
+        var repo = ""
+        var branch = "main"
+        for raw in text.components(separatedBy: "\n") {
+            let line = raw.trimmingCharacters(in: .whitespacesAndNewlines)
+            if line.hasPrefix("#") { continue }
+            guard let eq = line.firstIndex(of: "=") else { continue }
+            let key = String(line[line.startIndex..<eq]).trimmingCharacters(in: .whitespaces)
+            let val = String(line[line.index(after: eq)...]).trimmingCharacters(in: .whitespaces)
+            if key == "REPO" { repo = val } else if key == "BRANCH" { branch = val }
+        }
+        if repo.range(of: "^[A-Za-z0-9._-]+/[A-Za-z0-9._-]+$", options: .regularExpression) == nil { return nil }
+        if branch.range(of: "^[A-Za-z0-9._-]+$", options: .regularExpression) == nil { return nil }
+        return (repo, branch)
+    }
+
+    // Отправить в окно объект в виде JSON: window.lupik.<fn>({...})
+    private func sendJSON(_ fn: String, _ obj: [String: Any]) {
+        guard let d = try? JSONSerialization.data(withJSONObject: obj, options: []),
+              let str = String(data: d, encoding: .utf8) else { return }
+        js("window.lupik && window.lupik." + fn + " && window.lupik." + fn + "(" + str + ")")
+    }
+
+    private func sendUpdateError(_ msg: String) {
+        sendJSON("onUpdate", ["kind": "error", "msg": msg])
+    }
+
+    // Окно открылось: сообщаем версию и, если только что обновились, результат
+    private func sendHello() {
+        sendJSON("onVersion", ["version": appVersion, "build": appBuild, "configured": updateSource() != nil])
+        guard let attrs = try? FileManager.default.attributesOfItem(atPath: updStatePath),
+              let m = attrs[.modificationDate] as? Date, Date().timeIntervalSince(m) < 180,
+              let data = FileManager.default.contents(atPath: updStatePath),
+              let text = String(data: data, encoding: .utf8) else { return }
+        let line = text.trimmingCharacters(in: .whitespacesAndNewlines)
+        if line == "done" {
+            sendJSON("onUpdate", ["kind": "done", "version": appVersion])
+            try? FileManager.default.removeItem(atPath: updStatePath)
+        } else if line.hasPrefix("fail:") {
+            sendUpdateError(String(line.dropFirst(5)))
+            try? FileManager.default.removeItem(atPath: updStatePath)
+        }
+    }
+
+    // Спрашиваем у GitHub, какая версия там лежит (маленький файл version.txt)
+    private func checkUpdate() {
+        guard let src = updateSource() else {
+            sendUpdateError("Обновления пока не настроены")
+            return
+        }
+        if checking || updating { return }
+        let stamp = String(Int(Date().timeIntervalSince1970))
+        guard let url = URL(string: "https://raw.githubusercontent.com/" + src.repo + "/" + src.branch + "/version.txt?t=" + stamp) else { return }
+        checking = true
+        var req = URLRequest(url: url, cachePolicy: .reloadIgnoringLocalAndRemoteCacheData, timeoutInterval: 12)
+        req.setValue("Lupik/" + appVersion, forHTTPHeaderField: "User-Agent")
+        URLSession.shared.dataTask(with: req) { data, resp, err in
+            DispatchQueue.main.async {
+                self.checking = false
+                if err != nil {
+                    self.sendUpdateError("Нет связи с GitHub. Проверьте интернет и VPN")
+                    return
+                }
+                guard let http = resp as? HTTPURLResponse else {
+                    self.sendUpdateError("GitHub не ответил")
+                    return
+                }
+                if http.statusCode == 404 {
+                    self.sendUpdateError("Не нашёл файл обновления на GitHub. Репозиторий должен быть публичным")
+                    return
+                }
+                if http.statusCode != 200 {
+                    self.sendUpdateError("GitHub ответил ошибкой " + String(http.statusCode))
+                    return
+                }
+                let text = String(data: data ?? Data(), encoding: .utf8) ?? ""
+                let first = text.split(whereSeparator: { $0 == "\n" || $0 == "\r" }).first.map { String($0) } ?? ""
+                let parts = first.split(separator: " ").map { String($0) }
+                if parts.count < 2 || Int(parts[1]) == nil
+                    || parts[0].range(of: "^[0-9A-Za-z.]{1,12}$", options: .regularExpression) == nil {
+                    self.sendUpdateError("Файл версии на GitHub прочитать не получилось")
+                    return
+                }
+                let build = Int(parts[1]) ?? 0
+                let kind: String = (build > self.appBuild) ? "avail" : "none"
+                let reply: [String: Any] = ["kind": kind, "version": parts[0], "build": build]
+                self.sendJSON("onUpdate", reply)
+            }
+        }.resume()
+    }
+
+    private func failUpdate(_ msg: String) {
+        try? FileManager.default.removeItem(atPath: updStatePath)
+        updating = false
+        updTimer?.invalidate()
+        updTimer = nil
+        sendUpdateError(msg)
+    }
+
+    // Скачать новую версию и передать её скрипту Update-Lupik.sh
+    private func applyUpdate() {
+        if updating { return }
+        if starting || coreActive {
+            sendUpdateError("Сначала скиньте ЛУПИК, потом обновляйте")
+            return
+        }
+        guard let src = updateSource() else {
+            sendUpdateError("Обновления пока не настроены")
+            return
+        }
+        guard let url = URL(string: "https://codeload.github.com/" + src.repo + "/zip/refs/heads/" + src.branch) else { return }
+        updating = true
+        sendJSON("onUpdate", ["kind": "progress", "text": "Скачиваю обновление…"])
+        let currentBuild = appBuild
+        var req = URLRequest(url: url, cachePolicy: .reloadIgnoringLocalAndRemoteCacheData, timeoutInterval: 30)
+        req.setValue("Lupik/" + appVersion, forHTTPHeaderField: "User-Agent")
+        URLSession.shared.downloadTask(with: req) { tmp, resp, err in
+            let fm = FileManager.default
+            var problem: String? = nil
+            var root = ""
+            var work = ""
+            if err != nil || tmp == nil {
+                problem = "Не получилось скачать обновление. Проверьте интернет и VPN"
+            } else if let http = resp as? HTTPURLResponse, http.statusCode != 200 {
+                problem = "GitHub ответил ошибкой " + String(http.statusCode)
+            } else {
+                work = NSTemporaryDirectory() + "lupik-update-" + String(Int(Date().timeIntervalSince1970))
+                let zipPath = work + "/u.zip"
+                do {
+                    try fm.createDirectory(atPath: work + "/src", withIntermediateDirectories: true, attributes: nil)
+                    try fm.moveItem(atPath: tmp!.path, toPath: zipPath)
+                } catch {
+                    problem = "Не получилось сохранить скачанный файл"
+                }
+                if problem == nil {
+                    let size = ((try? fm.attributesOfItem(atPath: zipPath))?[.size] as? NSNumber)?.intValue ?? 0
+                    if size < 10_000 || size > 60_000_000 {
+                        problem = "Скачанный архив выглядит неправильно"
+                    }
+                }
+                if problem == nil && self.runQuiet("/usr/bin/ditto", ["-x", "-k", zipPath, work + "/src"]) != 0 {
+                    problem = "Не получилось распаковать обновление"
+                }
+                if problem == nil {
+                    let kids = (try? fm.contentsOfDirectory(atPath: work + "/src")) ?? []
+                    let needed = ["main.swift", "core.sh", "Info.plist", "version.txt", "Update-Lupik.sh", "ui/index.html"]
+                    let looksLikeRoot: (String) -> Bool = { path in
+                        for f in needed {
+                            if !fm.fileExists(atPath: path + "/" + f) { return false }
+                        }
+                        return true
+                    }
+                    // GitHub кладёт файлы в одну папку; если при загрузке на сайт случайно
+                    // добавилась ещё одна вложенная папка, ищем и на уровень глубже
+                    var candidates: [String] = []
+                    for k in kids where !k.hasPrefix(".") && !k.hasPrefix("__") {
+                        let p = work + "/src/" + k
+                        candidates.append(p)
+                        let subs = (try? fm.contentsOfDirectory(atPath: p)) ?? []
+                        for j in subs where !j.hasPrefix(".") { candidates.append(p + "/" + j) }
+                    }
+                    for c in candidates where looksLikeRoot(c) { root = c; break }
+                    if root.isEmpty { problem = "В скачанном архиве нет нужных файлов" }
+                }
+                if problem == nil {
+                    let vt = (try? String(contentsOfFile: root + "/version.txt", encoding: .utf8)) ?? ""
+                    let parts = vt.split(whereSeparator: { $0 == " " || $0 == "\n" || $0 == "\r" }).map { String($0) }
+                    let newBuild = parts.count >= 2 ? (Int(parts[1]) ?? 0) : 0
+                    if newBuild <= currentBuild { problem = "Новой версии в скачанном архиве нет" }
+                }
+            }
+            let finalProblem = problem
+            let finalRoot = root
+            let finalWork = work
+            DispatchQueue.main.async {
+                if let p = finalProblem {
+                    if finalWork.contains("lupik-update-") { try? FileManager.default.removeItem(atPath: finalWork) }
+                    self.failUpdate(p)
+                    return
+                }
+                self.runUpdateScript(root: finalRoot, work: finalWork)
+            }
+        }.resume()
+    }
+
+    // Запускаем скрипт отдельно от приложения: он переживёт закрытие окна
+    private func runUpdateScript(root: String, work: String) {
+        try? FileManager.default.removeItem(atPath: updStatePath)
+        let cmd = "/usr/bin/nohup /bin/bash " + shellQuote(root + "/Update-Lupik.sh")
+            + " " + shellQuote(root) + " " + String(pid)
+            + " " + shellQuote(Bundle.main.bundlePath) + " " + shellQuote(work)
+            + " >" + shellQuote(updLogPath) + " 2>&1 </dev/null &"
+        let p = Process()
+        p.executableURL = URL(fileURLWithPath: "/bin/sh")
+        p.arguments = ["-c", cmd]
+        p.standardInput = FileHandle.nullDevice
+        p.standardOutput = FileHandle.nullDevice
+        p.standardError = FileHandle.nullDevice
+        do { try p.run() } catch {
+            failUpdate("Не получилось запустить обновление")
+            return
+        }
+        updStarted = Date()
+        sendJSON("onUpdate", ["kind": "progress", "text": "Собираю новую версию. Это около минуты…"])
+        updTimer = Timer.scheduledTimer(timeInterval: 1.0, target: self, selector: #selector(pollUpdate),
+                                        userInfo: nil, repeats: true)
+    }
+
+    // Следим за ходом скрипта: build → install (тогда закрываемся сами) / fail
+    @objc private func pollUpdate() {
+        if Date().timeIntervalSince(updStarted) > 900 {
+            failUpdate("Обновление зависло. Подробности: " + updLogPath)
+            return
+        }
+        guard let data = FileManager.default.contents(atPath: updStatePath),
+              let text = String(data: data, encoding: .utf8) else { return }
+        let line = text.trimmingCharacters(in: .whitespacesAndNewlines)
+        if line.hasPrefix("fail:") {
+            failUpdate(String(line.dropFirst(5)))
+        } else if line == "install" && !quitForUpdate {
+            quitForUpdate = true
+            sendJSON("onUpdate", ["kind": "progress", "text": "Ставлю новую версию. Окно сейчас перезапустится…"])
+            DispatchQueue.main.asyncAfter(deadline: .now() + 0.6) { NSApp.terminate(nil) }
+        }
+    }
+
+    // MARK: статус движка → окно
+
+    @objc private func poll() {
+        guard let data = FileManager.default.contents(atPath: statusPath),
+              let s = String(data: data, encoding: .utf8) else { return }
+        let t = s.trimmingCharacters(in: .whitespacesAndNewlines)
+        if t.isEmpty { return }
+        if t.contains("\"state\":\"stopped\"") || t.contains("\"state\":\"error\"") {
+            coreActive = false
+        } else {
+            coreActive = true
+        }
+        js("window.lupik && window.lupik.onStatus(" + t + ")")
+    }
+
+    private func js(_ code: String) {
+        web.evaluateJavaScript(code, completionHandler: nil)
+    }
+
+    // MARK: мелочи
+
+    private func shellQuote(_ s: String) -> String {
+        return "'" + s.replacingOccurrences(of: "'", with: "'\\''") + "'"
+    }
+
+    private func appleScriptEscape(_ s: String) -> String {
+        return s.replacingOccurrences(of: "\\", with: "\\\\")
+                .replacingOccurrences(of: "\"", with: "\\\"")
+    }
+
+    private func jsQuote(_ s: String) -> String {
+        return "'" + s.replacingOccurrences(of: "\\", with: "\\\\")
+                      .replacingOccurrences(of: "'", with: "\\'") + "'"
+    }
+
+    private func buildMenu() {
+        let mainMenu = NSMenu()
+        let appItem = NSMenuItem()
+        mainMenu.addItem(appItem)
+        let appMenu = NSMenu()
+        appMenu.addItem(NSMenuItem(title: "Убрать окно в Dock",
+                                   action: #selector(NSWindow.performClose(_:)),
+                                   keyEquivalent: "w"))
+        appMenu.addItem(NSMenuItem(title: "Свернуть",
+                                   action: #selector(NSWindow.performMiniaturize(_:)),
+                                   keyEquivalent: "m"))
+        appMenu.addItem(NSMenuItem.separator())
+        appMenu.addItem(NSMenuItem(title: "Выйти из ЛУПИК",
+                                   action: #selector(NSApplication.terminate(_:)),
+                                   keyEquivalent: "q"))
+        appItem.submenu = appMenu
+        NSApp.mainMenu = mainMenu
+    }
+}
+
+let application = NSApplication.shared
+let lupikDelegate = LupikApp()
+application.delegate = lupikDelegate
+application.setActivationPolicy(.regular)
+application.run()
