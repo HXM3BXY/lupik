@@ -81,7 +81,7 @@ html,body{width:100%;height:100%;overflow:hidden;background:var(--bg);color:var(
   background:conic-gradient(from 0deg,transparent 0 50%,var(--accent) 100%);
   -webkit-mask:radial-gradient(closest-side,transparent 0 91%,#000 92% 98%,transparent 100%);mask:radial-gradient(closest-side,transparent 0 91%,#000 92% 98%,transparent 100%)}
 #app[data-state=starting] .comet,#app[data-state=stopping] .comet{opacity:1;animation:spin 1.2s linear infinite}
-/* мягкая пульсация вокруг банки, пока шлюз работает */
+/* мягкая пульсация вокруг банки, пока туннель работает */
 .pulse{position:absolute;inset:0;pointer-events:none;opacity:0;transition:opacity .8s}
 .pulse i{position:absolute;inset:-4px;border-radius:50%;opacity:0;
   background:radial-gradient(closest-side,rgba(143,92,255,0) 72%,rgba(143,92,255,.2) 90%,rgba(143,92,255,0) 100%);
@@ -149,7 +149,7 @@ html,body{width:100%;height:100%;overflow:hidden;background:var(--bg);color:var(
 .lid .arc{position:absolute;left:0;top:0;width:232px;height:232px;animation:arcspin 160s linear infinite}
 @keyframes arcspin{to{transform:rotate(360deg)}}
 .lid .arc text{font-family:"Unb","On",sans-serif;font-weight:600;font-size:10px;fill:rgba(255,255,255,.5)}
-.lid .mark{position:absolute;left:50%;top:50%;width:122px;height:172px;margin:-86px 0 0 -61px;filter:drop-shadow(0 -1px 0 rgba(255,255,255,.2)) drop-shadow(0 8px 9px rgba(14,4,62,.55))}
+.lid .mark{position:absolute;left:50%;top:50%;width:90px;height:128px;margin:-64px 0 0 -45px;filter:drop-shadow(0 -1px 0 rgba(255,255,255,.2)) drop-shadow(0 8px 9px rgba(14,4,62,.55))}
 .lidlbl{position:absolute;left:0;right:0;top:50%;margin-top:-26px;display:flex;flex-direction:column;align-items:center;transition:opacity .35s .55s}  /* появляется, когда крышка уже почти легла */
 .bl1{font-family:"Unb","On",sans-serif;font-weight:600;font-size:19px;letter-spacing:.6px;line-height:22px;color:#fff}
 .bl1.long{font-size:17px;letter-spacing:.3px}
@@ -202,7 +202,7 @@ html,body{width:100%;height:100%;overflow:hidden;background:var(--bg);color:var(
   -webkit-backdrop-filter:blur(0px);backdrop-filter:blur(0px);
   transition:opacity .4s,-webkit-backdrop-filter .45s,backdrop-filter .45s}
 #app.sheetopen .scrim{opacity:1;pointer-events:auto;-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px)}
-.sheet{position:absolute;left:0;right:0;bottom:0;height:430px;background:#100f15;border-top:1px solid #29272f;border-radius:24px 24px 0 0;z-index:9;
+.sheet{position:absolute;left:0;right:0;bottom:0;height:448px;background:#100f15;border-top:1px solid #29272f;border-radius:24px 24px 0 0;z-index:9;
   transform:translateY(calc(100% - 56px));transition:transform .5s cubic-bezier(.2,.85,.2,1);box-shadow:0 -20px 60px rgba(0,0,0,.5)}
 #app.sheetopen .sheet{transform:translateY(0)}
 /* подсказка: при наведении закрытая плашка чуть выезжает, а стрелка покачивается */
@@ -254,7 +254,7 @@ html,body{width:100%;height:100%;overflow:hidden;background:var(--bg);color:var(
   <div class="glow"></div>
 
   <div class="top">
-    <b>ЛУПИК</b><span class="v" id="ver">v1.7</span>
+    <b>ЛУПИК</b><span class="v" id="ver">v1.8</span>
   </div>
 
   <button class="updbtn" id="updBtn" aria-label="Обновление программы"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.7 21a2 2 0 0 1-3.4 0"/></svg><i class="nd"></i></button>
@@ -297,7 +297,7 @@ html,body{width:100%;height:100%;overflow:hidden;background:var(--bg);color:var(
 
   <div class="chips">
     <div class="chip"><span class="dot" id="lVpn"></span><div class="k">VPN</div><div class="v" id="vVpn">—</div></div>
-    <div class="chip"><span class="dot" id="lPs"></span><div class="k">Приставка</div><div class="v" id="vPs">—</div></div>
+    <div class="chip"><span class="dot" id="lPs"></span><div class="k">Консоль</div><div class="v" id="vPs">—</div></div>
     <div class="chip"><span class="dot" id="lCc"></span><div class="k">Выход</div><div class="v" id="vCc">—</div></div>
   </div>
 
@@ -322,13 +322,13 @@ html,body{width:100%;height:100%;overflow:hidden;background:var(--bg);color:var(
         <div class="row"><span class="l">DNS 2</span><span class="r off" id="nDns2">— — —</span></div>
         <div class="row"><span class="l">MTU</span><span class="r off" id="nMtu">— — —</span></div>
         <div class="row"><span class="l">Прокси</span><span class="r w" id="nProxy">Не использовать</span></div>
-        <div class="note">IP-адрес, DNS и MTU на приставке выбирайте «Вручную».</div>
+        <div class="note">IP-адрес, DNS и MTU на консоли выбирайте «Вручную». MTU консоль не запоминает, вписывайте его каждый раз.</div>
       </div>
       <div id="tabHow" class="hide">
         <ol class="steps">
           <li>На PS5: <em>Настройки → Сеть → Настройки → Установить подключение к Интернету</em></li>
           <li>Выберите свою Wi-Fi сеть, нажмите <em>OPTIONS</em> и откройте <em>Расширенные настройки</em></li>
-          <li>Впишите данные с соседней вкладки «Что вписать». Везде <em>«Вручную»</em>, прокси — не использовать</li>
+          <li>Впишите данные с соседней вкладки «Что вписать». Везде <em>«Вручную»</em>, прокси — не использовать. MTU вписывайте каждый раз заново: консоль его не запоминает</li>
           <li>Закончили играть: на PS5 верните <em>«Автоматически»</em>, а здесь нажмите на банку — <em>«Скинуть лупик»</em></li>
         </ol>
       </div>
@@ -420,7 +420,7 @@ html,body{width:100%;height:100%;overflow:hidden;background:var(--bg);color:var(
   function goError(msg){setState('error');say('Сбой',msg||'Что-то пошло не так','alert')}
 
   /* ───── обновление программы ───── */
-  var U={cur:'1.7',build:0,configured:true,st:'idle',ver:'',msg:'',silent:false};
+  var U={cur:'1.8',build:0,configured:true,st:'idle',ver:'',msg:'',silent:false};
   function gatewayOn(){return ui==='starting'||ui==='running'||ui==='warn'||ui==='stopping'}
   function updRender(){
     var t=$('updT'),s=$('updS'),g=$('updGo');
@@ -487,6 +487,7 @@ html,body{width:100%;height:100%;overflow:hidden;background:var(--bg);color:var(
     },
     onUpdate:function(r){
       var wasSilent=U.silent;U.silent=false;
+      if((r.kind==='avail'||r.kind==='none')&&U.st==='work')return;
       if(r.kind==='avail'){U.st='avail';U.ver=r.version||'';updRender()}
       else if(r.kind==='none'){U.st='none';updRender()}
       else if(r.kind==='progress'){U.st='work';U.msg=r.text||'';updOpen(true)}
@@ -495,7 +496,8 @@ html,body{width:100%;height:100%;overflow:hidden;background:var(--bg);color:var(
         updOpen(true);setTimeout(function(){if(U.st==='done')updOpen(false)},7000);
       }
       else if(r.kind==='error'){
-        if(U.st==='checking'&&wasSilent){U.st='idle';updRender()}
+        if(r.silent){if(U.st==='checking')U.st='idle';updRender()}
+        else if(U.st==='checking'&&wasSilent){U.st='idle';updRender()}
         else{U.st='err';U.msg=r.msg||'';updOpen(true)}
       }
     },
@@ -512,7 +514,7 @@ html,body{width:100%;height:100%;overflow:hidden;background:var(--bg);color:var(
           if(left>0){setTimeout(function(){if(ui==='stopping')goOff()},left)}else{goOff()}
           return;
         }
-        if(ui==='starting'||ui==='running'||ui==='warn'){goError(st.msg||'Шлюз остановился. Нажмите на банку, чтобы включить снова');return}
+        if(ui==='starting'||ui==='running'||ui==='warn'){goError(st.msg||'Туннель остановился. Нажмите на банку, чтобы включить снова');return}
         return;
       }
       if(ui==='stopping')return;
@@ -520,10 +522,10 @@ html,body{width:100%;height:100%;overflow:hidden;background:var(--bg);color:var(
       if(st.state==='error'){goError(st.msg);return}
       if(st.state==='running'){
         fill(st);
-        var n=st.conns||0, up=(n>0?'Приставка подключена':'Жду приставку')+' · '+fmt(st.uptime);
-        if(!st.vpn){setState('warn');say('Нет VPN','Включите VPN — сейчас приставка идёт напрямую','warnmsg')}
-        else if(st.alert){setState('running');say('Шлюз включён',st.alert,'alert')}
-        else{setState('running');say('Шлюз включён',up)}
+        var n=st.conns||0, up=(n>0?'Консоль подключена':'Жду консоль')+' · '+fmt(st.uptime);
+        if(!st.vpn){setState('warn');say('Нет VPN','Включите VPN — сейчас консоль идёт напрямую','warnmsg')}
+        else if(st.alert){setState('running');say('Туннель включён',st.alert,'alert')}
+        else{setState('running');say('Туннель включён',up)}
       }
     },
     onStartError:function(msg){
@@ -582,7 +584,7 @@ html,body{width:100%;height:100%;overflow:hidden;background:var(--bg);color:var(
     else if(demo==='running'){ui='starting';api.onStatus(base)}
     else if(demo==='wait'){ui='starting';base.conns=0;api.onStatus(base)}
     else if(demo==='novpn'){ui='starting';base.vpn=false;base.exitIf='en0';base.conns=0;api.onStatus(base)}
-    else if(demo==='alert'){ui='starting';base.macIp='192.168.1.15';base.alert='Адрес Мака сменился! Шлюз на приставке → 192.168.1.15';api.onStatus(base)}
+    else if(demo==='alert'){ui='starting';base.macIp='192.168.1.15';base.alert='Адрес Мака сменился! Основной шлюз на консоли → 192.168.1.15';api.onStatus(base)}
     else if(demo==='error'){goError('Мак не подключён к Wi-Fi')}
     else if(demo==='sheet'){ui='starting';api.onStatus(base);sheet(true)}
     else if(demo==='how'){ui='starting';api.onStatus(base);sheet(true);document.querySelector('[data-tab=how]').click()}
@@ -601,14 +603,14 @@ html,body{width:100%;height:100%;overflow:hidden;background:var(--bg);color:var(
       setTimeout(step,900);setInterval(step,10500);
     }
     else if(demo.indexOf('upd')===0){
-      U.cur='1.7';U.ver='1.8';U.configured=(demo!=='updunconf');
+      U.cur='1.8';U.ver='1.9';U.configured=(demo!=='updunconf');
       if(demo==='updavailon'){ui='starting';api.onStatus(base)}
       if(demo==='updnone'){U.st='none'}
       else if(demo==='updavail'||demo==='updavailon'){U.st='avail'}
       else if(demo==='updwork'){U.st='work';U.msg='Собираю новую версию. Это около минуты…'}
       else if(demo==='upderr'){U.st='err';U.msg='Нет связи с GitHub. Проверьте интернет и VPN'}
       else if(demo==='updcheck'){U.st='checking'}
-      else if(demo==='upddone'){U.st='done';U.cur='1.8'}
+      else if(demo==='upddone'){U.st='done';U.cur='1.9'}
       updOpen(true);
     }
     var tm=(location.hash.match(/[&#]t=([0-9.]+)/)||[])[1];

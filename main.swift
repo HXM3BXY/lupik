@@ -34,6 +34,8 @@ final class LupikApp: NSObject, NSApplicationDelegate, NSWindowDelegate, WKScrip
     private var engine: Process?
     private var updating = false
     private var checking = false
+    private var pollTicks = 0
+    private var lastAutoCheck = Date.distantPast
     private var updTimer: Timer?
     private var updStarted = Date()
     private var quitForUpdate = false
@@ -50,6 +52,17 @@ final class LupikApp: NSObject, NSApplicationDelegate, NSWindowDelegate, WKScrip
     // MARK: запуск приложения
 
     func applicationDidFinishLaunching(_ notification: Notification) {
+        // Запущено прямо из установочного окна (с диска, где нельзя ничего менять): просим сначала перетащить
+        if Bundle.main.bundlePath.hasPrefix("/Volumes/") && !FileManager.default.isWritableFile(atPath: Bundle.main.bundlePath) {
+            NSApp.activate(ignoringOtherApps: true)
+            let a = NSAlert()
+            a.messageText = "Сначала перетащите ЛУПИК в «Программы»"
+            a.informativeText = "Сейчас программа запущена прямо из установочного окна. Перетащите значок ЛУПИК на папку «Программы» рядом с ним, закройте окно и откройте ЛУПИК уже оттуда."
+            a.addButton(withTitle: "Понятно")
+            a.runModal()
+            NSApp.terminate(nil)
+            return
+        }
         buildMenu()
 
         // Не даём Маку «усыплять» приложение, когда окно свёрнуто в Dock
@@ -121,6 +134,7 @@ final class LupikApp: NSObject, NSApplicationDelegate, NSWindowDelegate, WKScrip
         if let w = window, !w.isVisible, !w.isMiniaturized {
             w.makeKeyAndOrderFront(nil)
         }
+        autoCheckUpdate()
     }
 
     private func showMainWindow() {
@@ -240,11 +254,11 @@ final class LupikApp: NSObject, NSApplicationDelegate, NSWindowDelegate, WKScrip
                 if proc.terminationStatus != 0 && !me.statusWritten(since: startedAt) {
                     me.coreActive = false
                     me.js("window.lupik && window.lupik.onStartError("
-                          + me.jsQuote("Не удалось запустить шлюз. Нажмите на банку ещё раз") + ")")
+                          + me.jsQuote("Не удалось запустить туннель. Нажмите на банку ещё раз") + ")")
                 }
             }
         }
-        do { try p.run() } catch { return "Не удалось запустить шлюз" }
+        do { try p.run() } catch { return "Не удалось запустить туннель" }
         engine = p
         return nil
     }
@@ -347,10 +361,22 @@ final class LupikApp: NSObject, NSApplicationDelegate, NSWindowDelegate, WKScrip
         }
     }
 
+    // Тихая проверка: без окон и ошибок, только красная точка, если есть новая версия
+    private func autoCheckUpdate() {
+        if updating || checking { return }
+        if Date().timeIntervalSince(lastAutoCheck) < 120 { return }
+        lastAutoCheck = Date()
+        checkUpdate(silent: true)
+    }
+
+    private func reportUpdateError(_ msg: String, _ silent: Bool) {
+        sendJSON("onUpdate", ["kind": "error", "msg": msg, "silent": silent])
+    }
+
     // Спрашиваем у GitHub, какая версия там лежит (маленький файл version.txt)
-    private func checkUpdate() {
+    private func checkUpdate(silent: Bool = false) {
         guard let src = updateSource() else {
-            sendUpdateError("Обновления пока не настроены")
+            reportUpdateError("Обновления пока не настроены", silent)
             return
         }
         if checking || updating { return }
@@ -363,19 +389,19 @@ final class LupikApp: NSObject, NSApplicationDelegate, NSWindowDelegate, WKScrip
             DispatchQueue.main.async {
                 self.checking = false
                 if err != nil {
-                    self.sendUpdateError("Нет связи с GitHub. Проверьте интернет и VPN")
+                    self.reportUpdateError("Нет связи с GitHub. Проверьте интернет и VPN", silent)
                     return
                 }
                 guard let http = resp as? HTTPURLResponse else {
-                    self.sendUpdateError("GitHub не ответил")
+                    self.reportUpdateError("GitHub не ответил", silent)
                     return
                 }
                 if http.statusCode == 404 {
-                    self.sendUpdateError("Не нашёл файл обновления на GitHub. Репозиторий должен быть публичным")
+                    self.reportUpdateError("Не нашёл файл обновления на GitHub. Репозиторий должен быть публичным", silent)
                     return
                 }
                 if http.statusCode != 200 {
-                    self.sendUpdateError("GitHub ответил ошибкой " + String(http.statusCode))
+                    self.reportUpdateError("GitHub ответил ошибкой " + String(http.statusCode), silent)
                     return
                 }
                 let text = String(data: data ?? Data(), encoding: .utf8) ?? ""
@@ -383,7 +409,7 @@ final class LupikApp: NSObject, NSApplicationDelegate, NSWindowDelegate, WKScrip
                 let parts = first.split(separator: " ").map { String($0) }
                 if parts.count < 2 || Int(parts[1]) == nil
                     || parts[0].range(of: "^[0-9A-Za-z.]{1,12}$", options: .regularExpression) == nil {
-                    self.sendUpdateError("Файл версии на GitHub прочитать не получилось")
+                    self.reportUpdateError("Файл версии на GitHub прочитать не получилось", silent)
                     return
                 }
                 let build = Int(parts[1]) ?? 0
@@ -538,6 +564,9 @@ final class LupikApp: NSObject, NSApplicationDelegate, NSWindowDelegate, WKScrip
     // MARK: статус движка → окно
 
     @objc private func poll() {
+        // тихая проверка обновлений: через несколько секунд после запуска и потом каждые 5 минут
+        pollTicks += 1
+        if pollTicks == 6 || pollTicks % 300 == 0 { autoCheckUpdate() }
         guard let data = FileManager.default.contents(atPath: statusPath),
               let s = String(data: data, encoding: .utf8) else { return }
         let t = s.trimmingCharacters(in: .whitespacesAndNewlines)

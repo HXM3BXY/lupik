@@ -83,7 +83,7 @@ get_exit_if() {
   [ -z "$i" ] && i=$(route -n get default 2>/dev/null | awk '/interface:/{print $2; exit}')
   echo "$i"
 }
-set_vpn_flag() { case "$EXIT_IF" in utun*) VPN=1 ;; *) VPN=0 ;; esac; }
+set_vpn_flag() { case "$EXIT_IF" in utun*|ipsec*|ppp*|tun*|tap*|wg*) VPN=1 ;; *) VPN=0 ;; esac; }
 
 pf_is_on()     { pfctl -s info 2>/dev/null | grep -q "Status: Enabled"; }
 anchor_rules() { pfctl -a "$ANCHOR" -s nat 2>/dev/null; }
@@ -159,7 +159,7 @@ else
 fi
 log "до запуска: forwarding=$PREV_FWD pf=$PREV_PF; Wi-Fi=$WIFI_DEV мак=$MAC_IP/$MASK приставка=$PS5_IP выход=$EXIT_IF"
 
-write_status starting "Включаю шлюз"
+write_status starting "Включаю туннель"
 CHANGED=1
 pfctl -a "$OLD_ANCHOR" -F all >/dev/null 2>&1
 sysctl -w net.inet.ip.forwarding=1 >/dev/null 2>&1
@@ -188,7 +188,7 @@ tick() {
   fi
 
   if [ "$MAC_IP" != "$SHOWN_GW" ]; then
-    ALERT="Адрес Мака сменился! Шлюз на приставке → ${MAC_IP}"
+    ALERT="Адрес Мака сменился! Основной шлюз на консоли → ${MAC_IP}"
   else
     ALERT=""
   fi

@@ -26,41 +26,58 @@ for f in main.swift core.sh Info.plist AppIcon.icns ui/index.html; do
   [ -e "$f" ] || fail "В обновлении нет файла $f"
 done
 
-# 1) Есть ли компилятор (его ставили при первой сборке)
-if ! xcode-select -p >/dev/null 2>&1 || ! xcrun --find swiftc >/dev/null 2>&1; then
-  fail "Нет инструментов Apple для сборки. Запустите Build-Lupik.command вручную"
-fi
-
-# 2) Сборка во временной папке: сразу для Intel и Apple Silicon
-say "build"
 B="$SRC/build"; rm -rf "$B"; mkdir -p "$B"
 LOGF="$B/errors.txt"; : > "$LOGF"
-HAVE_ARM=0; HAVE_X86=0
-swiftc -O -target arm64-apple-macos12.0 -o "$B/L-arm64" main.swift >>"$LOGF" 2>&1 && HAVE_ARM=1
-swiftc -O -target x86_64-apple-macos12.0 -o "$B/L-x86" main.swift >>"$LOGF" 2>&1 && HAVE_X86=1
+APP=""
 
-APP="$B/ЛУПИК.app"
-mkdir -p "$APP/Contents/MacOS" "$APP/Contents/Resources"
-if [ "$HAVE_ARM" = 1 ] && [ "$HAVE_X86" = 1 ]; then
-  lipo -create "$B/L-arm64" "$B/L-x86" -output "$APP/Contents/MacOS/Lupik" >>"$LOGF" 2>&1 || fail "Не получилось склеить сборку"
-elif [ "$HAVE_ARM" = 1 ]; then
-  cp "$B/L-arm64" "$APP/Contents/MacOS/Lupik"
-elif [ "$HAVE_X86" = 1 ]; then
-  cp "$B/L-x86" "$APP/Contents/MacOS/Lupik"
-else
-  swiftc -O -o "$APP/Contents/MacOS/Lupik" main.swift >>"$LOGF" 2>&1 || {
-    cp "$LOGF" /tmp/lupik-update-errors.txt 2>/dev/null
-    fail "Новая версия не собралась. Старая осталась как была. Текст ошибки: /tmp/lupik-update-errors.txt"
-  }
+# 1) Если рядом лежит готовая сборка (её делает GitHub), берём её: ничего собирать не нужно
+if [ -f "dist/Lupik-app.zip" ]; then
+  say "build"
+  P="$SRC/pre"; rm -rf "$P"; mkdir -p "$P"
+  if ditto -x -k "dist/Lupik-app.zip" "$P" >>"$LOGF" 2>&1 \
+     && [ -x "$P/ЛУПИК.app/Contents/MacOS/Lupik" ] && [ -f "$P/ЛУПИК.app/Contents/Info.plist" ]; then
+    WANT=$(awk 'NR==1{print $2}' version.txt 2>/dev/null)
+    HAVE=$(/usr/libexec/PlistBuddy -c "Print :CFBundleVersion" "$P/ЛУПИК.app/Contents/Info.plist" 2>/dev/null)
+    if [ -n "$WANT" ] && [ "$WANT" = "$HAVE" ]; then
+      APP="$P/ЛУПИК.app"
+      chmod +x "$APP/Contents/MacOS/Lupik" "$APP/Contents/Resources/core.sh" 2>/dev/null
+    fi
+  fi
 fi
-[ -x "$APP/Contents/MacOS/Lupik" ] || fail "После сборки нет программы"
 
-cp Info.plist "$APP/Contents/Info.plist"
-cp AppIcon.icns "$APP/Contents/Resources/AppIcon.icns"
-cp core.sh "$APP/Contents/Resources/core.sh"
-[ -f update.conf ] && cp update.conf "$APP/Contents/Resources/update.conf"
-cp -R ui "$APP/Contents/Resources/ui"
-chmod +x "$APP/Contents/Resources/core.sh" "$APP/Contents/MacOS/Lupik"
+if [ -z "$APP" ]; then
+  # 2) Готовой сборки нет: собираем сами (нужны инструменты Apple, их ставили при первой сборке)
+  if ! xcode-select -p >/dev/null 2>&1 || ! xcrun --find swiftc >/dev/null 2>&1; then
+    fail "На этом Маке нет инструментов Apple для сборки. Скачайте свежий установочный файл с GitHub"
+  fi
+  say "build"
+  HAVE_ARM=0; HAVE_X86=0
+  swiftc -O -target arm64-apple-macos12.0 -o "$B/L-arm64" main.swift >>"$LOGF" 2>&1 && HAVE_ARM=1
+  swiftc -O -target x86_64-apple-macos12.0 -o "$B/L-x86" main.swift >>"$LOGF" 2>&1 && HAVE_X86=1
+
+  APP="$B/ЛУПИК.app"
+  mkdir -p "$APP/Contents/MacOS" "$APP/Contents/Resources"
+  if [ "$HAVE_ARM" = 1 ] && [ "$HAVE_X86" = 1 ]; then
+    lipo -create "$B/L-arm64" "$B/L-x86" -output "$APP/Contents/MacOS/Lupik" >>"$LOGF" 2>&1 || fail "Не получилось склеить сборку"
+  elif [ "$HAVE_ARM" = 1 ]; then
+    cp "$B/L-arm64" "$APP/Contents/MacOS/Lupik"
+  elif [ "$HAVE_X86" = 1 ]; then
+    cp "$B/L-x86" "$APP/Contents/MacOS/Lupik"
+  else
+    swiftc -O -o "$APP/Contents/MacOS/Lupik" main.swift >>"$LOGF" 2>&1 || {
+      cp "$LOGF" /tmp/lupik-update-errors.txt 2>/dev/null
+      fail "Новая версия не собралась. Старая осталась как была. Текст ошибки: /tmp/lupik-update-errors.txt"
+    }
+  fi
+  [ -x "$APP/Contents/MacOS/Lupik" ] || fail "После сборки нет программы"
+
+  cp Info.plist "$APP/Contents/Info.plist"
+  cp AppIcon.icns "$APP/Contents/Resources/AppIcon.icns"
+  cp core.sh "$APP/Contents/Resources/core.sh"
+  [ -f update.conf ] && cp update.conf "$APP/Contents/Resources/update.conf"
+  cp -R ui "$APP/Contents/Resources/ui"
+  chmod +x "$APP/Contents/Resources/core.sh" "$APP/Contents/MacOS/Lupik"
+fi
 codesign --force --deep --sign - "$APP" >>"$LOGF" 2>&1 || fail "Не получилось подписать новую версию"
 xattr -cr "$APP" 2>/dev/null
 
