@@ -390,6 +390,12 @@ final class LupikApp: NSObject, NSApplicationDelegate, NSWindowDelegate, WKScrip
                 let kind: String = (build > self.appBuild) ? "avail" : "none"
                 let reply: [String: Any] = ["kind": kind, "version": parts[0], "build": build]
                 self.sendJSON("onUpdate", reply)
+                // красная цифра на значке в Dock, если есть новая версия (видно и при скрытом окне)
+                if kind == "avail" {
+                    NSApp.dockTile.badgeLabel = "1"
+                } else {
+                    NSApp.dockTile.badgeLabel = nil
+                }
             }
         }.resume()
     }

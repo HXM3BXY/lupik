@@ -31,14 +31,13 @@ html,body{width:100%;height:100%;overflow:hidden;background:var(--bg);color:var(
   background-image:linear-gradient(rgba(255,255,255,.028) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.028) 1px,transparent 1px);
   background-size:36px 36px;background-position:-6px 10px;
   -webkit-mask-image:radial-gradient(70% 55% at 50% 40%,#000 0,transparent 100%);mask-image:radial-gradient(70% 55% at 50% 40%,#000 0,transparent 100%)}
-.glow{position:absolute;left:50%;top:228px;width:600px;height:600px;margin:-300px 0 0 -300px;border-radius:50%;
+.glow{position:absolute;left:50%;top:234px;width:600px;height:600px;margin:-300px 0 0 -300px;border-radius:50%;
   background:radial-gradient(closest-side,var(--glow),transparent);transition:background .8s;pointer-events:none}
 
 /* шапка */
-.top{position:absolute;left:0;right:0;top:15px;height:22px;display:flex;align-items:center;justify-content:center;gap:10px;pointer-events:none}
-.top svg.bolt{width:14px;height:20px;filter:drop-shadow(0 0 6px rgba(143,92,255,.55))}
-.top b{font-family:"Unb","On",sans-serif;font-weight:600;font-size:13px;letter-spacing:3.5px}
-.top span.v{font-size:11px;color:var(--dim2);letter-spacing:.5px;margin-left:2px}
+.top{position:absolute;left:0;right:0;top:15px;height:22px;display:flex;align-items:center;justify-content:center;gap:7px;pointer-events:none}
+.top b{font-family:"Unb","On",sans-serif;font-weight:600;font-size:11px;color:var(--dim2);letter-spacing:.5px}
+.top span.v{font-size:11px;color:var(--dim2);letter-spacing:.5px}
 
 /* ───────── VPN пропал: тревога на всё окно ───────── */
 .vpnalert{position:absolute;inset:0;z-index:20;display:flex;align-items:center;justify-content:center;text-align:center;pointer-events:none;
@@ -49,7 +48,6 @@ html,body{width:100%;height:100%;overflow:hidden;background:var(--bg);color:var(
 .vpnalert .va{padding:0 18px;animation:alertblink 1.9s ease-in-out infinite}
 .vpnalert b{display:block;font-family:"Unb","On",sans-serif;font-weight:600;font-size:30px;line-height:38px;letter-spacing:-.4px;color:#ff463a;
   text-shadow:0 0 24px rgba(255,60,45,.75),0 0 5px rgba(255,130,110,.45)}
-.vpnalert b.em{font-family:"Apple Color Emoji","Noto Color Emoji",sans-serif;font-weight:400;font-size:30px;line-height:40px;letter-spacing:5px;text-indent:5px;text-shadow:none;margin:10px 0}
 .vpnalert b.big{margin-top:12px;font-size:31px;line-height:38px;color:#ff6b5d}
 @keyframes alertblink{0%,100%{opacity:1}50%{opacity:.2}}
 
@@ -78,7 +76,7 @@ html,body{width:100%;height:100%;overflow:hidden;background:var(--bg);color:var(
 .updcard .ugo.hide{display:none}
 
 /* ───────── банка ───────── */
-.stage{position:absolute;left:50%;top:112px;width:232px;height:232px;margin-left:-116px}
+.stage{position:absolute;left:50%;top:118px;width:232px;height:232px;margin-left:-116px}
 .comet{position:absolute;inset:-24px;border-radius:50%;opacity:0;transition:opacity .3s;
   background:conic-gradient(from 0deg,transparent 0 50%,var(--accent) 100%);
   -webkit-mask:radial-gradient(closest-side,transparent 0 91%,#000 92% 98%,transparent 100%);mask:radial-gradient(closest-side,transparent 0 91%,#000 92% 98%,transparent 100%)}
@@ -181,15 +179,15 @@ html,body{width:100%;height:100%;overflow:hidden;background:var(--bg);color:var(
 .btn{position:absolute;left:50%;top:50%;width:244px;height:244px;margin:-122px 0 0 -122px;border-radius:50%;border:0;padding:0;outline:0;background:none;cursor:pointer;z-index:5}
 
 /* текст под банкой */
-.cap{position:absolute;left:0;right:0;top:418px;text-align:center;font-family:"Unb","On",sans-serif;font-weight:600;font-size:24px;letter-spacing:-.3px}
+.cap{position:absolute;left:0;right:0;top:428px;text-align:center;font-family:"Unb","On",sans-serif;font-weight:600;font-size:24px;letter-spacing:-.3px}
 #app[data-state=error] .cap{color:var(--red)}
 #app[data-state=warn] .cap{color:var(--red)}
-.sub{position:absolute;left:0;right:0;margin:0 auto;width:-webkit-fit-content;width:fit-content;top:460px;max-width:384px;max-height:48px;font-size:14px;color:var(--dim);text-align:center;overflow:hidden;padding:5px 14px;border-radius:15px;border:1px solid transparent;line-height:18px}
+.sub{position:absolute;left:0;right:0;margin:0 auto;width:-webkit-fit-content;width:fit-content;top:470px;max-width:384px;max-height:48px;font-size:14px;color:var(--dim);text-align:center;overflow:hidden;padding:5px 14px;border-radius:15px;border:1px solid transparent;line-height:18px}
 .sub.alert{color:#ffb4ac;background:rgba(255,90,79,.10);border-color:rgba(255,90,79,.28)}
 .sub.warnmsg{color:#ffb4ac;background:rgba(255,90,79,.10);border-color:rgba(255,90,79,.28)}
 
 /* три лампочки */
-.chips{position:absolute;left:20px;right:20px;top:518px;display:flex;gap:8px}
+.chips{position:absolute;left:20px;right:20px;top:536px;display:flex;gap:8px}
 .chip{flex:1;min-width:0;height:58px;border-radius:15px;background:var(--s1);border:1px solid var(--line);padding:10px 12px 0 30px;position:relative;transition:border-color .25s,background .25s}
 .chip:hover{border-color:#3a3745;background:#17161d}
 .chip .k{font-size:11px;letter-spacing:1.2px;color:var(--dim);text-transform:uppercase;line-height:14px}
@@ -204,19 +202,25 @@ html,body{width:100%;height:100%;overflow:hidden;background:var(--bg);color:var(
   -webkit-backdrop-filter:blur(0px);backdrop-filter:blur(0px);
   transition:opacity .4s,-webkit-backdrop-filter .45s,backdrop-filter .45s}
 #app.sheetopen .scrim{opacity:1;pointer-events:auto;-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px)}
-.sheet{position:absolute;left:0;right:0;bottom:0;height:452px;background:#100f15;border-top:1px solid #29272f;border-radius:26px 26px 0 0;z-index:9;
-  transform:translateY(calc(100% - 78px));transition:transform .5s cubic-bezier(.2,.85,.2,1);box-shadow:0 -20px 60px rgba(0,0,0,.5)}
+.sheet{position:absolute;left:0;right:0;bottom:0;height:430px;background:#100f15;border-top:1px solid #29272f;border-radius:24px 24px 0 0;z-index:9;
+  transform:translateY(calc(100% - 56px));transition:transform .5s cubic-bezier(.2,.85,.2,1);box-shadow:0 -20px 60px rgba(0,0,0,.5)}
 #app.sheetopen .sheet{transform:translateY(0)}
 /* подсказка: при наведении закрытая плашка чуть выезжает, а стрелка покачивается */
-#app.peek:not(.sheetopen) .sheet{transform:translateY(calc(100% - 92px))}
-@keyframes chevnudge{0%,100%{transform:translateY(0)}50%{transform:translateY(-4px)}}
-#app.peek:not(.sheetopen) .head svg{color:var(--txt);animation:chevnudge 1.4s ease-in-out infinite}
-.head{position:relative;display:flex;align-items:center;justify-content:center;width:100%;height:78px;padding:26px 24px 0;border:0;border-radius:26px 26px 0 0;background:none;color:inherit;font:inherit;cursor:pointer;outline:0;text-align:center;transition:background .25s}
-.head:hover{background:rgba(255,255,255,.03)}
-.head .t{font-weight:600;font-size:16px;text-align:center}
-.head svg{position:absolute;left:50%;top:9px;width:26px;height:26px;margin-left:-13px;color:var(--dim);transition:transform .5s cubic-bezier(.2,.85,.2,1),color .2s}
-.head:hover svg{color:var(--txt)}
-#app.sheetopen .head svg{transform:rotate(180deg)}
+#app.peek:not(.sheetopen) .sheet{transform:translateY(calc(100% - 66px))}
+@keyframes chevnudge{0%,100%{transform:translateY(0)}50%{transform:translateY(-3px)}}
+.head{position:relative;display:block;width:100%;height:56px;padding:0;border:0;border-radius:24px 24px 0 0;background:none;color:inherit;font:inherit;cursor:pointer;outline:0;text-align:center}
+.head .t{position:absolute;left:0;right:0;top:27px;font-weight:600;font-size:15px;line-height:20px;text-align:center}
+.chev{position:absolute;left:50%;top:6px;width:24px;height:20px;margin-left:-12px;color:var(--dim);transition:color .25s}
+.chev svg{position:absolute;left:0;top:0;width:24px;height:20px;transition:opacity .16s,transform .4s cubic-bezier(.2,.85,.2,1)}
+/* стрелки не накладываются: одна гаснет, потом появляется другая */
+.chev .up{transition-delay:.14s}
+.chev .dn{opacity:0;transform:translateY(-6px)}
+#app.sheetopen .chev .up{opacity:0;transform:translateY(6px);transition-delay:0s}
+#app.sheetopen .chev .dn{opacity:1;transform:none;transition-delay:.14s}
+.head:hover .chev,#app.peek:not(.sheetopen) .chev{color:var(--txt)}
+#app.peek:not(.sheetopen) .chev{animation:chevnudge 1.4s ease-in-out infinite}
+.sbody{opacity:0;transition:opacity .2s}
+#app.sheetopen .sbody{opacity:1;transition:opacity .35s .12s}
 .sbody{padding:2px 24px 0}
 .seg{display:flex;padding:3px;background:var(--s2);border-radius:12px;margin-bottom:6px}
 .seg button{flex:1;height:32px;border:0;border-radius:9px;background:none;color:var(--dim);font:inherit;font-weight:500;font-size:13.5px;cursor:pointer;outline:0}
@@ -250,8 +254,7 @@ html,body{width:100%;height:100%;overflow:hidden;background:var(--bg);color:var(
   <div class="glow"></div>
 
   <div class="top">
-    <svg class="bolt" viewBox="0 0 24 34"><path d="M15.5 1 L3 19 H10.5 L8 33 L21 13 H13 Z" fill="url(#bgv)" stroke="url(#bgv)" stroke-width="2" stroke-linejoin="round"/></svg>
-    <b>ЛУПИК</b><span class="v" id="ver">v1.6</span>
+    <b>ЛУПИК</b><span class="v" id="ver">v1.7</span>
   </div>
 
   <button class="updbtn" id="updBtn" aria-label="Обновление программы"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.7 21a2 2 0 0 1-3.4 0"/></svg><i class="nd"></i></button>
@@ -298,13 +301,13 @@ html,body{width:100%;height:100%;overflow:hidden;background:var(--bg);color:var(
     <div class="chip"><span class="dot" id="lCc"></span><div class="k">Выход</div><div class="v" id="vCc">—</div></div>
   </div>
 
-  <div class="vpnalert" id="vpnAlert" aria-live="assertive"><div class="va"><b class="em">❗❗❗❗❗</b><b>ВАС ЗАДУДОСИЛ</b><b>ТОНИ ГОВНЯНО</b><b class="big">ПЕРЕПОДКЛЮЧИТЕ<br>VPN</b><b class="em">❗❗❗❗❗</b></div></div>
+  <div class="vpnalert" id="vpnAlert" aria-live="assertive"><div class="va"><b>ВАС ЗАДУДОСИЛ</b><b>ТОНИ ГОВНЯНО</b><b class="big">ПЕРЕПОДКЛЮЧИТЕ<br>VPN</b></div></div>
 
   <div class="scrim" id="scrim"></div>
   <section class="sheet" id="sheet">
     <button class="head" id="sheetHead" aria-label="Настройка PS5: открыть или закрыть">
       <span class="t">Настройка PS5</span>
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M6 15l6-6 6 6"/></svg>
+      <span class="chev"><svg class="up" viewBox="0 0 24 20" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M6 13l6-6 6 6"/></svg><svg class="dn" viewBox="0 0 24 20" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M6 7l6 6 6-6"/></svg></span>
     </button>
     <div class="sbody">
       <div class="seg">
@@ -417,7 +420,7 @@ html,body{width:100%;height:100%;overflow:hidden;background:var(--bg);color:var(
   function goError(msg){setState('error');say('Сбой',msg||'Что-то пошло не так','alert')}
 
   /* ───── обновление программы ───── */
-  var U={cur:'1.6',build:0,configured:true,st:'idle',ver:'',msg:'',silent:false};
+  var U={cur:'1.7',build:0,configured:true,st:'idle',ver:'',msg:'',silent:false};
   function gatewayOn(){return ui==='starting'||ui==='running'||ui==='warn'||ui==='stopping'}
   function updRender(){
     var t=$('updT'),s=$('updS'),g=$('updGo');
@@ -438,6 +441,17 @@ html,body{width:100%;height:100%;overflow:hidden;background:var(--bg);color:var(
     else if(U.st==='err'){t.textContent='Не получилось';s.textContent=U.msg||'Что-то пошло не так';s.className='us bad';g.textContent='Попробовать ещё раз';g.onclick=updCheck}
     else{t.textContent='Обновление';s.textContent='Версия '+U.cur;g.textContent='Проверить обновление';g.onclick=updCheck}
   }
+  /* тихая проверка: сама, без нажатия на колокольчик */
+  var lastAuto=0;
+  function updAuto(){
+    if(!U.configured||U.build===undefined)return;
+    if(U.st!=='idle'&&U.st!=='none'&&U.st!=='err'&&U.st!=='done')return;
+    lastAuto=Date.now();
+    U.silent=true;U.st='checking';
+    if(!post('checkUpdate'))U.st='idle';
+  }
+  setInterval(updAuto,15*60*1000);
+  window.addEventListener('focus',function(){if(Date.now()-lastAuto>3*60*1000)updAuto()});
   function updOpen(on){app.classList.toggle('updopen',on);if(on)updRender()}
   function updCheck(){
     if(!U.configured||U.st==='work')return;
@@ -468,7 +482,7 @@ html,body{width:100%;height:100%;overflow:hidden;background:var(--bg);color:var(
     onVersion:function(v){
       U.cur=v.version||U.cur;U.build=v.build||0;U.configured=!!v.configured;
       $('ver').textContent='v'+U.cur;
-      if(U.configured){setTimeout(function(){if(U.st==='idle'){U.silent=true;U.st='checking';if(!post('checkUpdate'))U.st='idle'}},4000)}
+      if(U.configured){setTimeout(updAuto,4000)}
       updRender();
     },
     onUpdate:function(r){
@@ -587,14 +601,14 @@ html,body{width:100%;height:100%;overflow:hidden;background:var(--bg);color:var(
       setTimeout(step,900);setInterval(step,10500);
     }
     else if(demo.indexOf('upd')===0){
-      U.cur='1.6';U.ver='1.7';U.configured=(demo!=='updunconf');
+      U.cur='1.7';U.ver='1.8';U.configured=(demo!=='updunconf');
       if(demo==='updavailon'){ui='starting';api.onStatus(base)}
       if(demo==='updnone'){U.st='none'}
       else if(demo==='updavail'||demo==='updavailon'){U.st='avail'}
       else if(demo==='updwork'){U.st='work';U.msg='Собираю новую версию. Это около минуты…'}
       else if(demo==='upderr'){U.st='err';U.msg='Нет связи с GitHub. Проверьте интернет и VPN'}
       else if(demo==='updcheck'){U.st='checking'}
-      else if(demo==='upddone'){U.st='done';U.cur='1.7'}
+      else if(demo==='upddone'){U.st='done';U.cur='1.8'}
       updOpen(true);
     }
     var tm=(location.hash.match(/[&#]t=([0-9.]+)/)||[])[1];

@@ -81,17 +81,93 @@ if pgrep -x Lupik >/dev/null 2>&1; then
   sleep 3
 fi
 
-# 5) Кладём в «Программы» (для вас, пароль не нужен) и делаем архив для друга
+# 5) Кладём в «Программы» (для вас, пароль не нужен)
 DEST="$HOME/Applications"
 mkdir -p "$DEST"
 rm -rf "${DEST:?}/$APP_NAME"
 cp -R "$APP" "$DEST/$APP_NAME" && echo "✓ ЛУПИК лежит в папке: $DEST"
 VER=$(/usr/libexec/PlistBuddy -c "Print :CFBundleShortVersionString" Info.plist 2>/dev/null)
-if [ -n "$VER" ]; then ZIPN="Lupik-v${VER}-app.zip"; else ZIPN="Lupik-app.zip"; fi
-ditto -c -k --keepParent "$APP" "$BUILD/$ZIPN" 2>/dev/null && echo "✓ архив для друга: $(pwd)/$BUILD/$ZIPN"
+
+# 6) Установочный файл для друга: открыл, перетащил ЛУПИК в «Программы», всё
+# <<DMG
+make_dmg() {
+  local OUT="$1" VOL="ЛУПИК" STAGE="$BUILD/dmg-stage" RW="$BUILD/rw.dmg" BG=""
+  rm -rf "$STAGE" "$RW" "$OUT"
+  mkdir -p "$STAGE/.background" || return 1
+  cp -R "$APP" "$STAGE/$APP_NAME" || return 1
+  ln -s /Applications "$STAGE/Applications"
+  # фон окна: два разрешения (обычное и Retina) в одном файле
+  if [ -f dmg/bg.png ] && [ -f "dmg/bg@2x.png" ] && tiffutil -cathidpicheck dmg/bg.png "dmg/bg@2x.png" -out "$STAGE/.background/bg.tiff" >/dev/null 2>&1; then
+    BG="bg.tiff"
+  elif [ -f dmg/bg.png ]; then
+    cp dmg/bg.png "$STAGE/.background/bg.png"; BG="bg.png"
+  fi
+  [ -f AppIcon.icns ] && cp AppIcon.icns "$STAGE/.VolumeIcon.icns"
+  local SZ; SZ=$(( $(du -sm "$STAGE" | awk '{print $1}') + 12 ))
+  hdiutil detach "/Volumes/$VOL" -force >/dev/null 2>&1
+  hdiutil create -srcfolder "$STAGE" -volname "$VOL" -fs HFS+ -format UDRW -size "${SZ}m" -ov "$RW" >/dev/null 2>&1 || return 1
+  local ATT DEV MNT VN
+  ATT=$(hdiutil attach -readwrite -noverify -noautoopen "$RW" 2>/dev/null) || return 1
+  DEV=$(echo "$ATT" | grep -E '^/dev/' | head -1 | awk '{print $1}')
+  MNT=$(echo "$ATT" | grep -o '/Volumes/.*$' | head -1)
+  [ -n "$DEV" ] && [ -n "$MNT" ] || return 1
+  VN=$(basename "$MNT")
+  if command -v SetFile >/dev/null 2>&1 && [ -f "$MNT/.VolumeIcon.icns" ]; then
+    SetFile -c icnC "$MNT/.VolumeIcon.icns" 2>/dev/null; SetFile -a C "$MNT" 2>/dev/null
+  fi
+  # оформление окна (Finder спросит разрешение один раз — нажмите «ОК»)
+  if [ -n "$BG" ]; then
+    osascript >/dev/null 2>&1 <<APPLESCRIPT
+tell application "Finder"
+  tell disk "$VN"
+    open
+    set current view of container window to icon view
+    set toolbar visible of container window to false
+    set statusbar visible of container window to false
+    set the bounds of container window to {200, 120, 860, 548}
+    set theViewOptions to the icon view options of container window
+    set arrangement of theViewOptions to not arranged
+    set icon size of theViewOptions to 112
+    set text size of theViewOptions to 13
+    set background picture of theViewOptions to file ".background:$BG"
+    set position of item "$APP_NAME" of container window to {170, 190}
+    set position of item "Applications" of container window to {490, 190}
+    close
+    open
+    update without registering applications
+    delay 2
+    close
+  end tell
+end tell
+APPLESCRIPT
+    [ $? -eq 0 ] || echo "  (окно установки получилось без оформления, но работать будет так же)"
+  fi
+  chmod -Rf go-w "$MNT" 2>/dev/null
+  sync; sleep 2
+  local TRY=0
+  while ! hdiutil detach "$DEV" -quiet >/dev/null 2>&1; do
+    TRY=$((TRY+1))
+    if [ "$TRY" -ge 6 ]; then hdiutil detach "$DEV" -force -quiet >/dev/null 2>&1; break; fi
+    sleep 2
+  done
+  hdiutil convert "$RW" -format UDZO -imagekey zlib-level=9 -ov -o "$OUT" >/dev/null 2>&1 || return 1
+  rm -rf "$RW" "$STAGE"
+  [ -f "$OUT" ]
+}
+# DMG>>
+if [ -n "$VER" ]; then DMGN="Lupik-v${VER}.dmg"; ZIPN="Lupik-v${VER}-app.zip"; else DMGN="Lupik.dmg"; ZIPN="Lupik-app.zip"; fi
+SHARE=""
+echo "… делаю установочный файл для друга"
+if make_dmg "$BUILD/$DMGN"; then
+  echo "✓ установочный файл для друга: $(pwd)/$BUILD/$DMGN"
+  SHARE="$BUILD/$DMGN"
+else
+  ditto -c -k --keepParent "$APP" "$BUILD/$ZIPN" 2>/dev/null && echo "✓ (установочный образ не получился) архив для друга: $(pwd)/$BUILD/$ZIPN" && SHARE="$BUILD/$ZIPN"
+fi
 
 echo
 echo "Готово! Открываю ЛУПИК."
 open "$DEST/$APP_NAME"
+[ -n "$SHARE" ] && open -R "$SHARE" 2>/dev/null
 echo
 pause_close
