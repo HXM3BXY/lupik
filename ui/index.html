@@ -23,6 +23,8 @@ document.documentElement.setAttribute("data-theme",d?"dark":"light")})();</scrip
   --txt:#f5f4f8; --dim:#8d8b98; --dim2:#5d5b68;
   --vio:#8f5cff; --vio2:#bba0ff; --amber:#ffb224; --orange:#ff8a3d; --red:#ff5a4f; --green:#3fd07a;
   --accent:#6c6a78; --glow:rgba(143,92,255,0);
+  /* цвета банки: JS переписывает их под выбранный вкус */
+  --rim:#6a3fb0; --lr0:#9e82cc; --lr1:#4c2d7f; --fa:#8e63d6; --fm:#6c44b5; --fb:#4a2494; --ed1:#42276d; --ed2:#2d1a4a; --tc0:#c6b6e1; --tc1:#5f399e; --tc2:#e4dcf1; --tc3:#55328d; --fl1:#1c0e38; --fl2:#100821; --fl3:#07040f; --hk1:#211043; --hk2:#341968; --hk3:#432085; --glr:143,92,255;
   /* цвета, которые отличаются в тёмной и светлой теме */
   --grid:rgba(255,255,255,.028); --sheet:#100f15; --sheet-line:#29272f; --card:#14131a; --card-line:#2c2a34;
   --chip-hover:#17161d; --chip-hover-line:#3a3745; --seg-on:#2b2933; --hover-soft:rgba(255,255,255,.04);
@@ -122,40 +124,40 @@ html,body{width:100%;height:100%;overflow:hidden;background:var(--bg);color:var(
 /* мягкая пульсация вокруг банки, пока туннель работает */
 .pulse{position:absolute;inset:0;pointer-events:none;opacity:0;transition:opacity .8s}
 .pulse i{position:absolute;inset:-4px;border-radius:50%;opacity:0;
-  background:radial-gradient(closest-side,rgba(143,92,255,0) 72%,rgba(143,92,255,.2) 90%,rgba(143,92,255,0) 100%);
+  background:radial-gradient(closest-side,rgba(var(--glr),0) 72%,rgba(var(--glr),.2) 90%,rgba(var(--glr),0) 100%);
   animation:ripple 4.5s cubic-bezier(.25,.5,.3,1) infinite}
 .pulse i:nth-child(2){animation-delay:1.5s}.pulse i:nth-child(3){animation-delay:3s}
 @keyframes ripple{0%{transform:scale(.97);opacity:0}18%{opacity:1}100%{transform:scale(1.8);opacity:0}}
 #app[data-state=running] .pulse,#app[data-state=warn] .pulse{opacity:1}
-#app[data-state=warn] .pulse i{animation-duration:1.6s;background:radial-gradient(closest-side,rgba(143,92,255,0) 70%,rgba(143,92,255,.34) 90%,rgba(143,92,255,0) 100%)}
+#app[data-state=warn] .pulse i{animation-duration:1.6s;background:radial-gradient(closest-side,rgba(var(--glr),0) 70%,rgba(var(--glr),.34) 90%,rgba(var(--glr),0) 100%)}
 #app[data-state=warn] .pulse i:nth-child(2){animation-delay:.55s}#app[data-state=warn] .pulse i:nth-child(3){animation-delay:1.1s}
 @keyframes spin{to{transform:rotate(360deg)}}
 @keyframes blink{50%{opacity:.35}}
 
 /* корпус банки */
 .tin{position:absolute;inset:0;border-radius:50%;
-  background:conic-gradient(from 30deg,#d8d2f0,#a69dcb 22%,#eeeafc 42%,#9188b8 68%,#d8d2f0);
+  background:conic-gradient(from 30deg,var(--tc0),var(--tc1) 22%,var(--tc2) 42%,var(--tc3) 68%,var(--tc0));
   box-shadow:0 24px 46px var(--sh-a),0 0 0 1px var(--ring-out),inset 0 0 0 1px rgba(255,255,255,.35);
   transition:box-shadow .8s}
 .floor{position:absolute;inset:13px;border-radius:50%;overflow:hidden;
-  background:radial-gradient(circle at 50% 30%,#2e1c5e 0,#170d38 58%,#0a0619 100%);
+  background:radial-gradient(circle at 50% 30%,var(--fl1) 0,var(--fl2) 58%,var(--fl3) 100%);
   box-shadow:inset 0 7px 18px rgba(0,0,0,.85),0 0 0 2px rgba(0,0,0,.45)}
 .floor svg{position:absolute;left:0;top:0;width:206px;height:206px}
-#app[data-state=running] .tin{box-shadow:0 0 0 8px rgba(143,92,255,.07),0 0 80px rgba(143,92,255,.45),0 24px 46px var(--sh-a),0 0 0 1px var(--ring-out),inset 0 0 0 1px rgba(255,255,255,.35)}
-#app[data-state=warn] .tin{box-shadow:0 0 0 8px rgba(143,92,255,.07),0 0 80px rgba(143,92,255,.5),0 24px 46px var(--sh-a),0 0 0 1px var(--ring-out),inset 0 0 0 1px rgba(255,255,255,.35)}
+#app[data-state=running] .tin{box-shadow:0 0 0 8px rgba(var(--glr),.07),0 0 80px rgba(var(--glr),.45),0 24px 46px var(--sh-a),0 0 0 1px var(--ring-out),inset 0 0 0 1px rgba(255,255,255,.35)}
+#app[data-state=warn] .tin{box-shadow:0 0 0 8px rgba(var(--glr),.07),0 0 80px rgba(var(--glr),.5),0 24px 46px var(--sh-a),0 0 0 1px var(--ring-out),inset 0 0 0 1px rgba(255,255,255,.35)}
 
 /* белый пакетик с надписью (виден, когда банка открыта) */
-.hero{position:absolute;left:50%;top:50%;width:152px;height:86px;margin:-43px 0 0 -76px;border-radius:30px;z-index:2;
+.hero{position:absolute;left:50%;top:50%;width:196px;height:76px;margin:-38px 0 0 -98px;z-index:2;
   display:flex;flex-direction:column;align-items:center;justify-content:center;
-  background:linear-gradient(180deg,#ffffff,#e5e1f2);
-  box-shadow:0 16px 28px var(--sh-b),inset 0 0 0 1px rgba(255,255,255,.95),inset 0 -8px 12px rgba(120,100,190,.2);
+  filter:drop-shadow(0 13px 12px var(--sh-b));
   transform:rotate(-7deg);opacity:0;
   transition:opacity 0s .9s}   /* в закрытой банке прячем, но только когда крышка уже легла */
-.hero::before{content:"";position:absolute;inset:6px;border-radius:24px;border:1.5px dashed rgba(90,60,190,.28)}
-.hero .hb{position:absolute;top:19px;width:10px;height:15px}
-.hero .hb.l{left:12px}.hero .hb.r{right:12px}
-.hero .h1{font-family:"Unb","On",sans-serif;font-weight:600;font-size:15.5px;letter-spacing:.5px;line-height:20px;color:#3a2294;position:relative}
-.hero .h2{font-family:"Unb","On",sans-serif;font-weight:600;font-size:25px;letter-spacing:.5px;line-height:30px;color:#6a3df0;position:relative}
+.hero .hbg{position:absolute;left:0;top:0;width:196px;height:76px;overflow:visible}
+.hero .hb{position:absolute;top:30px;width:10px;height:15px}
+.hero .hb.l{left:27px}.hero .hb.r{right:27px}
+.hero .hb path{fill:var(--hk3);stroke:var(--hk3)}
+.hero .h1{font-family:"Unb","On",sans-serif;font-weight:600;font-size:15.5px;letter-spacing:.5px;line-height:20px;color:var(--hk1);position:relative}
+.hero .h2{font-family:"Unb","On",sans-serif;font-weight:600;font-size:25px;letter-spacing:.5px;line-height:30px;color:var(--hk2);position:relative}
 /* пока крышка сдвинута — пакетик лежит в банке на месте (никуда не падает) */
 #app[data-state=starting] .hero,#app[data-state=running] .hero,#app[data-state=warn] .hero,#app[data-state=stopping] .hero{opacity:1;transition:none}
 /* СКИНУТЬ: пакетик присел и вылетел из банки влево */
@@ -168,7 +170,7 @@ html,body{width:100%;height:100%;overflow:hidden;background:var(--bg);color:var(
 }
 /* банка при пропавшем VPN: весь фиолетовый уходит в красный */
 .stage{transition:filter .6s}
-#app[data-state=warn] .stage{filter:hue-rotate(101deg) saturate(1.45) brightness(1.02)}
+#app[data-state=warn] .stage{filter:sepia(1) hue-rotate(-52deg) saturate(3.4) brightness(1.02)}
 
 /* реакция на наведение курсора на банку */
 @keyframes tremble{0%,100%{transform:translate(0,0) rotate(0) scale(1)}25%{transform:translate(-2.6px,-.8px) rotate(-1.5deg) scale(1.012)}75%{transform:translate(2.6px,-.8px) rotate(1.5deg) scale(1.012)}}
@@ -178,30 +180,33 @@ html,body{width:100%;height:100%;overflow:hidden;background:var(--bg);color:var(
 
 /* крышка */
 .lid{position:absolute;inset:0;border-radius:50%;z-index:3;transform-origin:50% 50%;
-  background:radial-gradient(120% 120% at 28% 12%,#9d72ff 0%,#5b36d2 42%,#2b1680 100%);
-  box-shadow:0 2px 0 #3b23a3,0 5px 0 #23136a,0 26px 40px var(--sh-b),inset 0 0 0 1px rgba(255,255,255,.24);
+  background:linear-gradient(140deg,var(--lr0),var(--rim) 38%,var(--lr1));
+  box-shadow:0 2px 0 var(--ed1),0 5px 0 var(--ed2),0 26px 40px var(--sh-b),inset 0 0 0 1px rgba(255,255,255,.3);
   transition:transform .9s cubic-bezier(.45,.05,.2,1),box-shadow .6s}
-.lid::before{content:"";position:absolute;inset:12px;border-radius:50%;border:2px solid rgba(255,255,255,.2);box-shadow:inset 0 0 0 6px rgba(0,0,0,.1)}
+.lid::before{content:"";position:absolute;inset:11px;border-radius:50%;
+  background:radial-gradient(120% 120% at 28% 12%,var(--fa) 0%,var(--fm) 45%,var(--fb) 100%);
+  box-shadow:inset 0 0 0 2px rgba(255,255,255,.3),inset 0 7px 16px rgba(255,255,255,.16),inset 0 -9px 16px rgba(0,0,0,.2)}
 .lid::after{content:"";position:absolute;inset:0;border-radius:50%;pointer-events:none;
   background:linear-gradient(118deg,transparent 36%,rgba(255,255,255,.17) 46%,transparent 55%)}
 .lid .arc{position:absolute;left:0;top:0;width:232px;height:232px;animation:arcspin 160s linear infinite}
 @keyframes arcspin{to{transform:rotate(360deg)}}
-.lid .arc text{font-family:"Unb","On",sans-serif;font-weight:600;font-size:10px;fill:rgba(255,255,255,.5)}
-.lid .mark{position:absolute;left:50%;top:50%;width:90px;height:128px;margin:-64px 0 0 -45px;filter:drop-shadow(0 -1px 0 rgba(255,255,255,.2)) drop-shadow(0 8px 9px rgba(14,4,62,.55))}
+.lid .arc text{font-family:"Unb","On",sans-serif;font-weight:600;font-size:10.5px;fill:rgba(255,255,255,.88)}
+.lid .mark{position:absolute;left:50%;top:50%;width:90px;height:128px;margin:-64px 0 0 -45px;filter:drop-shadow(0 8px 9px rgba(0,0,0,.18))}
+.lid .mark path{fill:rgba(255,255,255,.2);stroke:rgba(255,255,255,.2)}
 .lidlbl{position:absolute;left:0;right:0;top:50%;margin-top:-26px;display:flex;flex-direction:column;align-items:center;transition:opacity .35s .55s}  /* появляется, когда крышка уже почти легла */
-.bl1{font-family:"Unb","On",sans-serif;font-weight:600;font-size:19px;letter-spacing:.6px;line-height:22px;color:#fff}
+.bl1{font-family:"Unb","On",sans-serif;font-weight:600;font-size:19px;letter-spacing:.6px;line-height:22px;color:#fff;text-shadow:0 2px 6px rgba(0,0,0,.3)}
 .bl1.long{font-size:17px;letter-spacing:.3px}
-.bl2{font-family:"Unb","On",sans-serif;font-weight:600;font-size:30px;letter-spacing:.6px;line-height:34px;color:#fff}
+.bl2{font-family:"Unb","On",sans-serif;font-weight:600;font-size:30px;letter-spacing:.6px;line-height:34px;color:#fff;text-shadow:0 2px 6px rgba(0,0,0,.3)}
 
 /* положения крышки */
 #app[data-state=off] .lid,#app[data-state=error] .lid{transform:none}
 #app[data-state=starting] .lid,#app[data-state=stopping] .lid{transform:translate(34px,26px) rotate(10deg) scale(.985);
-  box-shadow:0 2px 0 #3b23a3,0 5px 0 #23136a,0 34px 46px var(--sh-b),inset 0 0 0 1px rgba(255,255,255,.24)}
+  box-shadow:0 2px 0 var(--ed1),0 5px 0 var(--ed2),0 34px 46px var(--sh-b),inset 0 0 0 1px rgba(255,255,255,.24)}
 /* при «скинуть» крышка сразу едет на место, пока пакетик вылетает */
 #app.flinging[data-state=stopping] .lid{transform:none;transition-delay:.35s,0s;
-  box-shadow:0 2px 0 #3b23a3,0 5px 0 #23136a,0 26px 40px var(--sh-b),inset 0 0 0 1px rgba(255,255,255,.24)}
+  box-shadow:0 2px 0 var(--ed1),0 5px 0 var(--ed2),0 26px 40px var(--sh-b),inset 0 0 0 1px rgba(255,255,255,.24)}
 #app[data-state=running] .lid,#app[data-state=warn] .lid{transform:translate(112px,84px) rotate(24deg) scale(.72);
-  box-shadow:0 2px 0 #3b23a3,0 5px 0 #23136a,0 14px 24px var(--sh-b),inset 0 0 0 1px rgba(255,255,255,.24)}
+  box-shadow:0 2px 0 var(--ed1),0 5px 0 var(--ed2),0 14px 24px var(--sh-b),inset 0 0 0 1px rgba(255,255,255,.24)}
 #app[data-state=running] .lidlbl,#app[data-state=warn] .lidlbl{opacity:0;transition:opacity .25s}
 #app[data-state=error] .stage{animation:shake .5s}
 @keyframes shake{0%,100%{transform:translateX(0)}20%{transform:translateX(-7px)}45%{transform:translateX(6px)}70%{transform:translateX(-3px)}}
@@ -209,7 +214,7 @@ html,body{width:100%;height:100%;overflow:hidden;background:var(--bg);color:var(
 
 #app[data-state=off]{--accent:#6c6a78}
 #app[data-state=starting],#app[data-state=stopping]{--accent:var(--vio2)}
-#app[data-state=running]{--accent:var(--vio);--glow:rgba(143,92,255,.26)}
+#app[data-state=running]{--accent:var(--vio);--glow:rgba(var(--glr),.26)}
 #app[data-state=warn]{--accent:var(--red);--glow:rgba(255,70,60,.3)}
 #app[data-state=error]{--accent:var(--red);--glow:rgba(255,90,79,.15)}
 #app.netwarn{--glow:rgba(255,70,60,.28)}
@@ -284,6 +289,46 @@ html,body{width:100%;height:100%;overflow:hidden;background:var(--bg);color:var(
 .steps li::before{counter-increment:s;content:counter(s);position:absolute;left:0;top:0;width:24px;height:24px;border-radius:50%;border:1px solid var(--step-ring);color:var(--vio2);font-weight:600;font-size:12.5px;line-height:22px;text-align:center}
 .steps em{font-style:normal;color:var(--txt);font-weight:500}
 .hide{display:none}
+
+/* ───────── счётчик пакетиков и значок вкуса на крышке ───────── */
+.lid .cnt{position:absolute;left:50%;top:47px;transform:translateX(-50%);display:flex;align-items:center;gap:5px;height:20px;padding:0 10px 0 8px;border-radius:10px;
+  background:rgba(255,255,255,.2);box-shadow:inset 0 0 0 1px rgba(255,255,255,.3);color:#fff;white-space:nowrap;
+  font-family:"Unb","On",sans-serif;font-weight:600;font-size:10px;line-height:20px;text-shadow:0 1px 3px rgba(0,0,0,.25)}
+.lid .cnt svg{width:14px;height:7px;fill:#fff;filter:drop-shadow(0 1px 1px rgba(0,0,0,.25))}
+.lid .ficon{position:absolute;left:50%;top:152px;width:34px;height:34px;margin-left:-17px;fill:none;stroke:rgba(255,255,255,.92);stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;
+  filter:drop-shadow(0 1px 2px rgba(0,0,0,.28))}
+#app[data-state=running] .lid .cnt,#app[data-state=warn] .lid .cnt{transform:translateX(-50%) scale(1.15)}
+
+/* ───────── «Купить новый лупик»: выбор вкуса ───────── */
+.shop{position:absolute;inset:0;z-index:15;display:flex;align-items:center;justify-content:center;background:var(--scrim);
+  -webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);opacity:0;pointer-events:none;transition:opacity .3s}
+.shop.on{opacity:1;pointer-events:auto}
+.shopcard{width:384px;padding:18px 14px 12px;border-radius:22px;background:var(--card);border:1px solid var(--card-line);box-shadow:0 20px 60px var(--sh-c);
+  transform:translateY(8px) scale(.98);transition:transform .3s}
+.shop.on .shopcard{transform:none}
+.shopt{font-family:"Unb","On",sans-serif;font-weight:600;font-size:17px;text-align:center;line-height:22px}
+.shops{font-size:12.5px;color:var(--dim);text-align:center;margin:4px 0 12px;line-height:16px}
+.shopg{display:grid;grid-template-columns:repeat(3,1fr);gap:4px}
+.shopi{display:flex;flex-direction:column;align-items:center;gap:8px;padding:10px 4px 9px;border:0;border-radius:14px;background:none;color:var(--txt);font:inherit;cursor:pointer;outline:0;transition:background .2s}
+.shopi:hover{background:var(--hover-soft)}
+.shopi i{display:block;width:46px;height:46px;border-radius:50%}
+.shopi span{font-size:12.5px;line-height:15px;text-align:center;height:30px;display:flex;align-items:center}
+
+/* ───────── выбор сирены ───────── */
+.sndcard{position:absolute;right:14px;top:50px;width:250px;padding:14px 10px 10px;border-radius:18px;background:var(--card);border:1px solid var(--card-line);
+  box-shadow:0 18px 50px var(--sh-c);z-index:12;opacity:0;transform:translateY(-6px);pointer-events:none;transition:opacity .22s,transform .22s}
+#app.sndopen .sndcard{opacity:1;transform:none;pointer-events:auto}
+#app.sheetopen .sndcard{opacity:0;pointer-events:none}
+.sndcard .ut{font-weight:600;font-size:15px;line-height:20px;padding:0 6px}
+.sndcard .us{font-size:12.5px;line-height:16px;color:var(--dim);margin:3px 6px 8px}
+.srow{display:flex;align-items:center;gap:10px;width:100%;height:36px;padding:0 8px;border:0;border-radius:10px;background:none;color:var(--txt);font:inherit;font-size:14px;cursor:pointer;outline:0;text-align:left}
+.srow:hover{background:var(--hover-soft)}
+.srow .chk{width:16px;height:16px;border-radius:50%;border:1.5px solid var(--dim2);flex:none;position:relative}
+.srow.on{color:var(--vio2)}
+.srow.on .chk{border-color:var(--vio2)}
+.srow.on .chk::after{content:"";position:absolute;inset:3px;border-radius:50%;background:var(--vio2)}
+.unote{display:block;width:100%;margin-top:6px;padding:7px 0 0;border:0;background:none;color:var(--dim);font:inherit;font-size:12.5px;line-height:16px;cursor:pointer;outline:0;text-align:center}
+.unote:hover{color:var(--txt)}
 </style>
 </head>
 <body>
@@ -297,7 +342,7 @@ html,body{width:100%;height:100%;overflow:hidden;background:var(--bg);color:var(
   <div class="glow"></div>
 
   <div class="top">
-    <b>ЛУПИК</b><span class="v" id="ver">v2.0</span>
+    <b>ЛУПИК</b><span class="v" id="ver">v2.1</span>
   </div>
 
   <button class="rbtn th" id="themeBtn" data-mode="auto" aria-label="Тема: как в системе, светлая или тёмная">
@@ -312,7 +357,9 @@ html,body{width:100%;height:100%;overflow:hidden;background:var(--bg);color:var(
   <div class="toast" id="toast"></div>
 
   <button class="updbtn" id="updBtn" aria-label="Обновление программы"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.7 21a2 2 0 0 1-3.4 0"/></svg><i class="nd"></i></button>
-  <div class="updcard" id="updCard"><div class="ut" id="updT"></div><div class="us" id="updS"></div><button class="ugo" id="updGo"></button></div>
+  <div class="updcard" id="updCard"><div class="ut" id="updT"></div><div class="us" id="updS"></div><button class="ugo" id="updGo"></button><button class="unote" id="updNote">Проверить уведомление</button></div>
+  <div class="sndcard" id="sndCard"><div class="ut">Сирена при пропаже VPN</div><div class="us">Воет, пока VPN не вернётся</div><div id="sndRows"></div></div>
+  <div class="shop" id="shop"><div class="shopcard"><div class="shopt">Купить новый лупик</div><div class="shops">Банка пустая. Какой вкус берём?</div><div class="shopg" id="shopg"></div></div></div>
 
   <div class="stage">
     <div class="pulse"><i></i><i></i><i></i></div>
@@ -320,15 +367,12 @@ html,body{width:100%;height:100%;overflow:hidden;background:var(--bg);color:var(
 
     <div class="tin">
       <div class="floor">
-        <svg id="pouches" viewBox="0 0 206 206">
-          <defs>
-            <linearGradient id="pf" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fcfbff"/><stop offset="1" stop-color="#d9d4ec"/></linearGradient>
-          </defs>
-        </svg>
+        <svg id="pouches" viewBox="0 0 206 206"></svg>
       </div>
     </div>
 
     <div class="hero" id="hero">
+      <svg class="hbg" id="heroBg" viewBox="-98 -38 196 76"></svg>
       <svg class="hb l" viewBox="0 0 24 34"><path d="M15.5 1 L3 19 H10.5 L8 33 L21 13 H13 Z" fill="url(#bgp)" stroke="url(#bgp)" stroke-width="2" stroke-linejoin="round"/></svg>
       <svg class="hb r" viewBox="0 0 24 34"><path d="M15.5 1 L3 19 H10.5 L8 33 L21 13 H13 Z" fill="url(#bgp)" stroke="url(#bgp)" stroke-width="2" stroke-linejoin="round"/></svg>
       <span class="h1">СКИНУТЬ</span><span class="h2">ЛУПИК</span>
@@ -341,6 +385,8 @@ html,body{width:100%;height:100%;overflow:hidden;background:var(--bg);color:var(
       </svg>
       <svg class="mark" viewBox="0 0 24 34"><path d="M15.5 1 L3 19 H10.5 L8 33 L21 13 H13 Z" fill="url(#bgl)" stroke="url(#bgl)" stroke-width="2" stroke-linejoin="round"/></svg>
       <div class="lidlbl"><span class="bl1" id="bl1">ВКИНУТЬ</span><span class="bl2">ЛУПИК</span></div>
+      <div class="cnt" id="cnt"><svg viewBox="0 0 18 8"><path d="M4 1H14L15.5 2 14 3 15.5 4 14 5 15.5 6 14 7H4L2.5 6 4 5 2.5 4 4 3 2.5 2Z"/></svg><span id="cntT">x20 паучей</span></div>
+      <svg class="ficon" id="ficon" viewBox="0 0 32 32"></svg>
     </div>
 
     <button class="btn" id="btn" aria-label="Вкинуть или скинуть лупик"></button>
@@ -404,28 +450,6 @@ html,body{width:100%;height:100%;overflow:hidden;background:var(--bg);color:var(
   }
   window.addEventListener('resize',fit);fit();
 
-  /* белые пакетики внутри банки (раскладка всегда одна и та же) */
-  (function pouches(){
-    var svg=$('pouches'),ns='http://www.w3.org/2000/svg',seed=7;
-    function rnd(){seed=(seed*16807)%2147483647;return (seed-1)/2147483646}
-    function pouch(x,y,rot){
-      var g=document.createElementNS(ns,'g');
-      g.setAttribute('transform','translate('+x.toFixed(1)+' '+y.toFixed(1)+') rotate('+rot.toFixed(1)+')');
-      var sh=document.createElementNS(ns,'rect');
-      sh.setAttribute('x','-33');sh.setAttribute('y','-15');sh.setAttribute('width','66');sh.setAttribute('height','36');sh.setAttribute('rx','12');sh.setAttribute('fill','rgba(5,2,20,.45)');
-      var r=document.createElementNS(ns,'rect');
-      r.setAttribute('x','-33');r.setAttribute('y','-18');r.setAttribute('width','66');r.setAttribute('height','36');r.setAttribute('rx','12');
-      r.setAttribute('fill','url(#pf)');r.setAttribute('stroke','rgba(110,90,190,.35)');r.setAttribute('stroke-width','1');
-      var s=document.createElementNS(ns,'rect');
-      s.setAttribute('x','-28');s.setAttribute('y','-13');s.setAttribute('width','56');s.setAttribute('height','26');s.setAttribute('rx','8');
-      s.setAttribute('fill','none');s.setAttribute('stroke','rgba(110,90,190,.22)');s.setAttribute('stroke-width','1');s.setAttribute('stroke-dasharray','3 3');
-      g.appendChild(sh);g.appendChild(r);g.appendChild(s);svg.appendChild(g);
-    }
-    var i,a,cx=103,cy=103;
-    for(i=0;i<9;i++){a=(i*40+8+rnd()*12)*Math.PI/180;pouch(cx+Math.cos(a)*78,cy+Math.sin(a)*78,a*180/Math.PI+90+(rnd()-.5)*34)}
-    for(i=0;i<6;i++){a=(i*60+20+rnd()*20)*Math.PI/180;pouch(cx+Math.cos(a)*42,cy+Math.sin(a)*42,a*180/Math.PI+90+(rnd()-.5)*60)}
-  })();
-
   /* надпись по кругу на крышке: растягиваем ровно на длину окружности */
   function fitArc(){
     try{
@@ -437,8 +461,8 @@ html,body{width:100%;height:100%;overflow:hidden;background:var(--bg);color:var(
   }
   if(document.fonts&&document.fonts.ready){document.fonts.ready.then(fitArc)}else{window.addEventListener('load',fitArc)}
 
-  function post(cmd){
-    try{window.webkit.messageHandlers.lupik.postMessage({cmd:cmd});return true}catch(e){return false}
+  function post(cmd,extra){
+    try{var m={cmd:cmd};if(extra){for(var k in extra)m[k]=extra[k]}window.webkit.messageHandlers.lupik.postMessage(m);return true}catch(e){return false}
   }
   function pad(n){return (n<10?'0':'')+n}
   function fmt(s){s=Math.max(0,Math.floor(s||0));return pad(Math.floor(s/3600))+':'+pad(Math.floor(s/60)%60)+':'+pad(s%60)}
@@ -447,9 +471,11 @@ html,body{width:100%;height:100%;overflow:hidden;background:var(--bg);color:var(
   function setWarn(k){app.setAttribute('data-warn',k)}
 
   /* ───── сирена при тревоге «ВАС ЗАДУДОСИЛ» (звук собирается прямо в программе, файлов нет) ───── */
+  var SIRENS=[{id:'police',n:'Полиция'},{id:'air',n:'Воздушная тревога'},{id:'fire',n:'Пожарная'},{id:'old',n:'Классика'}];
   var Siren=(function(){
-    var ctx=null,nodes=null,timer=0,on=true;
-    try{on=localStorage.getItem('lupik.sound')!=='off'}catch(e){}
+    var ctx=null,cur=null,timer=0,mode='police';
+    try{var m0=localStorage.getItem('lupik.sound');
+      if(m0==='off'||m0==='police'||m0==='air'||m0==='fire'||m0==='old')mode=m0;}catch(e){}
     function ensure(){
       try{
         if(!ctx){var AC=window.AudioContext||window.webkitAudioContext;if(!AC)return null;ctx=new AC()}
@@ -457,33 +483,55 @@ html,body{width:100%;height:100%;overflow:hidden;background:var(--bg);color:var(
         return ctx;
       }catch(e){return null}
     }
+    /* собираем голос сирены из генераторов; возвращаем список генераторов и общую громкость */
+    function voice(c,kind){
+      var os=[],g=c.createGain(),dst=g,level=.1;
+      function osc(type,f){var o=c.createOscillator();o.type=type;o.frequency.value=f;os.push(o);return o}
+      function wobble(type,hz,depth,targets){            /* «качалка»: плавно или рывком меняет высоту/громкость */
+        var l=osc(type,hz),lg=c.createGain();lg.gain.value=depth;l.connect(lg);
+        for(var i=0;i<targets.length;i++)lg.connect(targets[i]);
+      }
+      if(c.createBiquadFilter){var f=c.createBiquadFilter();f.type='lowpass';f.frequency.value=(kind==='fire'?3200:2200);f.connect(g);dst=f}
+      if(kind==='police'){                                /* «ви-ву, ви-ву»: два тона по очереди */
+        var o=osc('square',770);wobble('square',1.15,110,[o.frequency]);o.connect(dst);level=.09;
+      }else if(kind==='air'){                              /* воздушная тревога: долгий вой вверх-вниз */
+        var o1=osc('sawtooth',600),o2=osc('sawtooth',604);wobble('sine',.22,230,[o1.frequency,o2.frequency]);o1.connect(dst);o2.connect(dst);level=.07;
+      }else if(kind==='fire'){                             /* пожарная: частые резкие гудки */
+        var o3=osc('square',2300),ag=c.createGain();ag.gain.value=.5;wobble('square',4,.5,[ag.gain]);o3.connect(ag);ag.connect(dst);level=.06;
+      }else{                                               /* классика: прежний вой */
+        var o4=osc('triangle',900);wobble('sine',1.25,320,[o4.frequency]);o4.connect(dst);level=.15;
+      }
+      g.connect(c.destination);
+      return {os:os,g:g,level:level};
+    }
     function stop(){
       clearTimeout(timer);timer=0;
-      if(!nodes)return;
-      var n=nodes;nodes=null;
-      try{var t=ctx.currentTime;n.g.gain.cancelScheduledValues(t);n.g.gain.setValueAtTime(n.g.gain.value,t);n.g.gain.linearRampToValueAtTime(0.0001,t+0.15);n.o.stop(t+0.2);n.l.stop(t+0.2)}catch(e){}
+      if(!cur)return;
+      var n=cur;cur=null;
+      try{var t=ctx.currentTime;n.g.gain.cancelScheduledValues(t);n.g.gain.setValueAtTime(n.g.gain.value,t);n.g.gain.linearRampToValueAtTime(0.0001,t+0.15);
+        for(var i=0;i<n.os.length;i++)n.os[i].stop(t+0.2)}catch(e){}
     }
-    function play(ms,force){
-      if((!on&&!force)||nodes)return;
+    /* ms не задан — звучит, пока её не остановят (сирена тревоги); ms задан — короткая проба */
+    function playKind(kind,ms){
+      stop();
       var c=ensure();if(!c)return;
       try{
-        var o=c.createOscillator(),l=c.createOscillator(),lg=c.createGain(),g=c.createGain();
-        o.type='triangle';o.frequency.value=900;     /* середина между низким и высоким тоном */
-        l.type='sine';l.frequency.value=1.25;        /* «ва-у, ва-у»: тон качается 1,25 раза в секунду */
-        lg.gain.value=320;                           /* примерно от 600 до 1200 Гц */
-        l.connect(lg);lg.connect(o.frequency);
-        o.connect(g);g.connect(c.destination);
-        var t=c.currentTime;
-        g.gain.setValueAtTime(0.0001,t);g.gain.linearRampToValueAtTime(0.16,t+0.12);   /* не оглушает, нарастает плавно */
-        o.start(t);l.start(t);
-        nodes={o:o,l:l,g:g};
-        timer=setTimeout(stop,ms||5000);
-      }catch(e){nodes=null}
+        var v=voice(c,kind),t=c.currentTime;
+        v.g.gain.setValueAtTime(0.0001,t);v.g.gain.linearRampToValueAtTime(v.level,t+0.12);
+        for(var i=0;i<v.os.length;i++)v.os[i].start(t);
+        cur=v;
+        if(ms)timer=setTimeout(stop,ms);
+      }catch(e){cur=null}
     }
-    return {play:play,stop:stop,unlock:ensure,
-      isOn:function(){return on},
-      playing:function(){return !!nodes},
-      set:function(v){on=!!v;try{localStorage.setItem('lupik.sound',on?'on':'off')}catch(e){}if(!on)stop()}};
+    return {
+      play:function(){if(mode!=='off'&&!cur)playKind(mode,0)},
+      preview:function(kind){playKind(kind||mode,1400)},
+      stop:stop,unlock:ensure,
+      mode:function(){return mode},
+      isOn:function(){return mode!=='off'},
+      playing:function(){return !!cur},
+      set:function(m){mode=m;try{localStorage.setItem('lupik.sound',m)}catch(e){}stop()}
+    };
   })();
   document.addEventListener('pointerdown',function(){Siren.unlock()},true);
 
@@ -506,20 +554,203 @@ html,body{width:100%;height:100%;overflow:hidden;background:var(--bg);color:var(
   var toastT=0;
   function toast(t){var e=$('toast');e.textContent=t;e.classList.add('on');clearTimeout(toastT);toastT=setTimeout(function(){e.classList.remove('on')},1800)}
   $('themeBtn').addEventListener('click',function(e){e.stopPropagation();toast(Theme.next())});
-  function sndRender(){$('soundBtn').setAttribute('data-on',Siren.isOn()?'on':'off')}
+  function sndRender(){
+    $('soundBtn').setAttribute('data-on',Siren.isOn()?'on':'off');
+    var rows=$('sndRows').children;
+    for(var i=0;i<rows.length;i++)rows[i].classList.toggle('on',rows[i].getAttribute('data-m')===Siren.mode());
+  }
+  (function(){
+    var box=$('sndRows'),items=[{id:'off',n:'Выключена'}].concat(SIRENS);
+    items.forEach(function(it){
+      var b=document.createElement('button');b.className='srow';b.setAttribute('data-m',it.id);
+      b.innerHTML='<span class="chk"></span>'+it.n;
+      b.addEventListener('click',function(e){
+        e.stopPropagation();
+        Siren.set(it.id);sndRender();
+        if(it.id==='off'){toast('Сирена выключена')}
+        else{toast('Сирена: '+it.n);if(ui==='warn'){Siren.play()}else{Siren.preview(it.id)}}
+      });
+      box.appendChild(b);
+    });
+  })();
   sndRender();
   $('soundBtn').addEventListener('click',function(e){
     e.stopPropagation();
-    Siren.set(!Siren.isOn());sndRender();
-    if(Siren.isOn()){toast('Сирена включена');Siren.play(1300,true)}else{toast('Сирена выключена')}
+    var open=!app.classList.contains('sndopen');
+    if(open){app.classList.remove('updopen')}
+    app.classList.toggle('sndopen',open);
   });
+  document.addEventListener('click',function(e){
+    if(!app.classList.contains('sndopen'))return;
+    var t=e.target;
+    if(t&&t.closest&&(t.closest('#sndCard')||t.closest('#soundBtn')))return;
+    app.classList.remove('sndopen');
+  });
+  $('updNote').addEventListener('click',function(e){
+    e.stopPropagation();
+    if(!post('testNotify'))toast('Уведомления работают только в самом приложении');
+  });
+  /* ───── банка: вкус (цвета), белые пакетики, счётчик, «Купить новый лупик» ───── */
+  var COUNT_AFTER=3*60*1000;                       /* пакетик засчитывается, когда туннель проработал 3 минуты */
+  var runSince=0,counted=false;
+  var FLAVORS=[
+    {id:'violet',n:'Вайлет Сплэш',rim:'#6a3fb0',fa:'#8e63d6',fb:'#4a2494',ic:'berry',gl:'143,92,255'},
+    {id:'gem',n:'Блю Гем',rim:'#3f7bd9',fa:'#78a2ec',fb:'#2a56b8',ic:'gem'},
+    {id:'ice',n:'Айс Бэйби',rim:'#8cc8f0',fa:'#c2e4fa',fb:'#5aa8e6',ic:'ice'},
+    {id:'frosty',n:'Фрости Бэйрис',rim:'#7ea6e8',fa:'#f7bcd9',fm:'#f48fbe',fb:'#dc5aa0',ic:'cube'},
+    {id:'grape',n:'Виноград',rim:'#b02e6c',fa:'#7a2760',fm:'#a62d6a',fb:'#d03a80',ic:'grape'},
+    {id:'creamy',n:'Крими Блаш',rim:'#d8372f',fa:'#f9cdca',fm:'#f19a9b',fb:'#e0626a',ic:'straw'},
+    {id:'sicily',n:'Сицилиан Дрип',rim:'#d63a2a',fa:'#e8402c',fm:'#f06a30',fb:'#ffb33f',ic:'orange'},
+    {id:'peach',n:'Пич Бич',rim:'#ef7a2a',fa:'#f6a463',fb:'#e2632b',ic:'peach'},
+    {id:'sour',n:'Соур Бласт',rim:'#f08a24',fa:'#ffd95a',fb:'#f28a22',ic:'burst'},
+    {id:'bikini',n:'Бикини Боттом',rim:'#f6e43a',fa:'#f0df4a',fb:'#d9b61e',ic:'pine'},
+    {id:'kiwi',n:'Киви Фрэш',rim:'#f3e63c',fa:'#a6d97e',fm:'#cde35c',fb:'#e8da3c',ic:'kiwi'},
+    {id:'lime',n:'Лаймзилла',rim:'#a9d03a',fa:'#d4eb7a',fb:'#8fbd2c',ic:'lime'}
+  ];
+  /* значки вкусов: простые белые линии, свои, не из Loop */
+  var ICONS={
+    berry:'<circle cx="16" cy="11" r="3.6"/><circle cx="10.6" cy="16" r="3.6"/><circle cx="21.4" cy="16" r="3.6"/><circle cx="13.2" cy="21.6" r="3.6"/><circle cx="18.8" cy="21.6" r="3.6"/><path d="M16 7.4C16 5 17.6 3.6 20 3.4"/>',
+    gem:'<path d="M7 12.5 12 6.5H20L25 12.5 16 26Z"/><path d="M7 12.5H25M12 6.5 16 12.5 20 6.5M16 12.5V26"/>',
+    ice:'<rect x="5" y="12.5" width="13" height="13" rx="2.6" transform="rotate(-8 11.5 19)"/><rect x="15.5" y="6.5" width="12" height="12" rx="2.6" transform="rotate(10 21.5 12.5)"/>',
+    cube:'<rect x="5.5" y="7" width="21" height="20" rx="4.4" transform="rotate(-6 16 17)"/><circle cx="13.4" cy="16.2" r="2.5"/><circle cx="18.6" cy="16.2" r="2.5"/><circle cx="16" cy="20.6" r="2.5"/><path d="M16 12.8C16 11.4 16.8 10.6 18.2 10.4"/>',
+    grape:'<circle cx="10.5" cy="11" r="3.3"/><circle cx="16" cy="11" r="3.3"/><circle cx="21.5" cy="11" r="3.3"/><circle cx="13.2" cy="16.6" r="3.3"/><circle cx="18.8" cy="16.6" r="3.3"/><circle cx="16" cy="22.2" r="3.3"/><path d="M16 7.7V4.4C18 3.4 20.4 3.4 22.4 4.4"/>',
+    straw:'<path d="M16 27.5C8 22 5.5 15.5 8.2 12.4 10.8 9.8 14 11.2 16 11.2 18 11.2 21.2 9.8 23.8 12.4 26.5 15.5 24 22 16 27.5Z"/><path d="M12 6.8 16 11 20 6.8M16 5.6V11"/><path d="M13 16.5v1.2M19 16.5v1.2M16 20.5v1.2"/>',
+    orange:'<circle cx="16" cy="18" r="9.6"/><path d="M16 8.4C16 5 18.2 3.4 21.4 3.4 21.4 6.6 19.2 8.4 16 8.4Z"/><path d="M11 15.4C12.4 13.6 14 13 15.4 13"/>',
+    peach:'<path d="M16 28C8 28 4.8 20.4 7.8 14.4 9.8 10.6 14 10 16 11.6 18 10 22.2 10.6 24.2 14.4 27.2 20.4 24 28 16 28Z"/><path d="M16 11.6C16 15.6 16 20.6 18 25"/><path d="M16 8.4C17 4.8 20 3.6 23 4.2 22.4 7.4 19.4 8.8 16 8.4Z"/>',
+    burst:'<path d="M16 3 19 11 27 8 22 15 29 18 21 20 22 28 16 22 10 28 11 20 3 18 10 15 5 8 13 11Z"/>',
+    pine:'<ellipse cx="16" cy="19.5" rx="7.4" ry="9.4"/><path d="M16 10.4 12.2 3.6M16 10.4V2.8M16 10.4 19.8 3.6"/><path d="M9.6 17.4 22.4 26M9.6 23.4 22.4 14.8"/>',
+    kiwi:'<ellipse cx="16" cy="16" rx="11" ry="9.6"/><ellipse cx="16" cy="16" rx="3.2" ry="2.7"/><path d="M16 9.4V11.4M16 20.6V22.6M9.4 16H11.4M20.6 16H22.6M11.4 11.4 12.8 12.8M20.6 11.4 19.2 12.8M11.4 20.6 12.8 19.2M20.6 20.6 19.2 19.2"/>',
+    lime:'<circle cx="16" cy="16" r="10.5"/><circle cx="16" cy="16" r="7.4"/><path d="M16 8.6V23.4M9.6 12.3 22.4 19.7M9.6 19.7 22.4 12.3"/>'
+  };
+  function hx(h){h=h.replace('#','');return [parseInt(h.substr(0,2),16),parseInt(h.substr(2,2),16),parseInt(h.substr(4,2),16)]}
+  function toHex(a){return '#'+a.map(function(v){v=Math.max(0,Math.min(255,Math.round(v)));return (v<16?'0':'')+v.toString(16)}).join('')}
+  function mix(a,b,t){var x=hx(a),y=hx(b);return toHex([x[0]+(y[0]-x[0])*t,x[1]+(y[1]-x[1])*t,x[2]+(y[2]-x[2])*t])}
+  function plural(n){var a=n%10,b=n%100;if(a===1&&b!==11)return 'пауч';if(a>=2&&a<=4&&(b<12||b>14))return 'пауча';return 'паучей'}
+
+  var Tin=(function(){
+    var NS='http://www.w3.org/2000/svg',st={f:'violet',left:20},dish=$('pouches'),slots=[],rank=[],built=false,fresh=true;
+    function byId(id){for(var i=0;i<FLAVORS.length;i++)if(FLAVORS[i].id===id)return FLAVORS[i];return null}
+    try{var j=JSON.parse(localStorage.getItem('lupik.tin')||'null');if(j&&byId(j.f)&&j.left>=0&&j.left<=20)st={f:j.f,left:Math.floor(j.left)}}catch(e){}
+    function save(){try{localStorage.setItem('lupik.tin',JSON.stringify(st))}catch(e){}}
+    function logSpend(){try{var a=JSON.parse(localStorage.getItem('lupik.log')||'[]');a.push({t:Date.now(),f:st.f});if(a.length>500)a=a.slice(-500);localStorage.setItem('lupik.log',JSON.stringify(a))}catch(e){}}
+    function mk(t,a){var e=document.createElementNS(NS,t);for(var k in a)e.setAttribute(k,a[k]);return e}
+    /* белая палочка-пакетик с зубчатыми запаянными краями; L — половина тела, W — половина ширины, Z — длина шва */
+    function zig(L,W,Z,d,k,sign){var pts=[],i,y,x;for(i=0;i<=k;i++){y=-W+i*(2*W/k);x=(i%2===0)?(L+Z-d):(L+Z);pts.push([sign*x,y])}return pts}
+    function pd(pts){return 'M'+pts.map(function(p){return p[0].toFixed(1)+' '+p[1].toFixed(1)}).join(' L')+' Z'}
+    function sachet(g,L,W,Z,d,k,shadow){
+      var r=zig(L,W,Z,d,k,1),l=zig(L,W,Z,d,k,-1).reverse(),body=pd(r.concat(l));
+      if(shadow)g.appendChild(mk('path',{d:body,transform:'translate(0 3)',fill:'rgba(0,0,0,.4)'}));
+      g.appendChild(mk('path',{d:body,fill:'url(#sg)',stroke:'rgba(86,92,128,.55)','stroke-width':'.8','stroke-linejoin':'round'}));
+      g.appendChild(mk('path',{d:pd([[L,-W]].concat(zig(L,W,Z,d,k,1)).concat([[L,W]])),fill:'rgba(92,100,150,.17)'}));
+      g.appendChild(mk('path',{d:pd([[-L,-W]].concat(zig(L,W,Z,d,k,-1)).concat([[-L,W]])),fill:'rgba(92,100,150,.17)'}));
+      g.appendChild(mk('path',{d:'M'+L+' '+(-W)+'V'+W+'M'+(-L)+' '+(-W)+'V'+(-(-W)),fill:'none',stroke:'rgba(80,88,130,.3)','stroke-width':'.7'}));
+      g.appendChild(mk('path',{d:'M'+(L+Z*.4)+' '+(-W+1.5)+'V'+(W-1.5)+'M'+(L+Z*.72)+' '+(-W+1.5)+'V'+(W-1.5)+'M'+(-L-Z*.4)+' '+(-W+1.5)+'V'+(W-1.5)+'M'+(-L-Z*.72)+' '+(-W+1.5)+'V'+(W-1.5),fill:'none',stroke:'rgba(80,88,130,.2)','stroke-width':'.5'}));
+      g.appendChild(mk('path',{d:'M'+(-L+5)+' '+(-W+2.6)+'H'+(L-5),fill:'none',stroke:'rgba(255,255,255,.95)','stroke-width':'1.7','stroke-linecap':'round',opacity:'.65'}));
+    }
+    function build(){
+      if(built)return;built=true;
+      var defs=mk('defs',{}),lg=mk('linearGradient',{id:'sg',x1:'0',y1:'0',x2:'0',y2:'1'});
+      lg.appendChild(mk('stop',{offset:'0','stop-color':'#ffffff'}));lg.appendChild(mk('stop',{offset:'1','stop-color':'#d9deea'}));
+      defs.appendChild(lg);dish.appendChild(defs);
+      var seed=11;function rnd(){seed=(seed*16807)%2147483647;return (seed-1)/2147483646}
+      var i,a,r,P=[];
+      for(i=0;i<10;i++){a=i*36+rnd()*10;r=79+(rnd()-.5)*5;P.push([a,r,a+90+(rnd()-.5)*22])}
+      for(i=0;i<6;i++){a=i*60+20+rnd()*14;r=48+(rnd()-.5)*5;P.push([a,r,a+90+(rnd()-.5)*50])}
+      for(i=0;i<4;i++){a=i*90+40+rnd()*30;r=14+rnd()*8;P.push([a,r,rnd()*180])}
+      for(i=0;i<P.length;i++){
+        var q=P[i],rad=q[0]*Math.PI/180,g=mk('g',{transform:'translate('+(103+Math.cos(rad)*q[1]).toFixed(1)+' '+(103+Math.sin(rad)*q[1]).toFixed(1)+') rotate('+q[2].toFixed(1)+')'});
+        g.style.transformBox='fill-box';
+        sachet(g,28,11,5.5,2.2,8,true);
+        dish.appendChild(g);slots.push(g);rank.push(i);
+      }
+      for(i=rank.length-1;i>0;i--){var k=Math.floor(rnd()*(i+1)),t=rank[i];rank[i]=rank[k];rank[k]=t}   /* порядок, в каком пакетики убывают */
+      /* «герой» — крупный пакетик с надписью «СКИНУТЬ ЛУПИК» */
+      var hg=mk('g',{});$('heroBg').appendChild(hg);sachet(hg,80,34,12,4.4,10,false);
+    }
+    function showPouches(animate){
+      for(var i=0;i<slots.length;i++){
+        var on=rank[i]<st.left,g=slots[i];
+        g.style.transition=animate?'opacity .6s,transform .6s':'none';
+        g.style.opacity=on?'1':'0';
+        g.style.display=(!on&&!animate)?'none':'';
+      }
+    }
+    function setArc(name){
+      var up=name.toUpperCase(),reps=Math.max(3,Math.min(7,Math.round(60/(up.length+3)))),t='',i;
+      for(i=0;i<reps;i++)t+=up+' • ';
+      $('arcT').firstChild.textContent=t;
+      fitArc();
+    }
+    function apply(animate){
+      build();
+      var f=byId(st.f)||FLAVORS[0],fm=f.fm||mix(f.fa,f.fb,.5),R=document.documentElement.style;
+      function S(k,v){R.setProperty(k,v)}
+      S('--rim',f.rim);S('--lr0',mix(f.rim,'#ffffff',.35));S('--lr1',mix(f.rim,'#000000',.28));
+      S('--fa',f.fa);S('--fm',fm);S('--fb',f.fb);
+      S('--ed1',mix(f.rim,'#000000',.38));S('--ed2',mix(f.rim,'#000000',.58));
+      S('--tc0',mix(f.rim,'#ffffff',.62));S('--tc1',mix(f.rim,'#000000',.1));S('--tc2',mix(f.rim,'#ffffff',.82));S('--tc3',mix(f.rim,'#000000',.2));
+      S('--fl1',mix(f.fb,'#000000',.62));S('--fl2',mix(f.fb,'#000000',.78));S('--fl3',mix(f.fb,'#000000',.9));
+      S('--hk1',mix(f.fb,'#000000',.55));S('--hk2',mix(f.fb,'#000000',.3));S('--hk3',mix(f.fb,'#000000',.1));
+      S('--glr',f.gl||hx(mix(mix(f.rim,f.fb,.5),'#ffffff',.12)).join(','));
+      app.setAttribute('data-flavor',f.id);
+      app.setAttribute('data-empty',st.left>0?'0':'1');
+      $('ficon').innerHTML=ICONS[f.ic]||'';
+      $('cntT').textContent=st.left>0?('x'+st.left+' '+plural(st.left)):'пусто';
+      setArc(f.n);
+      showPouches(!!animate);
+    }
+    return {
+      init:function(){apply(false)},
+      empty:function(){return st.left<=0},
+      left:function(){return st.left},
+      flavor:function(){return byId(st.f)||FLAVORS[0]},
+      spend:function(){if(st.left>0){st.left--;save();logSpend();apply(true)}return st.left},
+      buy:function(id){if(!byId(id))return;st={f:id,left:20};save();apply(true)},
+      show:function(id,left){st={f:id,left:left};apply(false)}      /* только посмотреть (для превью), ничего не сохраняем */
+    };
+  })();
+
+  /* окно «Купить новый лупик» */
+  (function(){
+    var g=$('shopg');
+    FLAVORS.forEach(function(f){
+      var b=document.createElement('button'),fm=f.fm||mix(f.fa,f.fb,.5);
+      b.className='shopi';b.setAttribute('data-f',f.id);
+      b.innerHTML='<i style="background:radial-gradient(120% 120% at 28% 12%,'+f.fa+' 0%,'+fm+' 45%,'+f.fb+' 100%);box-shadow:0 0 0 5px '+f.rim+',0 6px 12px rgba(0,0,0,.25)"></i><span>'+f.n+'</span>';
+      b.addEventListener('click',function(){
+        Tin.buy(f.id);closeShop();toast('Взяли: '+f.n+', 20 паучей');refreshOff();
+      });
+      g.appendChild(b);
+    });
+    $('shop').addEventListener('click',function(e){if(e.target===$('shop'))closeShop()});
+    document.addEventListener('keydown',function(e){if(e.key==='Escape')closeShop()});
+  })();
+  function openShop(){$('shop').classList.add('on')}
+  function closeShop(){$('shop').classList.remove('on')}
+  /* подписи на выключенной банке: обычные или «купить новый», если пакетики кончились */
+  function refreshOff(){
+    if(ui!=='off'&&ui!=='error')return;
+    var emp=Tin.empty(),b=$('bl1'),t=emp?'КУПИТЬ':'ВКИНУТЬ';
+    b.textContent=t;b.className='bl1'+(t.length>7?' long':'');
+    if(ui==='off')say(emp?'Банка пустая':'Выключен',emp?'Нажмите на банку, чтобы взять новый лупик':'Нажмите на банку, чтобы включить');
+  }
+
   function setState(s){
     var prev=ui;
     ui=s;app.setAttribute('data-state',s);
-    if(s==='warn'){if(prev!=='warn')Siren.play()}else{Siren.stop()}
+    if(s==='warn'){
+      if(prev!=='warn'){
+        Siren.play();                                       /* воет, пока не вернётся VPN или не остановят туннель */
+        try{if(!document.hasFocus())post('notify',{title:'VPN пропал',body:'Консоль идёт напрямую. Переподключите VPN.',id:'vpnlost'})}catch(e){}
+      }
+    }else{Siren.stop()}
+    if(s==='running'&&prev!=='running'&&prev!=='warn'){runSince=Date.now()}
+    if(s==='off'||s==='error'||s==='starting'||s==='stopping'){runSince=0}
     if(s!=='stopping')app.classList.remove('flinging');
     if(s!=='running'&&s!=='warn'){                       /* когда крышка уезжает, подпись на ней не меняем: она просто гаснет */
-      var t=LABEL[s]||'ВКИНУТЬ',b=$('bl1');b.textContent=t;b.className='bl1'+(t.length>7?' long':'');
+      var t=LABEL[s]||'ВКИНУТЬ',b=$('bl1');
+      if((s==='off'||s==='error')&&Tin.empty())t='КУПИТЬ';
+      b.textContent=t;b.className='bl1'+(t.length>7?' long':'');
     }
     if(app.classList.contains('updopen'))updRender();
   }
@@ -541,11 +772,11 @@ html,body{width:100%;height:100%;overflow:hidden;background:var(--bg);color:var(
     else if(st.country){$('vCc').textContent=st.country;dot('lCc','ok')}
     else{$('vCc').textContent='…';dot('lCc','wait')}
   }
-  function goOff(){app.classList.remove('netwarn');setState('off');clearData();say('Выключен','Нажмите на банку, чтобы включить')}
+  function goOff(){app.classList.remove('netwarn');setState('off');clearData();say('Выключен','Нажмите на банку, чтобы включить');refreshOff()}
   function goError(msg){app.classList.remove('netwarn');setState('error');say('Сбой',msg||'Что-то пошло не так','alert')}
 
   /* ───── обновление программы ───── */
-  var U={cur:'2.0',build:0,configured:true,st:'idle',ver:'',msg:'',silent:false};
+  var U={cur:'2.1',build:0,configured:true,st:'idle',ver:'',msg:'',silent:false};
   function gatewayOn(){return ui==='starting'||ui==='running'||ui==='warn'||ui==='stopping'}
   function updRender(){
     var t=$('updT'),s=$('updS'),g=$('updGo');
@@ -575,8 +806,8 @@ html,body{width:100%;height:100%;overflow:hidden;background:var(--bg);color:var(
     U.silent=true;U.st='checking';
     if(!post('checkUpdate'))U.st='idle';
   }
-  setInterval(updAuto,15*60*1000);
-  window.addEventListener('focus',function(){if(Date.now()-lastAuto>3*60*1000)updAuto()});
+  setInterval(updAuto,60*1000);
+  window.addEventListener('focus',function(){if(Date.now()-lastAuto>45*1000)updAuto()});
   function updOpen(on){app.classList.toggle('updopen',on);if(on)updRender()}
   function updCheck(){
     if(!U.configured||U.st==='work')return;
@@ -593,6 +824,7 @@ html,body{width:100%;height:100%;overflow:hidden;background:var(--bg);color:var(
     e.stopPropagation();
     var open=!app.classList.contains('updopen');
     if(open&&app.classList.contains('sheetopen'))return;
+    if(open)app.classList.remove('sndopen');
     updOpen(open);
     if(open&&U.configured&&(U.st==='idle'||U.st==='none'||U.st==='err'||U.st==='done'))updCheck();
   });
@@ -654,8 +886,13 @@ html,body{width:100%;height:100%;overflow:hidden;background:var(--bg);color:var(
         else if(st.alert){setState('running');say('Туннель включён',st.alert,'alert')}
         else{setState('running');say('Туннель включён',up)}
         app.classList.toggle('netwarn',netBad);
+        if(!counted&&runSince&&Date.now()-runSince>=COUNT_AFTER){
+          counted=true;var left=Tin.spend();
+          toast(left>0?('Один пакетик ушёл. Осталось '+left):'Это был последний пакетик. Банка пустая');
+        }
       }
     },
+    onNotifyDenied:function(){toast('Уведомления выключены. Включите их для ЛУПИК в настройках Мака')},
     onStartError:function(msg){
       if(ui==='starting'){ if(msg==='cancel'){goOff()} else {goError(msg||'Не удалось запустить')} }
     }
@@ -668,7 +905,9 @@ html,body{width:100%;height:100%;overflow:hidden;background:var(--bg);color:var(
   app.addEventListener('animationiteration',function(e){if(!hovering&&(e.animationName==='tremble'||e.animationName==='tug'))hovEnd()});
   $('btn').addEventListener('click',function(){
     if(U.st==='work')return;
+    if((ui==='off'||ui==='error')&&Tin.empty()){openShop();return}
     if(ui==='off'||ui==='error'){
+      counted=false;runSince=0;
       setState('starting');clearData();startedAt=Date.now()/1000;
       say('Подключаю…','Введите пароль Мака, если попросит');
       if(!post('start')&&!demo){goError('Нет связи с оболочкой приложения')}
@@ -703,6 +942,12 @@ html,body{width:100%;height:100%;overflow:hidden;background:var(--bg);color:var(
   document.addEventListener('contextmenu',function(e){e.preventDefault()});
   post('hello');
 
+  Tin.init();refreshOff();
+  var hf=(location.hash.match(/flavor=(\w+)/)||[])[1],hl=(location.hash.match(/left=(\d+)/)||[])[1];
+  if(hf||hl){Tin.show(hf||Tin.flavor().id,hl!==undefined?Math.min(20,parseInt(hl,10)):Tin.left());refreshOff()}
+  if(/shop/.test(location.hash))openShop();
+  if(/snd/.test(location.hash)){app.classList.add('sndopen')}
+
   /* демо-режим для просмотра внешнего вида: index.html#demo=running */
   var demo=(location.hash.match(/demo=(\w+)/)||[])[1];
   if(/still/.test(location.hash)){var stl=document.createElement('style');stl.textContent='*{transition:none!important;animation:none!important}';document.head.appendChild(stl)}
@@ -733,14 +978,14 @@ html,body{width:100%;height:100%;overflow:hidden;background:var(--bg);color:var(
       setTimeout(step,900);setInterval(step,10500);
     }
     else if(demo.indexOf('upd')===0){
-      U.cur='2.0';U.ver='2.1';U.configured=(demo!=='updunconf');
+      U.cur='2.1';U.ver='2.2';U.configured=(demo!=='updunconf');
       if(demo==='updavailon'){ui='starting';api.onStatus(base)}
       if(demo==='updnone'){U.st='none'}
       else if(demo==='updavail'||demo==='updavailon'){U.st='avail'}
       else if(demo==='updwork'){U.st='work';U.msg='Собираю новую версию. Это около минуты…'}
       else if(demo==='upderr'){U.st='err';U.msg='Нет связи с GitHub. Проверьте интернет и VPN'}
       else if(demo==='updcheck'){U.st='checking'}
-      else if(demo==='upddone'){U.st='done';U.cur='2.0'}
+      else if(demo==='upddone'){U.st='done';U.cur='2.1'}
       updOpen(true);
     }
     var tm=(location.hash.match(/[&#]t=([0-9.]+)/)||[])[1];

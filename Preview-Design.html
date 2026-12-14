@@ -20,19 +20,26 @@
 <div class="wrap">
   <h1>ЛУПИК · так выглядит окно в разных состояниях</h1>
   <div class="bar" id="bar"></div>
+  <div class="bar" id="bar2"></div>
   <iframe id="f" title="ЛУПИК"></iframe>
-  <p>Это только картинка для просмотра, ничего не включается. Кнопки сверху переключают состояния. Кнопки «Скинуть (вылет)» и «Анимация по кругу» показывают, как открывается банка и как пакетик вылетает из неё. Внизу окна можно нажать на «Настройка PS5» и открыть панель. Кнопки темы и звука в шапке тоже нажимаются.</p>
+  <p>Это только картинка для просмотра, ничего не включается. Кнопки сверху переключают состояния. Вторая полоса кнопок показывает 12 вкусов и новые экраны. Кнопки «Скинуть (вылет)» и «Анимация по кругу» показывают, как открывается банка и как пакетик вылетает из неё. Внизу окна можно нажать на «Настройка PS5» и открыть панель. Кнопки темы и звука в шапке тоже нажимаются.</p>
 </div>
 <script>
 var states=[["off","Выключен"],["starting","Подключение"],["running","Банка открыта"],["wait","Жду консоль"],["novpn","VPN пропал (тревога)"],["nonet","VPN без интернета (мигает)"],["alert","Адрес сменился"],["stopping","Отключение"],["error","Сбой"],["open","Открыть банку (анимация)"],["fling","Скинуть (вылет влево)"],["cycle","Анимация по кругу"],["sheet","Настройка PS5"],["how","Как вписать"],["updavail","Есть обновление"],["updavailon","Обновление (шлюз включён)"],["updwork","Идёт обновление"],["upderr","Ошибка обновления"],["updnone","Версия свежая"],["running@light","Светлая: банка открыта"],["off@light","Светлая: выключен"],["nonet@light","Светлая: VPN без интернета"],["novpn@light","Светлая: VPN пропал"],["sheet@light","Светлая: настройка PS5"]];
 var bar=document.getElementById('bar'),f=document.getElementById('f');
 function go(k,btn){
-  var parts=k.split('@'),q=(parts[0]==='off'&&!parts[1])?'':'#demo='+parts[0]+(parts[1]?'&theme='+parts[1]:'');
-  if(parts[0]==='off'&&parts[1])q='#theme='+parts[1];
-  f.src='ui/index.html?v='+Date.now()+q;
-  Array.prototype.forEach.call(bar.children,function(b){b.className=(b===btn)?'on':''});
+  var extra='',i=k.indexOf('|');
+  if(i>-1){extra=k.slice(i+1);k=k.slice(0,i)}
+  var parts=k.split('@'),h=[];
+  if(parts[0]!=='off')h.push('demo='+parts[0]);
+  if(parts[1])h.push('theme='+parts[1]);
+  if(extra)h.push(extra);
+  f.src='ui/index.html?v='+Date.now()+(h.length?'#'+h.join('&'):'');
+  Array.prototype.forEach.call(document.querySelectorAll('.bar button'),function(b){b.className=(b===btn)?'on':''});
 }
 states.forEach(function(s){var b=document.createElement('button');b.textContent=s[1];b.onclick=function(){go(s[0],b)};bar.appendChild(b)});
+var more=[["off|flavor=violet","Вайлет Сплэш"],["off|flavor=gem","Блю Гем"],["off|flavor=ice","Айс Бэйби"],["off|flavor=frosty","Фрости Бэйрис"],["off|flavor=grape","Виноград"],["off|flavor=creamy","Крими Блаш"],["off|flavor=sicily","Сицилиан Дрип"],["off|flavor=peach","Пич Бич"],["off|flavor=sour","Соур Бласт"],["off|flavor=bikini","Бикини Боттом"],["off|flavor=kiwi","Киви Фрэш"],["off|flavor=lime","Лаймзилла"],["running|flavor=kiwi&left=7","Открытая: осталось 7"],["running|left=2","Открытая: осталось 2"],["off|left=0&flavor=gem","Пустая банка"],["off|left=0&flavor=gem&shop","Окно «Купить новый лупик»"],["off|snd","Выбор сирены"],["running@light|flavor=frosty","Светлая тема + вкус"]];
+more.forEach(function(s){var b=document.createElement('button');b.textContent=s[1];b.onclick=function(){go(s[0],b)};document.getElementById('bar2').appendChild(b)});
 go('running',bar.children[2]);
 </script>
 </body>

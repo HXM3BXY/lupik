@@ -7,6 +7,7 @@
 
 import Cocoa
 import WebKit
+import UserNotifications
 
 // Прозрачная полоса сверху окна: за неё можно таскать окно
 // (сама веб-страница перетаскивать окно не умеет).
@@ -24,7 +25,7 @@ final class DragStrip: NSView {
     }
 }
 
-final class LupikApp: NSObject, NSApplicationDelegate, NSWindowDelegate, WKScriptMessageHandler {
+final class LupikApp: NSObject, NSApplicationDelegate, NSWindowDelegate, WKScriptMessageHandler, UNUserNotificationCenterDelegate {
 
     private var window: NSWindow!
     private var web: WKWebView!
@@ -37,6 +38,7 @@ final class LupikApp: NSObject, NSApplicationDelegate, NSWindowDelegate, WKScrip
     private var pollTicks = 0
     private var lastAutoCheck = Date.distantPast
     private var updTimer: Timer?
+    private var checkTimer: Timer?
     private var updStarted = Date()
     private var quitForUpdate = false
     private var activity: NSObjectProtocol?
@@ -64,6 +66,7 @@ final class LupikApp: NSObject, NSApplicationDelegate, NSWindowDelegate, WKScrip
             return
         }
         buildMenu()
+        UNUserNotificationCenter.current().delegate = self
 
         // Не даём Маку «усыплять» приложение, когда окно свёрнуто в Dock
         activity = ProcessInfo.processInfo.beginActivity(
@@ -110,6 +113,14 @@ final class LupikApp: NSObject, NSApplicationDelegate, NSWindowDelegate, WKScrip
 
         timer = Timer.scheduledTimer(timeInterval: 1.0, target: self, selector: #selector(poll),
                                      userInfo: nil, repeats: true)
+
+        // Раз в минуту тихо смотрим, не вышла ли новая версия (даже если окно спрятано)
+        checkTimer = Timer.scheduledTimer(timeInterval: 60.0, target: self, selector: #selector(checkTick),
+                                          userInfo: nil, repeats: true)
+    }
+
+    @objc private func checkTick() {
+        autoCheckUpdate()
     }
 
     func applicationShouldTerminateAfterLastWindowClosed(_ sender: NSApplication) -> Bool {
@@ -173,6 +184,16 @@ final class LupikApp: NSObject, NSApplicationDelegate, NSWindowDelegate, WKScrip
             checkUpdate()
         } else if cmd == "applyUpdate" {
             applyUpdate()
+        } else if cmd == "notify" {
+            notify(title: (body["title"] as? String) ?? "ЛУПИК",
+                   text: (body["body"] as? String) ?? "",
+                   id: (body["id"] as? String) ?? "lupik",
+                   reportDenied: false)
+        } else if cmd == "testNotify" {
+            notify(title: "ЛУПИК",
+                   text: "Уведомления работают. Так вы узнаете о новой версии и о пропавшем VPN.",
+                   id: "lupik-test",
+                   reportDenied: true)
         }
     }
 
@@ -364,7 +385,7 @@ final class LupikApp: NSObject, NSApplicationDelegate, NSWindowDelegate, WKScrip
     // Тихая проверка: без окон и ошибок, только красная точка, если есть новая версия
     private func autoCheckUpdate() {
         if updating || checking { return }
-        if Date().timeIntervalSince(lastAutoCheck) < 120 { return }
+        if Date().timeIntervalSince(lastAutoCheck) < 45 { return }
         lastAutoCheck = Date()
         checkUpdate(silent: true)
     }
@@ -416,6 +437,9 @@ final class LupikApp: NSObject, NSApplicationDelegate, NSWindowDelegate, WKScrip
                 let kind: String = (build > self.appBuild) ? "avail" : "none"
                 let reply: [String: Any] = ["kind": kind, "version": parts[0], "build": build]
                 self.sendJSON("onUpdate", reply)
+                if kind == "avail" {
+                    self.notifyNewVersion(parts[0], build)
+                }
                 // красная цифра на значке в Dock, если есть новая версия (видно и при скрытом окне)
                 if kind == "avail" {
                     NSApp.dockTile.badgeLabel = "1"
@@ -581,6 +605,56 @@ final class LupikApp: NSObject, NSApplicationDelegate, NSWindowDelegate, WKScrip
 
     private func js(_ code: String) {
         web.evaluateJavaScript(code, completionHandler: nil)
+    }
+
+    // MARK: уведомления Мака
+
+    // Показать уведомление в правом верхнем углу экрана (первый раз Мак спросит разрешение)
+    private func notify(title: String, text: String, id: String, reportDenied: Bool) {
+        let center = UNUserNotificationCenter.current()
+        center.requestAuthorization(options: [.alert, .sound]) { granted, _ in
+            if !granted {
+                if reportDenied {
+                    DispatchQueue.main.async {
+                        self.js("window.lupik && window.lupik.onNotifyDenied && window.lupik.onNotifyDenied()")
+                    }
+                }
+                return
+            }
+            let content = UNMutableNotificationContent()
+            content.title = title
+            content.body = text
+            content.sound = UNNotificationSound.default
+            let request = UNNotificationRequest(identifier: id, content: content, trigger: nil)
+            center.add(request, withCompletionHandler: nil)
+        }
+    }
+
+    // О каждой новой версии сообщаем один раз
+    private func notifyNewVersion(_ version: String, _ build: Int) {
+        let key = "lupikLastNotifiedBuild"
+        if UserDefaults.standard.integer(forKey: key) >= build { return }
+        UserDefaults.standard.set(build, forKey: key)
+        notify(title: "Вышла новая версия ЛУПИК " + version,
+               text: "Откройте ЛУПИК, нажмите на колокольчик и «Обновить».",
+               id: "lupik-update",
+               reportDenied: false)
+    }
+
+    // Уведомление показываем, даже когда окно ЛУПИК открыто
+    func userNotificationCenter(_ center: UNUserNotificationCenter,
+                                willPresent notification: UNNotification,
+                                withCompletionHandler completionHandler: @escaping (UNNotificationPresentationOptions) -> Void) {
+        completionHandler([.banner, .sound])
+    }
+
+    // Нажали на уведомление: показываем окно
+    func userNotificationCenter(_ center: UNUserNotificationCenter,
+                                didReceive response: UNNotificationResponse,
+                                withCompletionHandler completionHandler: @escaping () -> Void) {
+        showMainWindow()
+        NSApp.activate(ignoringOtherApps: true)
+        completionHandler()
     }
 
     // MARK: мелочи
