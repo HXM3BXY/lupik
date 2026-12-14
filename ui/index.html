@@ -99,7 +99,6 @@ html,body{width:100%;height:100%;overflow:hidden;background:var(--bg);color:var(
   display:flex;align-items:center;justify-content:center;cursor:pointer;outline:0;z-index:12;transition:color .2s,border-color .2s,opacity .3s}
 .updbtn:hover,.rbtn:hover{color:var(--txt);border-color:var(--btn-hover-line)}
 .updbtn svg,.rbtn svg{width:16px;height:16px}
-#app.sopen .thsw{opacity:0;pointer-events:none}
 .toast{position:absolute;left:0;right:0;top:50px;margin:0 auto;width:-webkit-fit-content;width:fit-content;max-width:300px;padding:6px 14px;border-radius:14px;
   background:var(--card);border:1px solid var(--card-line);color:var(--txt);font-size:12.5px;line-height:16px;text-align:center;z-index:30;
   opacity:0;transform:translateY(-4px);pointer-events:none;transition:opacity .25s,transform .25s}
@@ -257,38 +256,32 @@ html,body{width:100%;height:100%;overflow:hidden;background:var(--bg);color:var(
   -webkit-backdrop-filter:blur(0px);backdrop-filter:blur(0px);
   transition:opacity .4s,-webkit-backdrop-filter .45s,backdrop-filter .45s}
 #app.sopen .scrim{opacity:1;pointer-events:auto;-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px)}
-/* внизу две вкладки: слева «Настройка PS5», справа «Меню». Нажали: вкладка выезжает вверх и растягивается на всю ширину */
-.sheet,.msheet{position:absolute;bottom:0;left:8px;right:calc(50% + 4px);background:var(--sheet);border:1px solid var(--sheet-line);border-bottom:0;border-radius:24px 24px 0 0;z-index:9;
-  transform:translateY(calc(100% - 56px));box-shadow:0 -20px 60px var(--sh-d);
-  transition:transform .5s cubic-bezier(.2,.85,.2,1),left .5s cubic-bezier(.2,.85,.2,1),right .5s cubic-bezier(.2,.85,.2,1),height .35s cubic-bezier(.2,.85,.2,1),border-color .4s}
-.sheet{height:448px}
-.msheet{left:calc(50% + 4px);right:8px;height:var(--mh,252px);overflow:hidden}
-.msheet[data-page=dSnd]{--mh:372px}
+/* внизу одна вкладка «Меню». Нажали: выезжает вверх. Поля по бокам у закрытой и открытой одинаковые, рамка окна остаётся видна */
+.msheet{position:absolute;bottom:0;left:8px;right:8px;background:var(--sheet);border:1px solid var(--sheet-line);border-bottom:0;border-radius:24px 24px 0 0;z-index:9;
+  transform:translateY(calc(100% - 56px));box-shadow:0 -20px 60px var(--sh-d);height:var(--mh,370px);overflow:hidden;
+  transition:transform .5s cubic-bezier(.2,.85,.2,1),height .35s cubic-bezier(.2,.85,.2,1),border-color .4s}
+.msheet[data-page=dMenu]{--mh:424px}
+.msheet[data-page=dPs5]{--mh:458px}
+.msheet[data-page=dSnd]{--mh:292px}
 .msheet[data-page=dIcon]{--mh:572px}
 .msheet[data-page=dProf]{--mh:650px}
-.sheet.open,.msheet.open{left:0;right:0;transform:none;z-index:10;border-left-color:transparent;border-right-color:transparent}
+.msheet.open{transform:none;z-index:10}
 /* подсказка: при наведении закрытая вкладка чуть приподнимается, а стрелка покачивается */
-.sheet:not(.open):hover,.msheet:not(.open):hover{transform:translateY(calc(100% - 66px))}
+.msheet:not(.open):hover{transform:translateY(calc(100% - 66px))}
 @keyframes chevnudge{0%,100%{transform:translateY(0)}50%{transform:translateY(-3px)}}
 .head{position:relative;display:block;width:100%;height:56px;padding:0;border:0;border-radius:24px 24px 0 0;background:none;color:inherit;font:inherit;cursor:pointer;outline:0;text-align:center}
-.head .t{position:absolute;left:0;right:0;top:27px;font-weight:600;font-size:15px;line-height:20px;text-align:center;transition:left .5s cubic-bezier(.2,.85,.2,1),right .5s cubic-bezier(.2,.85,.2,1)}
-.chev{position:absolute;left:50%;top:6px;width:24px;height:20px;margin-left:-12px;color:var(--dim);transition:color .25s,left .5s cubic-bezier(.2,.85,.2,1)}
-/* растянутая вкладка держит подпись и стрелку над своей половиной: слева «Настройка PS5», справа «Меню» */
-.sheet.open .head .t{left:8px;right:calc(50% + 5px)}
-.msheet.open .head .t{left:calc(50% + 5px);right:8px}
-.sheet.open .chev{left:calc(25% + 1.5px)}
-.msheet.open .chev{left:calc(75% - 1.5px)}
+.head .t{position:absolute;left:0;right:0;top:27px;font-weight:600;font-size:15px;line-height:20px;text-align:center}
+.chev{position:absolute;left:50%;top:6px;width:24px;height:20px;margin-left:-12px;color:var(--dim);transition:color .25s}
 .chev svg{position:absolute;left:0;top:0;width:24px;height:20px;transition:opacity .16s,transform .4s cubic-bezier(.2,.85,.2,1)}
 /* стрелки не накладываются: одна гаснет, потом появляется другая */
 .chev .up{transition-delay:.14s}
 .chev .dn{opacity:0;transform:translateY(-6px)}
 .open .chev .up{opacity:0;transform:translateY(6px);transition-delay:0s}
 .open .chev .dn{opacity:1;transform:none;transition-delay:.14s}
-.head:hover .chev,.sheet:not(.open):hover .chev,.msheet:not(.open):hover .chev{color:var(--txt)}
-.sheet:not(.open):hover .chev,.msheet:not(.open):hover .chev{animation:chevnudge 1.4s ease-in-out infinite}
-.sbody,.mbody{opacity:0;transition:opacity .2s}
-.sheet.open .sbody,.msheet.open .mbody{opacity:1;transition:opacity .35s .12s}
-.sbody{padding:2px 24px 0}
+.head:hover .chev,.msheet:not(.open):hover .chev{color:var(--txt)}
+.msheet:not(.open):hover .chev{animation:chevnudge 1.4s ease-in-out infinite}
+.mbody{opacity:0;transition:opacity .2s}
+.msheet.open .mbody{opacity:1;transition:opacity .35s .12s}
 .mbody{position:relative;height:calc(100% - 56px)}
 .mback{position:absolute;left:12px;top:12px;width:32px;height:32px;border-radius:50%;border:0;background:var(--hover-soft);color:var(--txt);font-size:22px;line-height:30px;cursor:pointer;outline:0;padding:0;z-index:2;display:none}
 .msheet.open:not([data-page=dMenu]) .mback{display:block}
@@ -360,8 +353,8 @@ html,body{width:100%;height:100%;overflow:hidden;background:var(--bg);color:var(
 .ava{background:url(serega.jpg) center/cover no-repeat}
 .dri.ava{box-shadow:inset 0 0 0 1px var(--card-line)}
 /* слайдер темы рядом с колокольчиком */
-.thsw{position:absolute;right:54px;top:10px;width:56px;height:32px;border-radius:16px;border:1px solid var(--btn-line);background:var(--btn-bg);padding:0;cursor:pointer;outline:0;z-index:12;color:var(--dim);transition:opacity .3s,border-color .2s}
-.thsw:hover{border-color:var(--btn-hover-line)}
+.thsw{position:relative;flex:none;width:56px;height:32px;border-radius:16px;border:1px solid var(--btn-line);background:var(--btn-bg);color:var(--dim);transition:border-color .2s}
+.drow:hover .thsw{border-color:var(--btn-hover-line)}
 .thsw .ti{position:absolute;top:7px;width:16px;height:16px;opacity:.7}
 .thsw .ti.m{left:7px}.thsw .ti.s{right:7px}
 .thsw .kn{position:absolute;left:3px;top:3px;width:24px;height:24px;border-radius:50%;background:var(--cha);color:var(--chi);display:flex;align-items:center;justify-content:center;box-shadow:0 1px 4px rgba(0,0,0,.35);transition:transform .3s cubic-bezier(.2,.85,.2,1),background .3s,color .3s}
@@ -387,8 +380,8 @@ html,body{width:100%;height:100%;overflow:hidden;background:var(--bg);color:var(
 #app{--cha:var(--vio);--chi:#ffffff;--chb:var(--s2);--acc:var(--vio2)}
 #app[data-fac]{--cha:var(--fcl);--chi:var(--chid);--chb:var(--fcs);--acc:var(--fcl)}
 [data-theme=light] #app[data-fac]{--cha:var(--fcd);--chi:var(--chil);--acc:var(--fcd)}
-.chw{position:absolute;right:14px;top:50px;z-index:8;transition:opacity .2s}
-#app.sopen .chw,#app.updopen .chw{opacity:0;pointer-events:none}
+.chw{position:absolute;right:54px;top:10px;z-index:12;transition:opacity .2s}
+#app.sopen .chw{opacity:0;pointer-events:none}
 .chbtn{position:relative;width:32px;height:32px;border-radius:50%;border:1px solid var(--btn-line);background:var(--btn-bg);color:var(--dim);padding:0;cursor:pointer;outline:0;display:flex;align-items:center;justify-content:center;transition:color .2s,border-color .2s}
 .chbtn:hover,.chw.open .chbtn{color:var(--txt);border-color:var(--btn-hover-line)}
 .chbtn svg{position:absolute;width:16px;height:16px;transition:opacity .2s,transform .25s}
@@ -399,7 +392,7 @@ html,body{width:100%;height:100%;overflow:hidden;background:var(--bg);color:var(
 html[data-theme=light] .chbtn .nd{box-shadow:0 0 0 2.5px #f2f0f8}
 .chw.unread:not(.open) .chbtn .nd{display:block}
 .chw.unread:not(.open) .chbtn{color:var(--acc);border-color:var(--acc)}
-.chp{position:absolute;right:0;top:40px;width:316px;height:430px;display:flex;flex-direction:column;overflow:hidden;border-radius:20px;background:var(--card);border:1px solid var(--card-line);box-shadow:0 18px 50px var(--sh-a);opacity:0;transform:translateY(-14px) scale(.92);transform-origin:100% 0;visibility:hidden;pointer-events:none;transition:opacity .22s,transform .28s cubic-bezier(.2,.85,.2,1),visibility 0s .28s}
+.chp{position:absolute;right:-40px;top:40px;width:316px;height:430px;display:flex;flex-direction:column;overflow:hidden;border-radius:20px;background:var(--card);border:1px solid var(--card-line);box-shadow:0 18px 50px var(--sh-a);opacity:0;transform:translateY(-14px) scale(.92);transform-origin:100% 0;visibility:hidden;pointer-events:none;transition:opacity .22s,transform .28s cubic-bezier(.2,.85,.2,1),visibility 0s .28s}
 .chw.open .chp{opacity:1;transform:none;visibility:visible;pointer-events:auto;transition:opacity .22s,transform .28s cubic-bezier(.2,.85,.2,1),visibility 0s}
 .chh{display:flex;align-items:center;gap:10px;padding:12px 14px;background:var(--cha);color:var(--chi);transition:background .3s,color .3s}
 .chh .dri{width:38px;height:38px;box-shadow:0 0 0 2px rgba(255,255,255,.35)}
@@ -440,6 +433,17 @@ html[data-theme=light] .chbtn .nd{box-shadow:0 0 0 2.5px #f2f0f8}
 .dsw.on .sw{background:var(--cha)}
 .dsw.on .sw::after{transform:translateX(18px);background:var(--chi)}
 .dsub{font-weight:600;font-size:14px;margin:20px 6px 0}
+.dhead{display:flex;align-items:center;gap:12px;margin:14px 6px 4px}
+.dht{flex:1;min-width:0}
+.dhead .dsub{margin:0}
+.dhead .dus{margin:3px 0 0}
+.dmute{width:40px;height:40px;flex:none;border-radius:50%;border:0;background:var(--hover-soft);color:var(--dim);padding:0;cursor:pointer;outline:0;display:flex;align-items:center;justify-content:center;transition:background .2s,color .2s}
+.dmute svg{width:20px;height:20px}
+.dmute:hover{background:var(--hover)}
+.dmute.on{color:var(--acc)}
+.dmute .sx{display:none}
+.dmute:not(.on) .so{display:none}
+.dmute:not(.on) .sx{display:block}
 .dus{font-size:12.5px;line-height:16px;color:var(--dim);margin:3px 6px 8px}
 /* профиль, как в Дискорде */
 .dpage.prof{padding:0;background:#17181b;color:#f2f3f5;overflow:hidden}
@@ -600,10 +604,9 @@ html[data-theme=light] .chbtn .nd{box-shadow:0 0 0 2.5px #f2f0f8}
   <div class="facbg" id="facbg"></div>
 
   <div class="top">
-    <b>ЛУПИК</b><span class="v" id="ver">v2.12</span>
+    <b>ЛУПИК</b><span class="v" id="ver">v2.13</span>
   </div>
 
-  <button class="thsw" id="thSw" role="switch" aria-checked="false" aria-label="Тема: тёмная или светлая"><svg class="ti m" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z"/></svg><svg class="ti s" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2.5v2.5M12 19v2.5M2.5 12H5M19 12h2.5M5.3 5.3l1.8 1.8M16.9 16.9l1.8 1.8M18.7 5.3l-1.8 1.8M7.1 16.9l-1.8 1.8"/></svg><span class="kn"><svg class="km" viewBox="0 0 24 24" fill="currentColor"><path d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z"/></svg><svg class="ks" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><circle cx="12" cy="12" r="4" fill="currentColor"/><path d="M12 2.5v2.5M12 19v2.5M2.5 12H5M19 12h2.5M5.3 5.3l1.8 1.8M16.9 16.9l1.8 1.8M18.7 5.3l-1.8 1.8M7.1 16.9l-1.8 1.8"/></svg></span></button>
   <div class="toast" id="toast"></div>
 
   <button class="updbtn" id="updBtn" aria-label="Обновление программы"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.7 21a2 2 0 0 1-3.4 0"/></svg><i class="nd"></i></button>
@@ -653,7 +656,7 @@ html[data-theme=light] .chbtn .nd{box-shadow:0 0 0 2.5px #f2f0f8}
 
   <div class="deliv" id="deliv" aria-hidden="true"><b>Доставка</b><span>новой шайбы<i>.</i><i>.</i><i>.</i></span></div>
 
-  <div class="cap" id="cap">Выключен</div>
+  <div class="cap" id="cap">Туннель выключен</div>
   <div class="sub" id="sub">Нажмите на шайбу, чтобы включить</div>
 
   <div class="chips">
@@ -675,12 +678,19 @@ html[data-theme=light] .chbtn .nd{box-shadow:0 0 0 2.5px #f2f0f8}
     <button class="fpgo" id="fpGo">Выбрать</button>
   </div>
   <div class="scrim" id="scrim"></div>
-  <section class="sheet" id="sheet">
-    <button class="head" id="sheetHead" aria-label="Настройка PS5: открыть или закрыть">
-      <span class="t">Настройка PS5</span>
-      <span class="chev"><svg class="up" viewBox="0 0 24 20" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M6 13l6-6 6 6"/></svg><svg class="dn" viewBox="0 0 24 20" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M6 7l6 6 6-6"/></svg></span>
-    </button>
-    <div class="sbody">
+  <section class="msheet" id="msheet" data-page="dMenu">
+    <button class="head" id="mHead" aria-label="Меню: открыть или закрыть"><span class="t" id="mTitle">Меню</span><span class="chev"><svg class="up" viewBox="0 0 24 20" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M6 13l6-6 6 6"/></svg><svg class="dn" viewBox="0 0 24 20" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M6 7l6 6 6-6"/></svg></span></button>
+    <button class="mback" id="mBack" aria-label="Назад">‹</button>
+    <div class="mbody">
+      <div class="dpage on" id="dMenu">
+        <button class="drow" id="drPs5"><span class="dri"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="6" width="18" height="11" rx="3"/><path d="M8 11.5v-2M7 10.5h2M15.5 10h.01M17.5 12h.01M8 21h8"/></svg></span><span class="drt"><b>Настройка PS5</b><em>Что вписать на консоли</em></span><i class="chv"></i></button>
+        <button class="drow" id="drProf"><span class="dri" id="drAv"></span><span class="drt"><b>Профиль</b><em id="drProfV"></em></span><i class="chv"></i></button>
+        <button class="drow" id="drSnd"><span class="dri"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5 6 9H3v6h3l5 4z"/><path d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13"/></svg></span><span class="drt"><b>Звук</b><em id="drSndV"></em></span><i class="chv"></i></button>
+        <button class="drow" id="drIco"><span class="dri ico"><img id="drIcoImg" alt="" src="icons/violet.png"></span><span class="drt"><b>Иконка приложения</b><em id="drIcoV"></em></span><i class="chv"></i></button>
+        <button class="drow" id="drTheme"><span class="dri"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z"/></svg></span><span class="drt"><b>Тема</b><em id="drThemeV"></em></span><span class="thsw" id="thSw" role="switch" aria-checked="false" aria-label="Тема: тёмная или светлая"><svg class="ti m" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z"/></svg><svg class="ti s" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2.5v2.5M12 19v2.5M2.5 12H5M19 12h2.5M5.3 5.3l1.8 1.8M16.9 16.9l1.8 1.8M18.7 5.3l-1.8 1.8M7.1 16.9l-1.8 1.8"/></svg><span class="kn"><svg class="km" viewBox="0 0 24 24" fill="currentColor"><path d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z"/></svg><svg class="ks" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><circle cx="12" cy="12" r="4" fill="currentColor"/><path d="M12 2.5v2.5M12 19v2.5M2.5 12H5M19 12h2.5M5.3 5.3l1.8 1.8M16.9 16.9l1.8 1.8M18.7 5.3l-1.8 1.8M7.1 16.9l-1.8 1.8"/></svg></span></span></button>
+        <button class="drow" id="drLog"><span class="dri"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="8" y="3" width="8" height="4" rx="1.5"/><path d="M16 5h2a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2h2M8 12h8M8 16h5"/></svg></span><span class="drt"><b>Скопировать журнал</b><em>Если вылетело из боя: вставь мне в чат</em></span><i class="chv"></i></button>
+      </div>
+      <div class="dpage ps5" id="dPs5">
       <div class="seg">
         <button class="on" data-tab="nums">Что вписать</button>
         <button data-tab="how">Как вписать</button>
@@ -703,25 +713,13 @@ html[data-theme=light] .chbtn .nd{box-shadow:0 0 0 2.5px #f2f0f8}
           <li>Закончили играть: на PS5 верните <em>«Автоматически»</em>, а здесь нажмите на шайбу — <em>«Сплюнуть лупик»</em></li>
         </ol>
       </div>
-    </div>
-  </section>
-  <section class="msheet" id="msheet" data-page="dMenu">
-    <button class="head" id="mHead" aria-label="Меню: открыть или закрыть"><span class="t" id="mTitle">Меню</span><span class="chev"><svg class="up" viewBox="0 0 24 20" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M6 13l6-6 6 6"/></svg><svg class="dn" viewBox="0 0 24 20" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M6 7l6 6 6-6"/></svg></span></button>
-    <button class="mback" id="mBack" aria-label="Назад">‹</button>
-    <div class="mbody">
-      <div class="dpage on" id="dMenu">
-        <button class="drow" id="drProf"><span class="dri" id="drAv"></span><span class="drt"><b>Профиль</b><em id="drProfV"></em></span><i class="chv"></i></button>
-        <button class="drow" id="drSnd"><span class="dri"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5 6 9H3v6h3l5 4z"/><path d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13"/></svg></span><span class="drt"><b>Звук</b><em id="drSndV"></em></span><i class="chv"></i></button>
-        <button class="drow" id="drIco"><span class="dri ico"><img id="drIcoImg" alt="" src="icons/violet.png"></span><span class="drt"><b>Иконка приложения</b><em id="drIcoV"></em></span><i class="chv"></i></button>
       </div>
       <div class="dpage" id="dIcon">
         <div class="dus">Так ЛУПИК выглядит в Dock. Выбор запоминается.</div>
         <div class="igrid" id="iGrid"></div>
       </div>
       <div class="dpage" id="dSnd">
-        <button class="dsw on" id="muteRow"><span>Весь звук</span><i class="sw"></i></button>
-        <div class="dsub">Сирена при пропаже VPN</div>
-        <div class="dus">Воет, пока VPN не вернётся</div>
+        <div class="dhead"><div class="dht"><div class="dsub">Сирена при пропаже VPN</div><div class="dus">Воет, пока VPN не вернётся</div></div><button class="dmute on" id="muteRow" aria-label="Выключить весь звук" aria-pressed="false"><svg class="so" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5 6 9H3v6h3l5 4z"/><path d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13"/></svg><svg class="sx" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5 6 9H3v6h3l5 4z"/><path d="M22 9l-6 6M16 9l6 6"/></svg></button></div>
         <div id="sndRows"></div>
         <button class="unote" id="sndTest">Проверить тревогу</button>
       </div>
@@ -776,8 +774,15 @@ html[data-theme=light] .chbtn .nd{box-shadow:0 0 0 2.5px #f2f0f8}
   function post(cmd,extra){
     try{var m={cmd:cmd};if(extra){for(var k in extra)m[k]=extra[k]}window.webkit.messageHandlers.lupik.postMessage(m);return true}catch(e){return false}
   }
+  /* цифра на значке в Dock = столько же, сколько красных точек в приложении (колокольчик + чат) */
+  var dockN=-1;
+  function syncDock(){
+    var n=0;try{n=(Notes?Notes.unread():0)+(Chat?Chat.unread():0)}catch(e){}
+    if(n===dockN)return;dockN=n;post('badge',{n:n});
+  }
   function pad(n){return (n<10?'0':'')+n}
   function fmt(s){s=Math.max(0,Math.floor(s||0));return pad(Math.floor(s/3600))+':'+pad(Math.floor(s/60)%60)+':'+pad(s%60)}
+  function humanTime(s){s=Math.max(0,Math.floor(s||0));var m=Math.floor(s/60),h=Math.floor(m/60);if(s<60)return 'меньше минуты';if(h<1)return m+' мин';return h+' ч '+(m%60)+' мин'}
   function dot(id,cls){$(id).className='dot '+cls}
   function say(cap,sub,cls){$('cap').textContent=cap;var el=$('sub');el.textContent=sub||'';el.className='sub'+(cls?' '+cls:'')}
   function setWarn(k){app.setAttribute('data-warn',k)}
@@ -788,7 +793,7 @@ html[data-theme=light] .chbtn .nd{box-shadow:0 0 0 2.5px #f2f0f8}
     return {on:function(){return m},set:function(v){m=!!v;try{localStorage.setItem('lupik.mute',m?'1':'0')}catch(e){}if(m){try{Siren.stop()}catch(e){}}}};
   })();
   /* ───── сирена при тревоге «ВАС ЗАДУДОСИЛ»: три записи, которые крутятся по кругу без стыка (файлы sirens-data.js и siren2-data.js) ───── */
-  var SIRENS=[{id:'s1',n:'Сирена 1'},{id:'s2',n:'Сирена 2'},{id:'s3',n:'Сирена 3'}];
+  var SIRENS=[{id:'s1',n:'Сирена'},{id:'s2',n:'Тревога'},{id:'s3',n:'Цыганская свадьба'}];
   /* номер в списке -> какая запись в файлах: 2 — голос (файл sirens-data.js), 3 — песня (siren2-data.js), самая длинная */
   var DK={s1:'s1',s2:'s3',s3:'s2'};
   function sirenHas(id){var d=window.LUPIK_SIREN_DATA;return !!(d&&DK[id]&&d[DK[id]])}
@@ -1385,7 +1390,7 @@ html[data-theme=light] .chbtn .nd{box-shadow:0 0 0 2.5px #f2f0f8}
     SIRENS.forEach(function(x){if(x.id===Siren.mode())sn=x.n});
     $('drSndV').textContent=Mute.on()?'Весь звук выключен':sn;
     $('drIcoImg').src='icons/'+AppIcon.cur()+'.png';$('drIcoV').textContent=AppIcon.name();
-    $('muteRow').classList.toggle('on',!Mute.on());
+    $('muteRow').classList.toggle('on',!Mute.on());$('muteRow').setAttribute('aria-pressed',Mute.on()?'true':'false');$('muteRow').setAttribute('aria-label',Mute.on()?'Включить звук':'Выключить весь звук');$('drThemeV').textContent=Theme.eff()==='dark'?'Тёмная':'Светлая';
   }
   /* чат поддержки: всплывашка справа внизу. Серёжа Мичурин отвечает на любое сообщение одинаково */
   var Chat=(function(){
@@ -1401,7 +1406,7 @@ html[data-theme=light] .chbtn .nd{box-shadow:0 0 0 2.5px #f2f0f8}
       try{localStorage.setItem(KEY,JSON.stringify(msgs));localStorage.setItem(SEEN,String(seen))}catch(e){}
     }
     function unread(){var n=0,i;for(i=seen;i<msgs.length;i++)if(msgs[i].w==='bot'&&msgs[i].r)n++;return n}
-    function badge(){W.classList.toggle('unread',unread()>0)}
+    function badge(){W.classList.toggle('unread',unread()>0);syncDock()}
     function render(){
       var box=$('chMsgs');box.innerHTML='';
       msgs.forEach(function(m){
@@ -1421,6 +1426,7 @@ html[data-theme=light] .chbtn .nd{box-shadow:0 0 0 2.5px #f2f0f8}
       msgs.push({w:'me',t:text});pending++;seen=msgs.length;save();render();
       setTimeout(function(){
         pending--;msgs.push({w:'bot',t:REPLY,r:1});if(isOpen)seen=msgs.length;save();render();badge();
+        if(!isOpen)post('notify',{title:'Серёжа Мичурин',body:REPLY,id:'chat'});
       },1100+Math.random()*1300);
     }
     function open(){
@@ -1428,12 +1434,12 @@ html[data-theme=light] .chbtn .nd{box-shadow:0 0 0 2.5px #f2f0f8}
       setTimeout(function(){try{$('chIn').focus()}catch(e){}},300);
     }
     function close(){isOpen=false;W.classList.remove('open');try{$('chIn').blur()}catch(e){}}
-    $('chBtn').addEventListener('click',function(){if(isOpen)close();else open()});
+    $('chBtn').addEventListener('click',function(){if(isOpen){close();return}app.classList.remove('updopen');try{if(app.classList.contains('dopen'))closeDrawer()}catch(e){}open()});
     $('chX').addEventListener('click',close);
     $('chForm').addEventListener('submit',function(e){e.preventDefault();var i=$('chIn');send(i.value);i.value=''});
     document.addEventListener('keydown',function(e){if(e.key==='Escape'&&isOpen)close()});
     save();badge();render();
-    return {open:open,close:close,isOpen:function(){return isOpen}}
+    return {open:open,close:close,isOpen:function(){return isOpen},unread:unread}
   })();
   /* значок программы в Dock: фиолетовый, чёрно-белый и цвета всех фракций. Картинки лежат в ui/icons, подменяет их сама программа */
   var AppIcon=(function(){
@@ -1464,15 +1470,15 @@ html[data-theme=light] .chbtn .nd{box-shadow:0 0 0 2.5px #f2f0f8}
     post('setIcon',{id:cur});
     return {cur:function(){return cur},name:function(){var x=by(cur);return x?x.n:''},render:render,set:set}
   })();
-  var PT={dMenu:'Меню',dSnd:'Звук',dIcon:'Иконка приложения',dProf:'Профиль'},mT=0;
-  function syncOpen(){app.classList.toggle('sopen',app.classList.contains('sheetopen')||app.classList.contains('dopen'))}
+  var PT={dMenu:'Меню',dPs5:'Настройка PS5',dSnd:'Звук',dIcon:'Иконка приложения',dProf:'Профиль'},mT=0;
+  function syncOpen(){app.classList.toggle('sopen',app.classList.contains('dopen'))}
   function drawerPage(p){
-    ['dMenu','dSnd','dIcon','dProf'].forEach(function(id){$(id).classList.toggle('on',id===p)});
+    ['dMenu','dPs5','dSnd','dIcon','dProf'].forEach(function(id){$(id).classList.toggle('on',id===p)});
     $('msheet').setAttribute('data-page',p);$('mTitle').textContent=PT[p]||'Меню';
     if(p==='dProf')Fac.render();
     if(p==='dIcon')AppIcon.render();
   }
-  function openDrawer(p){Chat.close();app.classList.remove('updopen');sheet(false);drawerFill();drawerPage(p||'dMenu');clearTimeout(mT);app.classList.add('dopen');$('msheet').classList.add('open');syncOpen()}
+  function openDrawer(p){Chat.close();app.classList.remove('updopen');drawerFill();drawerPage(p||'dMenu');clearTimeout(mT);app.classList.add('dopen');$('msheet').classList.add('open');syncOpen()}
   function closeDrawer(){
     app.classList.remove('dopen');$('msheet').classList.remove('open');syncOpen();
     clearTimeout(mT);mT=setTimeout(function(){if(!app.classList.contains('dopen'))drawerPage('dMenu')},600);
@@ -1480,10 +1486,12 @@ html[data-theme=light] .chbtn .nd{box-shadow:0 0 0 2.5px #f2f0f8}
   $('mHead').addEventListener('click',function(){if(app.classList.contains('dopen'))closeDrawer();else openDrawer('dMenu')});
   $('mBack').addEventListener('click',function(){drawerFill();drawerPage('dMenu')});
   $('drProf').addEventListener('click',function(){if(!Fac.has()){closeDrawer();openPick('',false);return}drawerPage('dProf')});
+  $('drPs5').addEventListener('click',function(){drawerPage('dPs5')});
   $('drSnd').addEventListener('click',function(){drawerPage('dSnd')});
   $('drIco').addEventListener('click',function(){drawerPage('dIcon')});
-  $('thSw').addEventListener('click',function(){Theme.set(Theme.eff()==='dark'?'light':'dark')});
-  $('muteRow').addEventListener('click',function(){Mute.set(!Mute.on());drawerFill();sndRender()});
+  $('drLog').addEventListener('click',function(){post('copyLog');toast('Журнал скопирован. Вставь его мне в чат',2600)});
+  $('drTheme').addEventListener('click',function(){Theme.set(Theme.eff()==='dark'?'light':'dark');drawerFill()});
+  $('muteRow').addEventListener('click',function(){Mute.set(!Mute.on());drawerFill();sndRender();toast(Mute.on()?'Весь звук выключен':'Звук включён')});
   $('pChange').addEventListener('click',function(){closeDrawer();openPick((Fac.cur()||{}).id,true)});
 
   /* вкусы шайбы: список в профиле, закрытые серые; это просто оформление, пакетики не сбрасываются */
@@ -1782,13 +1790,13 @@ html[data-theme=light] .chbtn .nd{box-shadow:0 0 0 2.5px #f2f0f8}
     try{Fac.render()}catch(e){}
     if(ui!=='off'&&ui!=='error')return;
     var b=$('bl1');b.textContent='ВКИНУТЬ';b.className='bl1';
-    if(ui==='off')say('Выключен','Нажмите на шайбу, чтобы включить');
+    if(ui==='off')say('Туннель выключен','Нажмите на шайбу, чтобы включить');
     if(ui==='off'&&Tin.empty()&&!NOSWAP)swapTin();
   }
 
   function setState(s){
     var prev=ui;
-    ui=s;app.setAttribute('data-state',s);
+    ui=s;app.setAttribute('data-state',s);if(prev!==s)post('ui',{s:s});
     if(s==='warn'){
       if(prev!=='warn'){
         app.classList.remove('alerttest');
@@ -1814,16 +1822,16 @@ html[data-theme=light] .chbtn .nd{box-shadow:0 0 0 2.5px #f2f0f8}
   var CCN={FI:'Финляндия',DE:'Германия',NL:'Нидерланды',SE:'Швеция',NO:'Норвегия',DK:'Дания',EE:'Эстония',LV:'Латвия',LT:'Литва',PL:'Польша',CZ:'Чехия',AT:'Австрия',CH:'Швейцария',FR:'Франция',GB:'Британия',IE:'Ирландия',ES:'Испания',IT:'Италия',PT:'Португалия',US:'США',CA:'Канада',TR:'Турция',KZ:'Казахстан',GE:'Грузия',AM:'Армения',RS:'Сербия',BG:'Болгария',RO:'Румыния',HU:'Венгрия',UA:'Украина',MD:'Молдова',IL:'Израиль',AE:'ОАЭ',JP:'Япония',SG:'Сингапур',HK:'Гонконг'};
   function fill(st){
     num('nIp',st.ps5Ip);num('nMask',st.mask);num('nGw',st.macIp);num('nDns1',st.dns1);num('nDns2',st.dns2);num('nMtu',st.mtu?String(st.mtu):'');
-    $('vVpn').textContent=st.vpn?(st.exitIf||'включён'):'нет';
+    $('vVpn').textContent=st.vpn?(st.net===false?'Нет сети':'Работает'):'Не включён';
     dot('lVpn',(st.vpn&&st.net!==false)?'ok':'bad');
     var n=st.conns||0;
-    $('vPs').textContent=n>0?('видна · '+n):'ждём';
+    $('vPs').textContent=n>0?'На связи':'Ждём';
     dot('lPs',n>0?'ok':'wait');
     if(st.country==='?'){$('vCc').textContent='н/д';dot('lCc','wait')}
     else if(st.country){$('vCc').textContent=CCN[st.country]||st.country;dot('lCc','ok')}
     else{$('vCc').textContent='…';dot('lCc','wait')}
   }
-  function goOff(){app.classList.remove('netwarn');setState('off');clearData();say('Выключен','Нажмите на шайбу, чтобы включить');refreshOff()}
+  function goOff(){app.classList.remove('netwarn');setState('off');clearData();say('Туннель выключен','Нажмите на шайбу, чтобы включить');refreshOff()}
   function goError(msg){app.classList.remove('netwarn');setState('error');say('Сбой',msg||'Что-то пошло не так','alert')}
 
   /* ───── уведомления в колокольчике: награды, вкусы, смена шайбы, новая версия ───── */
@@ -1840,7 +1848,7 @@ html[data-theme=light] .chbtn .nd{box-shadow:0 0 0 2.5px #f2f0f8}
     list=list.filter(function(n){return n&&typeof n.t==='string'&&n.ts>0}).slice(-30);
     function save(){try{localStorage.setItem(KEY,JSON.stringify(list))}catch(e){}}
     function unread(){var c=0,i;for(i=0;i<list.length;i++)if(list[i].n)c++;return c}
-    function badge(){app.classList.toggle('hasnote',unread()>0)}
+    function badge(){app.classList.toggle('hasnote',unread()>0);syncDock()}
     function ago(ts){
       var m=Math.floor((Date.now()-ts)/60000);
       if(m<1)return 'только что';if(m<60)return m+' мин назад';
@@ -1865,15 +1873,19 @@ html[data-theme=light] .chbtn .nd{box-shadow:0 0 0 2.5px #f2f0f8}
         var i;if(id)for(i=0;i<list.length;i++)if(list[i].id===id)return;
         list.push({t:String(t).slice(0,160),k:k||'rew',ts:Date.now(),n:1,id:id||''});
         list=list.slice(-30);save();badge();render();
+        /* каждое новое уведомление = пуш на устройство (про новую версию пушит сама программа) */
+        if(k!=='upd')post('notify',{title:'ЛУПИК',body:String(t).slice(0,160),id:'note'});
       },
       show:function(){render();var i;for(i=0;i<list.length;i++)list[i].n=0;save();badge()},
-      all:function(){return list}
+      all:function(){return list},
+      unread:unread
     };
   })();
   if(/notetest/.test(location.hash))window.__notes=Notes;
+  syncDock();
 
   /* ───── обновление программы ───── */
-  var U={cur:'2.12',build:0,configured:true,st:'idle',ver:'',msg:'',silent:false};
+  var U={cur:'2.13',build:0,configured:true,st:'idle',ver:'',msg:'',silent:false};
   function gatewayOn(){return ui==='starting'||ui==='running'||ui==='warn'||ui==='stopping'}
   function updRender(){
     var t=$('updT'),s=$('updS'),g=$('updGo');
@@ -1977,7 +1989,7 @@ html[data-theme=light] .chbtn .nd{box-shadow:0 0 0 2.5px #f2f0f8}
       if(st.state==='error'){goError(st.msg);return}
       if(st.state==='running'){
         fill(st);
-        var n=st.conns||0, up=(n>0?'Консоль подключена':'Жду консоль')+' · '+fmt(st.uptime);
+        var n=st.conns||0, up=n>0?('Консоль на связи · туннель '+humanTime(st.uptime)):'Ждём консоль · Меню → Настройка PS5';
         var netBad=false;
         if(!st.vpn){setWarn('vpn');setState('warn');say('Нет VPN','Включите VPN — сейчас консоль идёт напрямую','warnmsg')}
         else if(st.net===false){netBad=true;setWarn('vpn');setState('running');say('VPN не пускает в сеть','Смените сервер в приложении VPN','warnmsg')}
@@ -1986,6 +1998,7 @@ html[data-theme=light] .chbtn .nd{box-shadow:0 0 0 2.5px #f2f0f8}
         app.classList.toggle('netwarn',netBad);
       }
     },
+    toggle:function(){puckToggle()},
     onNotifyDenied:function(){toast('Уведомления выключены. Включите их для ЛУПИК в настройках устройства')},
     onStartError:function(msg){
       if(ui==='starting'){ if(msg==='cancel'){goOff()} else {goError(msg||'Не удалось запустить')} }
@@ -1997,7 +2010,7 @@ html[data-theme=light] .chbtn .nd{box-shadow:0 0 0 2.5px #f2f0f8}
   $('btn').addEventListener('mouseenter',function(){hovering=true;clearTimeout(hovT);app.classList.add('hov')});
   $('btn').addEventListener('mouseleave',function(){hovering=false;clearTimeout(hovT);hovT=setTimeout(hovEnd,2400)});
   app.addEventListener('animationiteration',function(e){if(!hovering&&(e.animationName==='tremble'||e.animationName==='tug'))hovEnd()});
-  $('btn').addEventListener('click',function(){
+  function puckToggle(){
     if(U.st==='work')return;
     if(swapping)return;
     if(ui==='off'||ui==='error'){
@@ -2018,19 +2031,15 @@ html[data-theme=light] .chbtn .nd{box-shadow:0 0 0 2.5px #f2f0f8}
       post('stop');
       setTimeout(function(){if(ui==='stopping')goOff()},7000);
     }
-  });
+  }
+  $('btn').addEventListener('click',puckToggle);
   setInterval(function(){
     if(ui==='starting'&&startedAt&&Date.now()/1000-startedAt>40&&Date.now()-lastStatusAt>40000){goError('Движок не ответил. Закройте и откройте ЛУПИК снова')}
   },2000);
 
-  /* панель с цифрами */
-  function sheet(open){
-    if(open){Chat.close();closeDrawer();app.classList.remove('updopen')}
-    app.classList.toggle('sheetopen',open);$('sheet').classList.toggle('open',open);syncOpen();
-  }
-  $('sheetHead').addEventListener('click',function(){sheet(!app.classList.contains('sheetopen'))});
-  $('scrim').addEventListener('click',function(){sheet(false);closeDrawer()});
-  document.addEventListener('keydown',function(e){if(e.key==='Escape'){sheet(false);closeDrawer()}});
+  /* закрытие меню: тёмный фон и Esc */
+  $('scrim').addEventListener('click',function(){closeDrawer()});
+  document.addEventListener('keydown',function(e){if(e.key==='Escape'){closeDrawer()}});
   Array.prototype.forEach.call(document.querySelectorAll('.seg button'),function(t){
     t.addEventListener('click',function(){
       Array.prototype.forEach.call(document.querySelectorAll('.seg button'),function(x){x.classList.toggle('on',x===t)});
@@ -2048,7 +2057,7 @@ html[data-theme=light] .chbtn .nd{box-shadow:0 0 0 2.5px #f2f0f8}
   if(hfac&&FACBY(hfac)){Fac.preview(hfac,parseInt(hlv||'0',10))}
   else if(!Fac.has()&&!/demo=|nopick/.test(location.hash)){openPick()}
   else{Fac.render()}
-  if(/snd/.test(location.hash))openDrawer('dSnd');else if(/icon/.test(location.hash))openDrawer('dIcon');else if(/prof/.test(location.hash))openDrawer('dProf');else if(/menu/.test(location.hash))openDrawer('dMenu');
+  if(/ps5/.test(location.hash))openDrawer('dPs5');else if(/snd/.test(location.hash))openDrawer('dSnd');else if(/icon/.test(location.hash))openDrawer('dIcon');else if(/prof/.test(location.hash))openDrawer('dProf');else if(/menu/.test(location.hash))openDrawer('dMenu');
 
   if(/[#&]chat/.test(location.hash))Chat.open();
 
@@ -2065,9 +2074,9 @@ html[data-theme=light] .chbtn .nd{box-shadow:0 0 0 2.5px #f2f0f8}
     else if(demo==='nonet'){ui='starting';base.net=false;base.country='';api.onStatus(base)}
     else if(demo==='alert'){ui='starting';base.macIp='192.168.1.15';base.alert='Адрес устройства сменился! Основной шлюз на консоли → 192.168.1.15';api.onStatus(base)}
     else if(demo==='error'){goError('Устройство не подключено к Wi-Fi')}
-    else if(demo==='sheet'){ui='starting';api.onStatus(base);sheet(true)}
-    else if(demo==='how'){ui='starting';api.onStatus(base);sheet(true);document.querySelector('[data-tab=how]').click()}
-    else if(demo==='sheetoff'){sheet(true)}
+    else if(demo==='sheet'){ui='starting';api.onStatus(base);openDrawer('dPs5')}
+    else if(demo==='how'){ui='starting';api.onStatus(base);openDrawer('dPs5');document.querySelector('[data-tab=how]').click()}
+    else if(demo==='sheetoff'){openDrawer('dPs5')}
     else if(demo==='fling'){ui='starting';api.onStatus(base);setTimeout(function(){$('btn').click()},2200);
       setTimeout(function(){api.onStatus({state:'stopped',ts:Date.now()/1000})},4200)}
     else if(demo==='open'){setTimeout(function(){$('btn').click()},300);setTimeout(function(){base.ts=Date.now()/1000;api.onStatus(base)},1700)}
@@ -2082,14 +2091,14 @@ html[data-theme=light] .chbtn .nd{box-shadow:0 0 0 2.5px #f2f0f8}
       setTimeout(step,900);setInterval(step,10500);
     }
     else if(demo.indexOf('upd')===0){
-      U.cur='2.12';U.ver='2.13';U.configured=(demo!=='updunconf');
+      U.cur='2.13';U.ver='2.14';U.configured=(demo!=='updunconf');
       if(demo==='updavailon'){ui='starting';api.onStatus(base)}
       if(demo==='updnone'){U.st='none'}
       else if(demo==='updavail'||demo==='updavailon'){U.st='avail'}
       else if(demo==='updwork'){U.st='work';U.msg='Собираю новую версию. Это около минуты…'}
       else if(demo==='upderr'){U.st='err';U.msg='Нет связи с GitHub. Проверьте интернет и VPN'}
       else if(demo==='updcheck'){U.st='checking'}
-      else if(demo==='upddone'){U.st='done';U.cur='2.12'}
+      else if(demo==='upddone'){U.st='done';U.cur='2.13'}
       updOpen(true);
     }
     var tm=(location.hash.match(/[&#]t=([0-9.]+)/)||[])[1];

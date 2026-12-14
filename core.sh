@@ -38,6 +38,7 @@ MAC_IP=""; MASK=""; MASK_HEX=""; WIFI_DEV=""; EXIT_IF=""; PS5_IP=""; SHOWN_GW=""
 VPN=0; COUNTRY=""; CONNS=0; ALERT=""
 NET=1; NET_FAILS=0                  # идёт ли интернет через выход (VPN); 2 неудачных проверки подряд = «нет»
 PROBE_PID=""; PROBE_AT=0; CC_AT=0
+HB_AT=0; EXT_TAG=""; EXT_SHOW="?"; PREV_ALERT=""     # только для журнала: ничего не меняют в работе
 PROBE_FILE="/tmp/lupik-${APP_PID}.probe"
 PROBE_EVERY="${LUPIK_PROBE_EVERY:-3}"   # как часто проверять интернет через VPN, секунд
 CC_EVERY=60                             # как часто уточнять страну выхода, секунд
@@ -127,15 +128,24 @@ probe_start() {
         case "$c" in [[:upper:]][[:upper:]]) cc=$c; break ;; esac
       done
     fi
-    printf '%s %s\n' "$ok" "$cc" > "$PROBE_FILE.tmp" && mv -f "$PROBE_FILE.tmp" "$PROBE_FILE"
+    ipm=-; iph=-
+    if [ "$ok" = ok ] && [ "$want_cc" = 1 ]; then
+      ip=$(curl -s --max-time 3 https://ipinfo.io/ip 2>/dev/null | tr -d '[:space:]')
+      case "$ip" in
+        *[!0-9a-fA-F.:]*|"") ;;
+        *.*.*.*) ipm="${ip%.*}.*"; iph=$(printf '%s' "$ip" | cksum | cut -d' ' -f1) ;;
+        *) ipm="IPv6"; iph=$(printf '%s' "$ip" | cksum | cut -d' ' -f1) ;;
+      esac
+    fi
+    printf '%s %s %s %s\n' "$ok" "$cc" "$ipm" "$iph" > "$PROBE_FILE.tmp" && mv -f "$PROBE_FILE.tmp" "$PROBE_FILE"
   ) >/dev/null 2>&1 &
   PROBE_PID=$!
 }
 
 probe_collect() {
   [ -f "$PROBE_FILE" ] || return
-  local r cc
-  read -r r cc < "$PROBE_FILE" 2>/dev/null
+  local r cc ipm iph
+  read -r r cc ipm iph < "$PROBE_FILE" 2>/dev/null
   rm -f "$PROBE_FILE"
   case "$r" in
     ok)
@@ -150,6 +160,13 @@ probe_collect() {
     [[:upper:]][[:upper:]]) COUNTRY="$cc" ;;
     *) [ -z "$COUNTRY" ] && [ "$r" = ok ] && COUNTRY="?" ;;
   esac
+  # для журнала: если адрес выхода поменялся посреди боя, это видно по метке
+  if [ -n "$iph" ] && [ "$iph" != "-" ]; then
+    if [ -n "$EXT_TAG" ] && [ "$iph" != "$EXT_TAG" ]; then
+      log "ВНИМАНИЕ: внешний адрес выхода сменился: $EXT_SHOW (метка $EXT_TAG) → $ipm (метка $iph), страна ${COUNTRY:-?}"
+    fi
+    EXT_TAG="$iph"; EXT_SHOW="$ipm"
+  fi
 }
 
 cleanup() {
@@ -234,6 +251,7 @@ tick() {
   if [ -z "$MAC_IP" ]; then
     MAC_IP="$SHOWN_GW"
     ALERT="У устройства пропал Wi-Fi"
+    if [ "$ALERT" != "$PREV_ALERT" ]; then log "ТРЕВОГА: $ALERT"; PREV_ALERT="$ALERT"; fi
     write_status running ""
     return
   fi
@@ -243,9 +261,19 @@ tick() {
   else
     ALERT=""
   fi
+  if [ "$ALERT" != "$PREV_ALERT" ]; then
+    if [ -n "$ALERT" ]; then log "ТРЕВОГА: $ALERT"; else log "тревога снята"; fi
+    PREV_ALERT="$ALERT"
+  fi
 
-  [ "$(sysctl -n net.inet.ip.forwarding 2>/dev/null)" != "1" ] && sysctl -w net.inet.ip.forwarding=1 >/dev/null 2>&1
-  pf_is_on || pfctl -e >/dev/null 2>&1
+  if [ "$(sysctl -n net.inet.ip.forwarding 2>/dev/null)" != "1" ]; then
+    log "ВНИМАНИЕ: система сама выключила пересылку трафика, включаю обратно"
+    sysctl -w net.inet.ip.forwarding=1 >/dev/null 2>&1
+  fi
+  if ! pf_is_on; then
+    log "ВНИМАНИЕ: система сама выключила pf (сетевой фильтр), включаю обратно"
+    pfctl -e >/dev/null 2>&1
+  fi
 
   if [ -n "$new_exit" ] && { [ "$new_exit" != "$EXIT_IF" ] || ! anchor_rules | grep -q "$PS5_IP"; }; then
     log "выход сменился: $EXIT_IF → $new_exit"
@@ -258,6 +286,13 @@ tick() {
   CONNS=$(pfctl -ss 2>/dev/null | grep -c "$PS5_IP")
   probe_collect
   probe_start
+  # раз в минуту короткая запись «всё как есть»: по ней потом видно, что было вокруг сбоя
+  local hb_now
+  hb_now=$(date +%s)
+  if [ $((hb_now - HB_AT)) -ge 60 ]; then
+    HB_AT=$hb_now
+    log "пульс: выход=$EXIT_IF vpn=$VPN интернет=$NET страна=${COUNTRY:-?} адрес=$EXT_SHOW соединений=$CONNS"
+  fi
   write_status running ""
 }
 

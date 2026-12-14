@@ -30,10 +30,15 @@ final class BadgeTileView: NSView {
     var count: Int = 0 {
         didSet { needsDisplay = true }
     }
+    // выбранная иконка: рисуем именно её, чтобы значок не слетал на стандартный
+    var icon: NSImage? = nil {
+        didSet { needsDisplay = true }
+    }
 
     override func draw(_ dirtyRect: NSRect) {
-        if let icon = NSApp.applicationIconImage {
-            icon.draw(in: bounds)
+        let shown: NSImage? = icon ?? NSApp.applicationIconImage
+        if let img = shown {
+            img.draw(in: bounds)
         }
         if count <= 0 { return }
         let text: String = count > 99 ? "99+" : String(count)
@@ -56,7 +61,7 @@ final class BadgeTileView: NSView {
     }
 }
 
-final class LupikApp: NSObject, NSApplicationDelegate, NSWindowDelegate, WKScriptMessageHandler, WKUIDelegate, UNUserNotificationCenterDelegate {
+final class LupikApp: NSObject, NSApplicationDelegate, NSWindowDelegate, WKScriptMessageHandler, WKUIDelegate, UNUserNotificationCenterDelegate, NSTouchBarDelegate {
 
     private var window: NSWindow!
     private var web: WKWebView!
@@ -68,7 +73,13 @@ final class LupikApp: NSObject, NSApplicationDelegate, NSWindowDelegate, WKScrip
     // красная цифра на значке в Dock: новая версия (1) + пропажи VPN, пока окно не смотрели
     private var badgeUpdate = false
     private var badgeAlerts = 0
+    private var badgeNotes = 0          // непрочитанное в колокольчике и в чате (число приходит из окна)
+    private var iconImage: NSImage? = nil
     private var badgeView: BadgeTileView? = nil
+    // слайдер на Touch Bar
+    private var tbItem: NSSliderTouchBarItem? = nil
+    private var tbState = "off"
+    private let tbSliderId = NSTouchBarItem.Identifier("ru.lupik.connect")
     private var checking = false
     private var pollTicks = 0
     private var lastAutoCheck = Date.distantPast
@@ -101,6 +112,12 @@ final class LupikApp: NSObject, NSApplicationDelegate, NSWindowDelegate, WKScrip
             return
         }
         buildMenu()
+        // Выбранная иконка возвращается сразу при запуске, не дожидаясь окна
+        if let saved = UserDefaults.standard.string(forKey: "lupikIconName") {
+            applyIcon(saved)
+        } else {
+            refreshBadge()
+        }
         UNUserNotificationCenter.current().delegate = self
         // Разрешение на уведомления просим сразу при запуске, а не в тот момент, когда оно понадобится
         UNUserNotificationCenter.current().requestAuthorization(options: [.alert, .sound, .badge]) { granted, _ in
@@ -146,6 +163,7 @@ final class LupikApp: NSObject, NSApplicationDelegate, NSWindowDelegate, WKScrip
 
         window.makeKeyAndOrderFront(nil)
         NSApp.activate(ignoringOtherApps: true)
+        setupTouchBar()
 
         if let res = Bundle.main.resourceURL {
             let dir = res.appendingPathComponent("ui")
@@ -193,18 +211,18 @@ final class LupikApp: NSObject, NSApplicationDelegate, NSWindowDelegate, WKScrip
     }
 
     // Красная цифра на значке в Dock
+    // Цифра = столько же, сколько красных точек в самом приложении (колокольчик и чат) + пропажи VPN.
+    // Плитку не убираем даже на нуле: если вернуть системную, Dock может показать стандартную иконку вместо выбранной.
     private func refreshBadge() {
-        let total = (badgeUpdate ? 1 : 0) + badgeAlerts
+        let total = max(badgeNotes, badgeUpdate ? 1 : 0) + badgeAlerts
         NSApp.dockTile.badgeLabel = nil
-        if total > 0 {
-            if badgeView == nil {
-                badgeView = BadgeTileView(frame: NSRect(x: 0, y: 0, width: 128, height: 128))
-            }
-            badgeView?.count = total
-            NSApp.dockTile.contentView = badgeView
-        } else {
-            NSApp.dockTile.contentView = nil
+        if badgeView == nil {
+            badgeView = BadgeTileView(frame: NSRect(x: 0, y: 0, width: 128, height: 128))
         }
+        if let img = iconImage { NSApp.applicationIconImage = img }
+        badgeView?.icon = iconImage
+        badgeView?.count = total
+        NSApp.dockTile.contentView = badgeView
         NSApp.dockTile.display()
     }
 
@@ -215,9 +233,10 @@ final class LupikApp: NSObject, NSApplicationDelegate, NSWindowDelegate, WKScrip
         if name.isEmpty || name.count > 24 || name.rangeOfCharacter(from: allowed.inverted) != nil { return }
         guard let res = Bundle.main.resourcePath else { return }
         guard let img = NSImage(contentsOfFile: res + "/ui/icons/" + name + ".png") else { return }
+        iconImage = img
         NSApp.applicationIconImage = img
-        badgeView?.needsDisplay = true
-        NSApp.dockTile.display()
+        UserDefaults.standard.set(name, forKey: "lupikIconName")
+        refreshBadge()
     }
 
     private func showMainWindow() {
@@ -267,6 +286,15 @@ final class LupikApp: NSObject, NSApplicationDelegate, NSWindowDelegate, WKScrip
                    reportDenied: false)
         } else if cmd == "setIcon" {
             if let name = body["id"] as? String { applyIcon(name) }
+        } else if cmd == "badge" {
+            if let n = body["n"] as? Int {
+                badgeNotes = max(0, n)
+                refreshBadge()
+            }
+        } else if cmd == "ui" {
+            if let st = body["s"] as? String { tbSetState(st) }
+        } else if cmd == "copyLog" {
+            copyLog()
         } else if cmd == "testNotify" {
             // на 10 секунд показываем цифру на значке: так можно проверить, что она рисуется
             badgeAlerts += 1
@@ -808,6 +836,87 @@ final class LupikApp: NSObject, NSApplicationDelegate, NSWindowDelegate, WKScrip
         showMainWindow()
         NSApp.activate(ignoringOtherApps: true)
         completionHandler()
+    }
+
+    // MARK: Touch Bar: слайдер «вкинуть / сплюнуть лупик»
+
+    private func setupTouchBar() {
+        let bar = NSTouchBar()
+        bar.delegate = self
+        bar.defaultItemIdentifiers = [tbSliderId]
+        window.touchBar = bar
+    }
+
+    func touchBar(_ touchBar: NSTouchBar, makeItemForIdentifier identifier: NSTouchBarItem.Identifier) -> NSTouchBarItem? {
+        if identifier != tbSliderId { return nil }
+        let item = NSSliderTouchBarItem(identifier: identifier)
+        item.slider.minValue = 0
+        item.slider.maxValue = 1
+        item.slider.isContinuous = false      // действие приходит, когда палец отпустили
+        item.slider.trackFillColor = NSColor(calibratedRed: 0.49, green: 0.30, blue: 1.0, alpha: 1.0)
+        item.minimumSliderWidth = 320
+        item.maximumSliderWidth = 640
+        item.target = self
+        item.action = #selector(tbSliderMoved(_:))
+        tbItem = item
+        tbRefresh()
+        return item
+    }
+
+    private func tbIsOn() -> Bool {
+        return tbState == "starting" || tbState == "running" || tbState == "warn"
+    }
+
+    // Подпись и положение бегунка соответствуют тому, что сейчас в окне
+    private func tbRefresh() {
+        guard let item = tbItem else { return }
+        item.slider.doubleValue = tbIsOn() ? 1.0 : 0.0
+        item.slider.isEnabled = (tbState != "stopping")
+        switch tbState {
+        case "starting": item.label = "Подключаю…"
+        case "running": item.label = "← Сплюнуть лупик"
+        case "warn": item.label = "VPN пропал!"
+        case "stopping": item.label = "Отключаю…"
+        case "error": item.label = "Сбой. Вкинуть →"
+        default: item.label = "Вкинуть лупик →"
+        }
+    }
+
+    private func tbSetState(_ s: String) {
+        tbState = s
+        tbRefresh()
+    }
+
+    // Дотянули бегунок до края — делаем то же, что нажатие на шайбу в окне
+    @objc private func tbSliderMoved(_ sender: Any?) {
+        guard let item = tbItem else { return }
+        let v = item.slider.doubleValue
+        if tbState != "stopping" {
+            if (!tbIsOn() && v >= 0.85) || (tbIsOn() && v <= 0.15) {
+                js("window.lupik && window.lupik.toggle && window.lupik.toggle()")
+            }
+        }
+        // если ничего не поменялось, бегунок возвращается на место
+        DispatchQueue.main.asyncAfter(deadline: .now() + 1.2) { self.tbRefresh() }
+    }
+
+    // MARK: отчёт для разбора неполадок
+
+    // Копирует в буфер обмена свежий журнал: его можно вставить в чат, чтобы разобраться, что случилось
+    private func copyLog() {
+        func tail(_ path: String, _ n: Int) -> String {
+            guard let d = FileManager.default.contents(atPath: path),
+                  let t = String(data: d, encoding: .utf8) else { return "(пусто)" }
+            let lines = t.components(separatedBy: "\n").filter { !$0.isEmpty }
+            return lines.suffix(n).joined(separator: "\n")
+        }
+        var text = "ЛУПИК " + appVersion + " (сборка " + String(appBuild) + ")\n"
+        text += "macOS " + ProcessInfo.processInfo.operatingSystemVersionString + "\n\n"
+        text += "== журнал движка ==\n" + tail("/tmp/lupik.log", 200) + "\n\n"
+        text += "== журнал уведомлений ==\n" + tail("/tmp/lupik-notify.log", 20) + "\n"
+        let pb = NSPasteboard.general
+        pb.clearContents()
+        pb.setString(text, forType: .string)
     }
 
     // MARK: мелочи
