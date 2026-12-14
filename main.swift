@@ -11,9 +11,9 @@ import WebKit
 // Прозрачная полоса сверху окна: за неё можно таскать окно
 // (сама веб-страница перетаскивать окно не умеет).
 final class DragStrip: NSView {
-    // Правый край (кнопка обновления) не перехватываем: пусть кнопка получает щелчки
+    // Правый край (колокольчик, кнопки темы и звука) не перехватываем: пусть кнопки получают щелчки
     override func hitTest(_ point: NSPoint) -> NSView? {
-        let free = 64.0 * frame.width / 440.0
+        let free = 124.0 * frame.width / 440.0
         if point.x > frame.maxX - free { return nil }
         return super.hitTest(point)
     }

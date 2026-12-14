@@ -35,18 +35,24 @@ CHANGED=0; OWN_LOCK=0; CLEANED=0; FAILED=0
 PREV_FWD=0; PREV_PF=off
 CAFF_PID=""
 MAC_IP=""; MASK=""; MASK_HEX=""; WIFI_DEV=""; EXIT_IF=""; PS5_IP=""; SHOWN_GW=""
-VPN=0; COUNTRY=""; COUNTRY_TRIED=0; CONNS=0; ALERT=""
+VPN=0; COUNTRY=""; CONNS=0; ALERT=""
+NET=1; NET_FAILS=0                  # идёт ли интернет через выход (VPN); 2 неудачных проверки подряд = «нет»
+PROBE_PID=""; PROBE_AT=0; CC_AT=0
+PROBE_FILE="/tmp/lupik-${APP_PID}.probe"
+PROBE_EVERY="${LUPIK_PROBE_EVERY:-3}"   # как часто проверять интернет через VPN, секунд
+CC_EVERY=60                             # как часто уточнять страну выхода, секунд
 START=$(date +%s)
 
 log() { printf '%s %s\n' "$(date '+%F %T')" "$*" >> "$LOG"; chmod 644 "$LOG" 2>/dev/null; }
 
 # state: starting | running | error | stopped
 write_status() {
-  local state="$1" msg="$2" up vpn_json
+  local state="$1" msg="$2" up vpn_json net_json
   up=$(( $(date +%s) - START ))
   if [ "$VPN" = 1 ]; then vpn_json=true; else vpn_json=false; fi
-  printf '{"state":"%s","msg":"%s","alert":"%s","macIp":"%s","ps5Ip":"%s","mask":"%s","dns1":"%s","dns2":"%s","mtu":%s,"exitIf":"%s","vpn":%s,"country":"%s","conns":%s,"uptime":%s,"ts":%s}\n' \
-    "$state" "$msg" "$ALERT" "$MAC_IP" "$PS5_IP" "$MASK" "$PS5_DNS1" "$PS5_DNS2" "$PS5_MTU" "$EXIT_IF" "$vpn_json" "$COUNTRY" "$CONNS" "$up" "$(date +%s)" \
+  if [ "$NET" = 1 ]; then net_json=true; else net_json=false; fi
+  printf '{"state":"%s","msg":"%s","alert":"%s","macIp":"%s","ps5Ip":"%s","mask":"%s","dns1":"%s","dns2":"%s","mtu":%s,"exitIf":"%s","vpn":%s,"net":%s,"country":"%s","conns":%s,"uptime":%s,"ts":%s}\n' \
+    "$state" "$msg" "$ALERT" "$MAC_IP" "$PS5_IP" "$MASK" "$PS5_DNS1" "$PS5_DNS2" "$PS5_MTU" "$EXIT_IF" "$vpn_json" "$net_json" "$COUNTRY" "$CONNS" "$up" "$(date +%s)" \
     > "$STATUS.tmp" 2>/dev/null && chmod 644 "$STATUS.tmp" && mv -f "$STATUS.tmp" "$STATUS"
 }
 
@@ -96,17 +102,62 @@ load_rules() {
   printf '%s\n' "$rules" | pfctl -a "$ANCHOR" -f - >> "$LOG" 2>&1
 }
 
-check_country() {
-  local cc
-  cc=$(curl -s --max-time 3 https://ipinfo.io/country 2>/dev/null | tr -d '[:space:]')
-  if [ -n "$cc" ] && [ ${#cc} -le 3 ]; then COUNTRY="$cc"; else COUNTRY="?"; fi
-  COUNTRY_TRIED=1
+# Фоновая проверка: идёт ли интернет через выход (VPN) и какая там страна.
+# Работает отдельным процессом, чтобы не тормозить основной цикл.
+# Проверяем по адресам без имён (1.1.1.1, 8.8.8.8), чтобы сломанный DNS Мака не давал ложной тревоги.
+probe_start() {
+  [ -n "$PROBE_PID" ] && kill -0 "$PROBE_PID" 2>/dev/null && return
+  local now want_cc=0
+  now=$(date +%s)
+  [ $((now - PROBE_AT)) -lt "$PROBE_EVERY" ] && return
+  PROBE_AT=$now
+  if [ -z "$COUNTRY" ] || [ "$COUNTRY" = "?" ] || [ $((now - CC_AT)) -ge "$CC_EVERY" ]; then
+    want_cc=1; CC_AT=$now
+  fi
+  (
+    ok=fail; cc=-
+    if curl -s -o /dev/null --max-time 3 https://1.1.1.1/cdn-cgi/trace \
+       || curl -s -o /dev/null --max-time 3 https://8.8.8.8/ \
+       || curl -s -o /dev/null --max-time 3 http://captive.apple.com/hotspot-detect.html; then
+      ok=ok
+    fi
+    if [ "$ok" = ok ] && [ "$want_cc" = 1 ]; then
+      for u in https://ipinfo.io/country https://ifconfig.co/country-iso; do
+        c=$(curl -s --max-time 3 "$u" 2>/dev/null | tr -d '[:space:]')
+        case "$c" in [[:upper:]][[:upper:]]) cc=$c; break ;; esac
+      done
+    fi
+    printf '%s %s\n' "$ok" "$cc" > "$PROBE_FILE.tmp" && mv -f "$PROBE_FILE.tmp" "$PROBE_FILE"
+  ) >/dev/null 2>&1 &
+  PROBE_PID=$!
+}
+
+probe_collect() {
+  [ -f "$PROBE_FILE" ] || return
+  local r cc
+  read -r r cc < "$PROBE_FILE" 2>/dev/null
+  rm -f "$PROBE_FILE"
+  case "$r" in
+    ok)
+      NET_FAILS=0
+      [ "$NET" = 0 ] && log "интернет через выход $EXIT_IF снова есть"
+      NET=1 ;;
+    fail)
+      NET_FAILS=$((NET_FAILS + 1))
+      if [ "$NET_FAILS" -ge 2 ] && [ "$NET" = 1 ]; then NET=0; log "через выход $EXIT_IF нет интернета"; fi ;;
+  esac
+  case "$cc" in
+    [[:upper:]][[:upper:]]) COUNTRY="$cc" ;;
+    *) [ -z "$COUNTRY" ] && [ "$r" = ok ] && COUNTRY="?" ;;
+  esac
 }
 
 cleanup() {
   [ "$CLEANED" = 1 ] && return
   CLEANED=1
   trap - EXIT INT TERM
+  [ -n "$PROBE_PID" ] && kill "$PROBE_PID" 2>/dev/null
+  rm -f "$PROBE_FILE" "$PROBE_FILE.tmp"
   if [ "$CHANGED" = 1 ]; then
     [ -n "$CAFF_PID" ] && kill "$CAFF_PID" 2>/dev/null
     pfctl -a "$ANCHOR" -F all >/dev/null 2>&1
@@ -198,18 +249,16 @@ tick() {
 
   if [ -n "$new_exit" ] && { [ "$new_exit" != "$EXIT_IF" ] || ! anchor_rules | grep -q "$PS5_IP"; }; then
     log "выход сменился: $EXIT_IF → $new_exit"
-    [ "$new_exit" != "$EXIT_IF" ] && { COUNTRY=""; COUNTRY_TRIED=0; }
+    [ "$new_exit" != "$EXIT_IF" ] && { COUNTRY=""; CC_AT=0; NET_FAILS=0; }
     EXIT_IF="$new_exit"
     load_rules
   fi
   set_vpn_flag
 
   CONNS=$(pfctl -ss 2>/dev/null | grep -c "$PS5_IP")
+  probe_collect
+  probe_start
   write_status running ""
-  if [ "$COUNTRY_TRIED" = 0 ] && [ "$VPN" = 1 ]; then
-    check_country
-    write_status running ""
-  fi
 }
 
 n=0
