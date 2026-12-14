@@ -1,6 +1,6 @@
 // ЛУПИК — оболочка приложения (окно с шайбой).
 // Показывает страницу ui/index.html, по нажатию на шайбу запускает движок core.sh.
-// Пароль Мака нужен один раз: при первом включении движок копируется в
+// Пароль устройства нужен один раз: при первом включении движок копируется в
 // /usr/local/lupik (его владелец — система) и добавляется разрешение запускать
 // именно этот один файл без пароля. Статус движка читаем из файла в /tmp.
 // Кнопка обновления: скачивает новую версию с GitHub, пересобирает и перезапускает (Update-Lupik.sh).
@@ -25,6 +25,37 @@ final class DragStrip: NSView {
     }
 }
 
+// Значок в Dock с красным кружком и цифрой. Рисуем сами: системная наклейка у некоторых устройств не появляется.
+final class BadgeTileView: NSView {
+    var count: Int = 0 {
+        didSet { needsDisplay = true }
+    }
+
+    override func draw(_ dirtyRect: NSRect) {
+        if let icon = NSApp.applicationIconImage {
+            icon.draw(in: bounds)
+        }
+        if count <= 0 { return }
+        let text: String = count > 99 ? "99+" : String(count)
+        let h: CGFloat = bounds.height * 0.36
+        let font = NSFont.systemFont(ofSize: h * 0.66, weight: .bold)
+        let attrs: [NSAttributedString.Key: Any] = [.font: font, .foregroundColor: NSColor.white]
+        let label = text as NSString
+        let sz = label.size(withAttributes: attrs)
+        let w: CGFloat = max(h, sz.width + h * 0.55)
+        let rect = NSRect(x: bounds.maxX - w - bounds.width * 0.02,
+                          y: bounds.maxY - h - bounds.height * 0.02,
+                          width: w, height: h)
+        let path = NSBezierPath(roundedRect: rect, xRadius: h / 2, yRadius: h / 2)
+        NSColor(calibratedRed: 1.0, green: 0.23, blue: 0.19, alpha: 1.0).setFill()
+        path.fill()
+        path.lineWidth = h * 0.07
+        NSColor(calibratedWhite: 1.0, alpha: 0.9).setStroke()
+        path.stroke()
+        label.draw(at: NSPoint(x: rect.midX - sz.width / 2, y: rect.midY - sz.height / 2), withAttributes: attrs)
+    }
+}
+
 final class LupikApp: NSObject, NSApplicationDelegate, NSWindowDelegate, WKScriptMessageHandler, WKUIDelegate, UNUserNotificationCenterDelegate {
 
     private var window: NSWindow!
@@ -37,6 +68,7 @@ final class LupikApp: NSObject, NSApplicationDelegate, NSWindowDelegate, WKScrip
     // красная цифра на значке в Dock: новая версия (1) + пропажи VPN, пока окно не смотрели
     private var badgeUpdate = false
     private var badgeAlerts = 0
+    private var badgeView: BadgeTileView? = nil
     private var checking = false
     private var pollTicks = 0
     private var lastAutoCheck = Date.distantPast
@@ -75,7 +107,7 @@ final class LupikApp: NSObject, NSApplicationDelegate, NSWindowDelegate, WKScrip
             self.logNotify(granted ? "разрешение есть" : "разрешения нет")
         }
 
-        // Не даём Маку «усыплять» приложение, когда окно свёрнуто в Dock
+        // Не даём устройству «усыплять» приложение, когда окно свёрнуто в Dock
         activity = ProcessInfo.processInfo.beginActivity(
             options: ProcessInfo.ActivityOptions.userInitiatedAllowingIdleSystemSleep,
             reason: "ЛУПИК следит за шлюзом")
@@ -163,7 +195,29 @@ final class LupikApp: NSObject, NSApplicationDelegate, NSWindowDelegate, WKScrip
     // Красная цифра на значке в Dock
     private func refreshBadge() {
         let total = (badgeUpdate ? 1 : 0) + badgeAlerts
-        NSApp.dockTile.badgeLabel = total > 0 ? String(total) : nil
+        NSApp.dockTile.badgeLabel = nil
+        if total > 0 {
+            if badgeView == nil {
+                badgeView = BadgeTileView(frame: NSRect(x: 0, y: 0, width: 128, height: 128))
+            }
+            badgeView?.count = total
+            NSApp.dockTile.contentView = badgeView
+        } else {
+            NSApp.dockTile.contentView = nil
+        }
+        NSApp.dockTile.display()
+    }
+
+    // Значок программы в Dock: картинки лежат в ui/icons, выбор приходит из окна («Меню → Значок»)
+    private func applyIcon(_ name: String) {
+        // в имени только маленькие латинские буквы и цифры: так нельзя подсунуть чужой путь
+        let allowed = CharacterSet(charactersIn: "abcdefghijklmnopqrstuvwxyz0123456789")
+        if name.isEmpty || name.count > 24 || name.rangeOfCharacter(from: allowed.inverted) != nil { return }
+        guard let res = Bundle.main.resourcePath else { return }
+        guard let img = NSImage(contentsOfFile: res + "/ui/icons/" + name + ".png") else { return }
+        NSApp.applicationIconImage = img
+        badgeView?.needsDisplay = true
+        NSApp.dockTile.display()
     }
 
     private func showMainWindow() {
@@ -173,7 +227,7 @@ final class LupikApp: NSObject, NSApplicationDelegate, NSWindowDelegate, WKScrip
         }
     }
 
-    // При выходе просим движок выключиться и ждём, пока он вернёт настройки Мака
+    // При выходе просим движок выключиться и ждём, пока он вернёт настройки устройства
     func applicationWillTerminate(_ notification: Notification) {
         guard coreActive else { return }
         FileManager.default.createFile(atPath: stopPath, contents: Data())
@@ -211,7 +265,16 @@ final class LupikApp: NSObject, NSApplicationDelegate, NSWindowDelegate, WKScrip
                    text: (body["body"] as? String) ?? "",
                    id: (body["id"] as? String) ?? "lupik",
                    reportDenied: false)
+        } else if cmd == "setIcon" {
+            if let name = body["id"] as? String { applyIcon(name) }
         } else if cmd == "testNotify" {
+            // на 10 секунд показываем цифру на значке: так можно проверить, что она рисуется
+            badgeAlerts += 1
+            refreshBadge()
+            DispatchQueue.main.asyncAfter(deadline: .now() + 10) {
+                self.badgeAlerts = max(0, self.badgeAlerts - 1)
+                self.refreshBadge()
+            }
             notify(title: "ЛУПИК",
                    text: "Уведомления работают. Так вы узнаете о новой версии и о пропавшем VPN.",
                    id: "lupik-test",
@@ -626,7 +689,7 @@ final class LupikApp: NSObject, NSApplicationDelegate, NSWindowDelegate, WKScrip
         web.evaluateJavaScript(code, completionHandler: nil)
     }
 
-    // MARK: уведомления Мака
+    // MARK: уведомления устройства
 
     // Короткая запись в /tmp/lupik-notify.log: если пуш не пришёл, по ней видно, почему
     private func logNotify(_ text: String) {
@@ -641,7 +704,7 @@ final class LupikApp: NSObject, NSApplicationDelegate, NSWindowDelegate, WKScrip
         }
     }
 
-    // Запасной путь, если Мак не пускает уведомления от ЛУПИК: показываем через системную команду osascript
+    // Запасной путь, если устройство не пускает уведомления от ЛУПИК: показываем через системную команду osascript
     private func fallbackNotify(title: String, text: String) {
         let script = "display notification \"" + appleScriptEscape(text) + "\" with title \"" + appleScriptEscape(title) + "\""
         let p = Process()

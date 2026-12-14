@@ -104,7 +104,7 @@ load_rules() {
 
 # Фоновая проверка: идёт ли интернет через выход (VPN) и какая там страна.
 # Работает отдельным процессом, чтобы не тормозить основной цикл.
-# Проверяем по адресам без имён (1.1.1.1, 8.8.8.8), чтобы сломанный DNS Мака не давал ложной тревоги.
+# Проверяем по адресам без имён (1.1.1.1, 8.8.8.8), чтобы сломанный DNS устройства не давал ложной тревоги.
 probe_start() {
   [ -n "$PROBE_PID" ] && kill -0 "$PROBE_PID" 2>/dev/null && return
   local now want_cc=0
@@ -164,7 +164,7 @@ cleanup() {
     pfctl -a "$OLD_ANCHOR" -F all >/dev/null 2>&1
     sysctl -w net.inet.ip.forwarding="$PREV_FWD" >/dev/null 2>&1
     [ "$PREV_PF" = "off" ] && pfctl -d >/dev/null 2>&1
-    log "ВЫКЛЮЧЕНО, настройки Мака возвращены"
+    log "ВЫКЛЮЧЕНО, настройки устройства возвращены"
   fi
   if [ "$FAILED" = 0 ]; then
     ALERT=""; CONNS=0
@@ -185,7 +185,7 @@ fi
 echo $$ > "$LOCK"; OWN_LOCK=1
 
 read_net
-[ -z "$MAC_IP" ] && fail "Мак не подключён к Wi-Fi"
+[ -z "$MAC_IP" ] && fail "Устройство не подключено к Wi-Fi"
 case "$MASK_HEX" in 0x*) ;; *) fail "Не удалось определить сеть" ;; esac
 
 PS5_IP="${MAC_IP%.*}.${PS5_LAST_OCTET}"
@@ -198,7 +198,7 @@ fi
 SHOWN_GW="$MAC_IP"
 
 EXIT_IF=$(get_exit_if)
-[ -z "$EXIT_IF" ] && fail "У Мака нет интернета"
+[ -z "$EXIT_IF" ] && fail "У устройства нет интернета"
 set_vpn_flag
 
 # что было до нас (чтобы вернуть)
@@ -208,7 +208,7 @@ else
   PREV_FWD=$(sysctl -n net.inet.ip.forwarding 2>/dev/null); PREV_FWD=${PREV_FWD:-0}
   if pf_is_on; then PREV_PF=on; else PREV_PF=off; fi
 fi
-log "до запуска: forwarding=$PREV_FWD pf=$PREV_PF; Wi-Fi=$WIFI_DEV мак=$MAC_IP/$MASK приставка=$PS5_IP выход=$EXIT_IF"
+log "до запуска: forwarding=$PREV_FWD pf=$PREV_PF; Wi-Fi=$WIFI_DEV устройство=$MAC_IP/$MASK приставка=$PS5_IP выход=$EXIT_IF"
 
 write_status starting "Включаю туннель"
 CHANGED=1
@@ -233,13 +233,13 @@ tick() {
 
   if [ -z "$MAC_IP" ]; then
     MAC_IP="$SHOWN_GW"
-    ALERT="У Мака пропал Wi-Fi"
+    ALERT="У устройства пропал Wi-Fi"
     write_status running ""
     return
   fi
 
   if [ "$MAC_IP" != "$SHOWN_GW" ]; then
-    ALERT="Адрес Мака сменился! Основной шлюз на консоли → ${MAC_IP}"
+    ALERT="Адрес устройства сменился! Основной шлюз на консоли → ${MAC_IP}"
   else
     ALERT=""
   fi
