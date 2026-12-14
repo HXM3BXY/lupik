@@ -75,6 +75,7 @@ final class LupikApp: NSObject, NSApplicationDelegate, NSWindowDelegate, WKScrip
 
         let conf = WKWebViewConfiguration()
         conf.userContentController.add(self, name: "lupik")
+        conf.mediaTypesRequiringUserActionForPlayback = []   // сирена должна завестись сама, даже если в окно ещё не щёлкали
         web = WKWebView(frame: NSRect(x: 0, y: 0, width: 440, height: 720), configuration: conf)
         web.autoresizingMask = [.width, .height]
 

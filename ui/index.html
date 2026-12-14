@@ -72,7 +72,16 @@ html,body{width:100%;height:100%;overflow:hidden;background:var(--bg);color:var(
   -webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);
   opacity:0;visibility:hidden;transition:opacity .35s,visibility 0s .35s}
 #app[data-state=warn] .vpnalert{opacity:1;visibility:visible;transition:opacity .35s}
-.vpnalert .va{padding:0 18px;animation:alertblink 1.9s ease-in-out infinite}
+.vpnalert .va{padding:0 18px}
+.vpnalert[data-sir=off] .va{animation:alertblink 1.9s ease-in-out infinite}
+.vpnalert .va2{position:absolute;inset:0;display:none;overflow:hidden}
+.vpnalert[data-sir=s2]{background:#000;-webkit-backdrop-filter:none;backdrop-filter:none}
+.vpnalert[data-sir=s2] .va{display:none}
+.vpnalert[data-sir=s2] .va2{display:block}
+.va2 .mt{position:absolute;white-space:nowrap;font-family:Impact,"Haettenschweiler","Arial Narrow Bold","Unb",sans-serif;font-weight:700;line-height:.86;text-transform:uppercase}
+.alerthint{display:none;position:absolute;left:50%;bottom:22px;transform:translateX(-50%);z-index:5;white-space:nowrap;padding:7px 14px;border-radius:14px;background:rgba(0,0,0,.7);color:#fff;font-size:13px;line-height:16px}
+#app.alerttest .vpnalert{opacity:1;visibility:visible;pointer-events:auto;transition:opacity .35s}
+#app.alerttest .alerthint{display:block}
 .vpnalert b{display:block;font-family:"Unb","On",sans-serif;font-weight:600;font-size:30px;line-height:38px;letter-spacing:-.4px;color:#ff463a;
   text-shadow:0 0 24px rgba(255,60,45,.75),0 0 5px rgba(255,130,110,.45)}
 .vpnalert b.big{margin-top:12px;font-size:31px;line-height:38px;color:#ff6b5d}
@@ -342,7 +351,7 @@ html,body{width:100%;height:100%;overflow:hidden;background:var(--bg);color:var(
   <div class="glow"></div>
 
   <div class="top">
-    <b>ЛУПИК</b><span class="v" id="ver">v2.1</span>
+    <b>ЛУПИК</b><span class="v" id="ver">v2.2</span>
   </div>
 
   <button class="rbtn th" id="themeBtn" data-mode="auto" aria-label="Тема: как в системе, светлая или тёмная">
@@ -358,7 +367,7 @@ html,body{width:100%;height:100%;overflow:hidden;background:var(--bg);color:var(
 
   <button class="updbtn" id="updBtn" aria-label="Обновление программы"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.7 21a2 2 0 0 1-3.4 0"/></svg><i class="nd"></i></button>
   <div class="updcard" id="updCard"><div class="ut" id="updT"></div><div class="us" id="updS"></div><button class="ugo" id="updGo"></button><button class="unote" id="updNote">Проверить уведомление</button></div>
-  <div class="sndcard" id="sndCard"><div class="ut">Сирена при пропаже VPN</div><div class="us">Воет, пока VPN не вернётся</div><div id="sndRows"></div></div>
+  <div class="sndcard" id="sndCard"><div class="ut">Сирена при пропаже VPN</div><div class="us">Воет, пока VPN не вернётся</div><div id="sndRows"></div><button class="unote" id="sndTest">Проверить тревогу</button></div>
   <div class="shop" id="shop"><div class="shopcard"><div class="shopt">Купить новый лупик</div><div class="shops">Банка пустая. Какой вкус берём?</div><div class="shopg" id="shopg"></div></div></div>
 
   <div class="stage">
@@ -385,7 +394,7 @@ html,body{width:100%;height:100%;overflow:hidden;background:var(--bg);color:var(
       </svg>
       <svg class="mark" viewBox="0 0 24 34"><path d="M15.5 1 L3 19 H10.5 L8 33 L21 13 H13 Z" fill="url(#bgl)" stroke="url(#bgl)" stroke-width="2" stroke-linejoin="round"/></svg>
       <div class="lidlbl"><span class="bl1" id="bl1">ВКИНУТЬ</span><span class="bl2">ЛУПИК</span></div>
-      <div class="cnt" id="cnt"><svg viewBox="0 0 18 8"><path d="M4 1H14L15.5 2 14 3 15.5 4 14 5 15.5 6 14 7H4L2.5 6 4 5 2.5 4 4 3 2.5 2Z"/></svg><span id="cntT">x20 паучей</span></div>
+      <div class="cnt" id="cnt"><svg viewBox="0 0 18 8"><path d="M4 1H14L15.5 2 14 3 15.5 4 14 5 15.5 6 14 7H4L2.5 6 4 5 2.5 4 4 3 2.5 2Z"/></svg><span id="cntT">x20</span></div>
       <svg class="ficon" id="ficon" viewBox="0 0 32 32"></svg>
     </div>
 
@@ -401,7 +410,13 @@ html,body{width:100%;height:100%;overflow:hidden;background:var(--bg);color:var(
     <div class="chip"><span class="dot" id="lCc"></span><div class="k">Выход</div><div class="v" id="vCc">—</div></div>
   </div>
 
-  <div class="vpnalert" id="vpnAlert" aria-live="assertive"><div class="va vpn"><b>ВАС ЗАДУДОСИЛ</b><b>ТОНИ ГОВНЯНО</b><b class="big">ПЕРЕПОДКЛЮЧИТЕ<br>VPN</b></div></div>
+  <div class="vpnalert" id="vpnAlert" data-sir="off" aria-live="assertive"><div class="va vpn"><b>ВАС ЗАДУДОСИЛ</b><b>ТОНИ ГОВНЯНО</b><b class="big">ПЕРЕПОДКЛЮЧИТЕ<br>VPN</b></div><div class="va2" id="va2"></div><div class="alerthint">Проверка тревоги. Нажмите в любом месте, чтобы остановить</div></div>
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+    <filter id="z0" x="-20%" y="-20%" width="140%" height="140%"><feTurbulence type="fractalNoise" baseFrequency="0.006 0.16" numOctaves="1" seed="3"/><feDisplacementMap in="SourceGraphic" scale="34" xChannelSelector="R" yChannelSelector="G"/></filter>
+    <filter id="z1" x="-20%" y="-20%" width="140%" height="140%"><feTurbulence type="fractalNoise" baseFrequency="0.004 0.24" numOctaves="1" seed="9"/><feDisplacementMap in="SourceGraphic" scale="46" xChannelSelector="R" yChannelSelector="G"/></filter>
+    <filter id="z2" x="-20%" y="-20%" width="140%" height="140%"><feTurbulence type="fractalNoise" baseFrequency="0.01 0.1" numOctaves="1" seed="21"/><feDisplacementMap in="SourceGraphic" scale="26" xChannelSelector="R" yChannelSelector="G"/></filter>
+    <filter id="z3" x="-20%" y="-20%" width="140%" height="140%"><feTurbulence type="fractalNoise" baseFrequency="0.012 0.22" numOctaves="1" seed="5"/><feDisplacementMap in="SourceGraphic" scale="9" xChannelSelector="R" yChannelSelector="G"/></filter>
+  </defs></svg>
 
   <div class="scrim" id="scrim"></div>
   <section class="sheet" id="sheet">
@@ -436,6 +451,8 @@ html,body{width:100%;height:100%;overflow:hidden;background:var(--bg);color:var(
   </section>
 </div>
 
+<script src="sirens-data.js"></script>
+<script src="siren2-data.js"></script>
 <script>
 (function(){
   var $=function(id){return document.getElementById(id)};
@@ -470,12 +487,14 @@ html,body{width:100%;height:100%;overflow:hidden;background:var(--bg);color:var(
   function say(cap,sub,cls){$('cap').textContent=cap;var el=$('sub');el.textContent=sub||'';el.className='sub'+(cls?' '+cls:'')}
   function setWarn(k){app.setAttribute('data-warn',k)}
 
-  /* ───── сирена при тревоге «ВАС ЗАДУДОСИЛ» (звук собирается прямо в программе, файлов нет) ───── */
-  var SIRENS=[{id:'police',n:'Полиция'},{id:'air',n:'Воздушная тревога'},{id:'fire',n:'Пожарная'},{id:'old',n:'Классика'}];
+  /* ───── сирена при тревоге «ВАС ЗАДУДОСИЛ»: три записи, которые крутятся по кругу без стыка (файлы sirens-data.js и siren2-data.js) ───── */
+  var SIRENS=[{id:'s1',n:'Сирена 1',prev:1600},{id:'s2',n:'Сирена 2',prev:2600},{id:'s3',n:'Сирена 3',prev:3300}];
+  function sirenHas(id){var d=window.LUPIK_SIREN_DATA;return !!(d&&d[id])}
   var Siren=(function(){
-    var ctx=null,cur=null,timer=0,mode='police';
+    var ctx=null,cur=null,timer=0,token=0,mode='s1',bufs={},loading={};
     try{var m0=localStorage.getItem('lupik.sound');
-      if(m0==='off'||m0==='police'||m0==='air'||m0==='fire'||m0==='old')mode=m0;}catch(e){}
+      if(m0==='off'||m0==='s1'||m0==='s2'||m0==='s3')mode=m0;}catch(e){}
+    if(mode!=='off'&&!sirenHas(mode))mode='s1';
     function ensure(){
       try{
         if(!ctx){var AC=window.AudioContext||window.webkitAudioContext;if(!AC)return null;ctx=new AC()}
@@ -483,55 +502,124 @@ html,body{width:100%;height:100%;overflow:hidden;background:var(--bg);color:var(
         return ctx;
       }catch(e){return null}
     }
-    /* собираем голос сирены из генераторов; возвращаем список генераторов и общую громкость */
-    function voice(c,kind){
-      var os=[],g=c.createGain(),dst=g,level=.1;
-      function osc(type,f){var o=c.createOscillator();o.type=type;o.frequency.value=f;os.push(o);return o}
-      function wobble(type,hz,depth,targets){            /* «качалка»: плавно или рывком меняет высоту/громкость */
-        var l=osc(type,hz),lg=c.createGain();lg.gain.value=depth;l.connect(lg);
-        for(var i=0;i<targets.length;i++)lg.connect(targets[i]);
-      }
-      if(c.createBiquadFilter){var f=c.createBiquadFilter();f.type='lowpass';f.frequency.value=(kind==='fire'?3200:2200);f.connect(g);dst=f}
-      if(kind==='police'){                                /* «ви-ву, ви-ву»: два тона по очереди */
-        var o=osc('square',770);wobble('square',1.15,110,[o.frequency]);o.connect(dst);level=.09;
-      }else if(kind==='air'){                              /* воздушная тревога: долгий вой вверх-вниз */
-        var o1=osc('sawtooth',600),o2=osc('sawtooth',604);wobble('sine',.22,230,[o1.frequency,o2.frequency]);o1.connect(dst);o2.connect(dst);level=.07;
-      }else if(kind==='fire'){                             /* пожарная: частые резкие гудки */
-        var o3=osc('square',2300),ag=c.createGain();ag.gain.value=.5;wobble('square',4,.5,[ag.gain]);o3.connect(ag);ag.connect(dst);level=.06;
-      }else{                                               /* классика: прежний вой */
-        var o4=osc('triangle',900);wobble('sine',1.25,320,[o4.frequency]);o4.connect(dst);level=.15;
-      }
-      g.connect(c.destination);
-      return {os:os,g:g,level:level};
+    /* запись лежит в файле как текст; один раз превращаем её в звук и запоминаем */
+    function decode(id,cb){
+      if(bufs[id]){cb(bufs[id]);return}
+      var c=ensure();
+      if(!c||!sirenHas(id)){cb(null);return}
+      if(loading[id]){loading[id].push(cb);return}
+      loading[id]=[cb];
+      var done=function(b){if(b)bufs[id]=b;var l=loading[id]||[];loading[id]=null;for(var i=0;i<l.length;i++)l[i](b)};
+      try{
+        var bin=atob(window.LUPIK_SIREN_DATA[id]),n=bin.length,u=new Uint8Array(n);
+        for(var i=0;i<n;i++)u[i]=bin.charCodeAt(i);
+        c.decodeAudioData(u.buffer,function(b){done(b)},function(){done(null)});
+      }catch(e){done(null)}
     }
     function stop(){
-      clearTimeout(timer);timer=0;
+      clearTimeout(timer);timer=0;token++;
       if(!cur)return;
       var n=cur;cur=null;
-      try{var t=ctx.currentTime;n.g.gain.cancelScheduledValues(t);n.g.gain.setValueAtTime(n.g.gain.value,t);n.g.gain.linearRampToValueAtTime(0.0001,t+0.15);
-        for(var i=0;i<n.os.length;i++)n.os[i].stop(t+0.2)}catch(e){}
+      try{var t=ctx.currentTime;n.g.gain.cancelScheduledValues(t);n.g.gain.setValueAtTime(n.g.gain.value,t);n.g.gain.linearRampToValueAtTime(0.0001,t+0.15);n.src.stop(t+0.2)}catch(e){}
     }
-    /* ms не задан — звучит, пока её не остановят (сирена тревоги); ms задан — короткая проба */
-    function playKind(kind,ms){
+    /* ms не задан — крутится, пока её не остановят (сирена тревоги); ms задан — короткая проба */
+    function start(id,ms){
       stop();
-      var c=ensure();if(!c)return;
-      try{
-        var v=voice(c,kind),t=c.currentTime;
-        v.g.gain.setValueAtTime(0.0001,t);v.g.gain.linearRampToValueAtTime(v.level,t+0.12);
-        for(var i=0;i<v.os.length;i++)v.os[i].start(t);
-        cur=v;
-        if(ms)timer=setTimeout(stop,ms);
-      }catch(e){cur=null}
+      var my=token;
+      decode(id,function(b){
+        if(my!==token||!b||!ctx)return;
+        try{
+          var src=ctx.createBufferSource(),g=ctx.createGain(),t=ctx.currentTime;
+          src.buffer=b;src.loop=true;src.loopStart=0;src.loopEnd=b.duration;
+          g.gain.setValueAtTime(0.0001,t);g.gain.linearRampToValueAtTime(0.9,t+0.04);
+          src.connect(g);g.connect(ctx.destination);src.start(t);
+          cur={src:src,g:g,t0:t,len:b.duration};
+          if(ms)timer=setTimeout(stop,ms);
+        }catch(e){cur=null}
+      });
     }
+    function prevMs(id){for(var i=0;i<SIRENS.length;i++)if(SIRENS[i].id===id)return SIRENS[i].prev;return 1500}
     return {
-      play:function(){if(mode!=='off'&&!cur)playKind(mode,0)},
-      preview:function(kind){playKind(kind||mode,1400)},
-      stop:stop,unlock:ensure,
+      play:function(){if(mode!=='off'&&!cur)start(mode,0)},
+      preview:function(kind){var k=kind||mode;start(k,prevMs(k))},
+      stop:stop,
+      unlock:function(){ensure();if(mode!=='off')decode(mode,function(){})},
       mode:function(){return mode},
       isOn:function(){return mode!=='off'},
       playing:function(){return !!cur},
-      set:function(m){mode=m;try{localStorage.setItem('lupik.sound',m)}catch(e){}stop()}
+      /* где сейчас запись внутри круга, в секундах (-1, если не играет) */
+      pos:function(){if(!cur||!ctx)return -1;var p=ctx.currentTime-cur.t0;return p<0?0:(p%cur.len)},
+      set:function(m){mode=m;try{localStorage.setItem('lupik.sound',m)}catch(e){}stop();if(m!=='off')decode(m,function(){})}
     };
+  })();
+
+  /* ───── баннер тревоги: моргает в ритм выбранной записи; для «Сирены 2» собирается заново, как монтаж из клипа ───── */
+  var Alert=(function(){
+    var el=$('vpnAlert'),va=el.querySelector('.va'),va2=$('va2'),raf=0,on=false,t0=0,sir='off',lastCut=-2;
+    var LEN={s1:1.44,s2:26.708,s3:8.7515},STEP=0.04,VO=[3.235,8.46];
+    /* громкость записи каждые 40 мс (0..1): по ней баннер светится сильнее или слабее */
+    var ENV={s1:[0.27,0.44,0.64,0.77,0.82,0.84,0.86,0.87,0.9,0.95,0.99,1.0,0.99,0.97,0.98,1.0,1.0,0.98,0.9,0.82,0.76,0.71,0.73,0.8,0.82,0.78,0.74,0.65,0.51,0.4,0.31,0.25,0.22,0.21,0.2,0.19],
+             s3:[0.02,0.02,0.02,0.02,0.05,0.26,0.64,0.92,0.99,0.99,0.99,0.99,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,0.99,0.99,0.99,0.99,0.99,0.99,0.93,0.65,0.27,0.1,0.08,0.06,0.06,0.05,0.05,0.05,0.04,0.07,0.26,0.64,0.92,0.99,0.98,0.98,0.98,0.99,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,0.99,0.99,0.99,0.99,0.99,0.93,0.65,0.27,0.1,0.08,0.06,0.06,0.05,0.05,0.05,0.04,0.04,0.14,0.38,0.58,0.68,0.73,0.72,0.64,0.59,0.61,0.61,0.56,0.55,0.57,0.54,0.47,0.41,0.37,0.3,0.2,0.12,0.08,0.08,0.09,0.08,0.08,0.08,0.08,0.07,0.07,0.07,0.07,0.2,0.42,0.53,0.59,0.66,0.56,0.31,0.11,0.06,0.08,0.15,0.18,0.22,0.42,0.47,0.39,0.53,0.67,0.51,0.35,0.47,0.63,0.56,0.33,0.15,0.22,0.44,0.5,0.38,0.21,0.11,0.08,0.08,0.12,0.34,0.7,0.87,0.78,0.67,0.68,0.61,0.41,0.37,0.53,0.55,0.42,0.46,0.63,0.68,0.59,0.49,0.45,0.44,0.36,0.21,0.11,0.07,0.07,0.07,0.07,0.07,0.07,0.07,0.07,0.08,0.07,0.07,0.07,0.07,0.07,0.16,0.45,0.7,0.68,0.51,0.38,0.39,0.43,0.29,0.22,0.39,0.55,0.49,0.41,0.46,0.5,0.43,0.27,0.23,0.39,0.53,0.62,0.58,0.36,0.33,0.57,0.7,0.62,0.5,0.42,0.33,0.2,0.1,0.06,0.04,0.04,0.04,0.03,0.02]};
+    /* моменты ударов в песне: на каждом баннер собирается по-новому */
+    var HITS=[0.058,4.667,4.841,5.004,8.359,12.26,12.585,12.91,13.235,13.572,13.897,14.222,14.559,14.872,15.221,15.546,15.871,16.208,16.533,16.869,17.194,17.531,17.856,18.181,18.518,18.843,19.029,19.168,19.505,19.83,20.167,20.329,21.165,22.152,22.245,22.477,22.802,23.139,23.301,23.464],B=0.6593,cuts=[];
+    for(var i=0;i<HITS.length;i++){cuts.push(HITS[i]);var nx=i<HITS.length-1?HITS[i+1]:LEN.s2,tt=HITS[i]+B;while(tt<nx-0.3){cuts.push(tt);tt+=B}}
+    cuts.sort(function(a,b){return a-b});
+    function envAt(k,t){var a=ENV[k],n=a.length,p=t/STEP,fl=Math.floor(p),f=p-fl;return a[fl%n]*(1-f)+a[(fl+1)%n]*f}
+    function opac(k,t){var e=envAt(k,t);if(k==='s3'&&t>=VO[0]+0.05&&t<VO[1]-0.04)e=1;return 0.2+0.8*e}
+    var PAL=[{bg:'#000',fg:'#fff',alt:'#8a8a8a',gh:'#181818'},{bg:'#fff',fg:'#000',alt:'#9a9a9a',gh:'#ececec'},{bg:'#b9b9b9',fg:'#2a2a2a',alt:'#f2f2f2',gh:'#c6c6c6'},
+             {bg:'#0f4c8a',fg:'#0a0d14',alt:'#bcd6ee',gh:'#14568f'},{bg:'#2c1a8a',fg:'#58507a',alt:'#c0b2f4',gh:'#341f96'},{bg:'#000',fg:'#ff463a',alt:'#fff',gh:'#1a0504'}];
+    var SHORT=['ВАС','ТОНИ','VPN'],LONG=['ГОВНЯНО','ЗАДУДОСИЛ','ПЕРЕПОДКЛЮЧИТЕ'];
+    function rng(sd){return function(){sd|=0;sd=sd+0x6D2B79F5|0;var t=Math.imul(sd^sd>>>15,1|sd);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+    function T(txt,fs,x,y,rot,col,f){return '<div class="mt" style="font-size:'+fs+'px;left:'+x+'px;top:'+y+'px;color:'+col+';transform:rotate('+rot+'deg);filter:url(#z'+(fs<100?3:f)+')">'+txt+'</div>'}
+    function boom(idx){
+      var r=rng(idx*7919+13),p=PAL[Math.floor(r()*PAL.length)],f=Math.floor(r()*3),h='',k,w,fs;
+      var kind=(idx%4===0)?'D':(function(){var q=r();return q<.42?'A':q<.72?'B':'C'})();
+      if(kind==='A'){
+        w=r()<.65?SHORT[Math.floor(r()*3)]:LONG[Math.floor(r()*3)];
+        fs=w.length<=4?(400+Math.floor(r()*90)):(w.length<=7?(230+Math.floor(r()*60)):(150+Math.floor(r()*30)));
+        var x=-Math.floor(r()*50)-6,y=60+Math.floor(r()*380),rot=Math.floor(r()*14)-7;
+        h=T(w,fs,x+14,y+10,rot,p.alt,(f+1)%3)+T(w,fs,x,y,rot,p.fg,f);
+      }else if(kind==='B'){
+        w=r()<.5?SHORT[Math.floor(r()*3)]:LONG[Math.floor(r()*2)];
+        fs=w.length<=4?(190+Math.floor(r()*60)):(100+Math.floor(r()*40));
+        var n=3+Math.floor(r()*2);
+        for(k=0;k<n;k++){h+=T(w,fs,20+Math.floor(r()*120)-60,120+k*110+Math.floor(r()*60)-30,Math.floor(r()*56)-28,k%2?p.alt:p.fg,(f+k)%3)}
+      }else if(kind==='C'){
+        h=T(SHORT[Math.floor(r()*3)],470,-30,80,0,p.gh,f)+T(LONG[Math.floor(r()*3)],84,40+Math.floor(r()*200),200+Math.floor(r()*300),Math.floor(r()*10)-5,p.fg,(f+1)%3)
+         +T(SHORT[Math.floor(r()*3)],34,30+Math.floor(r()*300),60+Math.floor(r()*560),0,p.alt,2);
+      }else{                                              /* каждый четвёртый кадр: весь текст целиком, чтобы его можно было прочитать */
+        var lines=[['ВАС ЗАДУДОСИЛ',70,150,-3],['ТОНИ ГОВНЯНО',70,235,2],['ПЕРЕПОДКЛЮЧИТЕ',62,330,-2],['VPN',250,390,0]];
+        va2.innerHTML='';
+        for(k=0;k<lines.length;k++){
+          var ln=lines[k],m=document.createElement('div');           /* подгоняем размер под ширину окна: шрифты у всех чуть разные */
+          m.className='mt';m.style.cssText='visibility:hidden;font-size:'+ln[1]+'px';m.textContent=ln[0];va2.appendChild(m);
+          var wd=m.offsetWidth,sz=Math.floor(ln[1]*Math.min(1,392/(wd||392))),wx=Math.round(wd*sz/ln[1]);
+          va2.removeChild(m);
+          var lx=Math.max(6,Math.round((440-wx)/2));
+          h+=T(ln[0],sz,lx+8,ln[2]+8,ln[3],p.alt,(f+1)%3)+T(ln[0],sz,lx,ln[2],ln[3],p.fg,f);
+        }
+      }
+      va2.style.background=p.bg;va2.innerHTML=h;
+    }
+    function pos(){var p=Siren.pos();if(p>=0)return p;return ((performance.now()-t0)/1000)%(LEN[sir]||1)}
+    function frame(){
+      if(!on)return;
+      var t=pos();
+      if(sir==='s2'){
+        var c=-1;for(var j=0;j<cuts.length;j++){if(cuts[j]<=t)c=j;else break}
+        if(c!==lastCut&&(c>=0||lastCut===-2)){lastCut=c;if(c>=0)boom(c)}
+      }else{va.style.opacity=opac(sir,t).toFixed(3)}
+      raf=requestAnimationFrame(frame);
+    }
+    function stop(){on=false;if(raf)cancelAnimationFrame(raf);raf=0;va.style.opacity='';va2.innerHTML=''}
+    function start(){
+      stop();
+      sir=Siren.mode();el.setAttribute('data-sir',sir);
+      if(sir==='off')return;                     /* звук выключен: баннер мигает по-старому, ровно */
+      on=true;t0=performance.now();lastCut=-2;
+      raf=requestAnimationFrame(frame);
+    }
+    return {start:start,stop:stop};
   })();
   document.addEventListener('pointerdown',function(){Siren.unlock()},true);
 
@@ -560,15 +648,15 @@ html,body{width:100%;height:100%;overflow:hidden;background:var(--bg);color:var(
     for(var i=0;i<rows.length;i++)rows[i].classList.toggle('on',rows[i].getAttribute('data-m')===Siren.mode());
   }
   (function(){
-    var box=$('sndRows'),items=[{id:'off',n:'Выключена'}].concat(SIRENS);
+    var box=$('sndRows'),items=[{id:'off',n:'Выключена'}].concat(SIRENS.filter(function(x){return sirenHas(x.id)}));
     items.forEach(function(it){
       var b=document.createElement('button');b.className='srow';b.setAttribute('data-m',it.id);
       b.innerHTML='<span class="chk"></span>'+it.n;
       b.addEventListener('click',function(e){
         e.stopPropagation();
         Siren.set(it.id);sndRender();
-        if(it.id==='off'){toast('Сирена выключена')}
-        else{toast('Сирена: '+it.n);if(ui==='warn'){Siren.play()}else{Siren.preview(it.id)}}
+        if(it.id==='off'){toast('Сирена выключена');if(ui==='warn')Alert.start()}
+        else{toast(it.n);if(ui==='warn'){Siren.play();Alert.start()}else{Siren.preview(it.id)}}
       });
       box.appendChild(b);
     });
@@ -585,6 +673,19 @@ html,body{width:100%;height:100%;overflow:hidden;background:var(--bg);color:var(
     var t=e.target;
     if(t&&t.closest&&(t.closest('#sndCard')||t.closest('#soundBtn')))return;
     app.classList.remove('sndopen');
+  });
+  function endAlertTest(){
+    app.classList.remove('alerttest');
+    if(ui!=='warn'){Siren.stop();Alert.stop()}
+  }
+  $('vpnAlert').addEventListener('click',function(){if(app.classList.contains('alerttest'))endAlertTest()});
+  $('sndTest').addEventListener('click',function(e){
+    e.stopPropagation();
+    if(ui==='warn')return;
+    if(!Siren.isOn()){toast('Сирена выключена. Выберите одну из трёх');return}
+    app.classList.remove('sndopen');
+    app.classList.add('alerttest');
+    Siren.play();Alert.start();
   });
   $('updNote').addEventListener('click',function(e){
     e.stopPropagation();
@@ -625,7 +726,6 @@ html,body{width:100%;height:100%;overflow:hidden;background:var(--bg);color:var(
   function hx(h){h=h.replace('#','');return [parseInt(h.substr(0,2),16),parseInt(h.substr(2,2),16),parseInt(h.substr(4,2),16)]}
   function toHex(a){return '#'+a.map(function(v){v=Math.max(0,Math.min(255,Math.round(v)));return (v<16?'0':'')+v.toString(16)}).join('')}
   function mix(a,b,t){var x=hx(a),y=hx(b);return toHex([x[0]+(y[0]-x[0])*t,x[1]+(y[1]-x[1])*t,x[2]+(y[2]-x[2])*t])}
-  function plural(n){var a=n%10,b=n%100;if(a===1&&b!==11)return 'пауч';if(a>=2&&a<=4&&(b<12||b>14))return 'пауча';return 'паучей'}
 
   var Tin=(function(){
     var NS='http://www.w3.org/2000/svg',st={f:'violet',left:20},dish=$('pouches'),slots=[],rank=[],built=false,fresh=true;
@@ -695,7 +795,7 @@ html,body{width:100%;height:100%;overflow:hidden;background:var(--bg);color:var(
       app.setAttribute('data-flavor',f.id);
       app.setAttribute('data-empty',st.left>0?'0':'1');
       $('ficon').innerHTML=ICONS[f.ic]||'';
-      $('cntT').textContent=st.left>0?('x'+st.left+' '+plural(st.left)):'пусто';
+      $('cntT').textContent=st.left>0?('x'+st.left):'пусто';
       setArc(f.n);
       showPouches(!!animate);
     }
@@ -718,7 +818,7 @@ html,body{width:100%;height:100%;overflow:hidden;background:var(--bg);color:var(
       b.className='shopi';b.setAttribute('data-f',f.id);
       b.innerHTML='<i style="background:radial-gradient(120% 120% at 28% 12%,'+f.fa+' 0%,'+fm+' 45%,'+f.fb+' 100%);box-shadow:0 0 0 5px '+f.rim+',0 6px 12px rgba(0,0,0,.25)"></i><span>'+f.n+'</span>';
       b.addEventListener('click',function(){
-        Tin.buy(f.id);closeShop();toast('Взяли: '+f.n+', 20 паучей');refreshOff();
+        Tin.buy(f.id);closeShop();toast('Взяли: '+f.n+', 20 пакетиков');refreshOff();
       });
       g.appendChild(b);
     });
@@ -740,10 +840,11 @@ html,body{width:100%;height:100%;overflow:hidden;background:var(--bg);color:var(
     ui=s;app.setAttribute('data-state',s);
     if(s==='warn'){
       if(prev!=='warn'){
-        Siren.play();                                       /* воет, пока не вернётся VPN или не остановят туннель */
+        app.classList.remove('alerttest');
+        Siren.stop();Siren.play();Alert.start();           /* воет, пока не вернётся VPN или не остановят туннель */
         try{if(!document.hasFocus())post('notify',{title:'VPN пропал',body:'Консоль идёт напрямую. Переподключите VPN.',id:'vpnlost'})}catch(e){}
       }
-    }else{Siren.stop()}
+    }else if(!app.classList.contains('alerttest')){Siren.stop();Alert.stop()}
     if(s==='running'&&prev!=='running'&&prev!=='warn'){runSince=Date.now()}
     if(s==='off'||s==='error'||s==='starting'||s==='stopping'){runSince=0}
     if(s!=='stopping')app.classList.remove('flinging');
@@ -776,7 +877,7 @@ html,body{width:100%;height:100%;overflow:hidden;background:var(--bg);color:var(
   function goError(msg){app.classList.remove('netwarn');setState('error');say('Сбой',msg||'Что-то пошло не так','alert')}
 
   /* ───── обновление программы ───── */
-  var U={cur:'2.1',build:0,configured:true,st:'idle',ver:'',msg:'',silent:false};
+  var U={cur:'2.2',build:0,configured:true,st:'idle',ver:'',msg:'',silent:false};
   function gatewayOn(){return ui==='starting'||ui==='running'||ui==='warn'||ui==='stopping'}
   function updRender(){
     var t=$('updT'),s=$('updS'),g=$('updGo');
@@ -978,14 +1079,14 @@ html,body{width:100%;height:100%;overflow:hidden;background:var(--bg);color:var(
       setTimeout(step,900);setInterval(step,10500);
     }
     else if(demo.indexOf('upd')===0){
-      U.cur='2.1';U.ver='2.2';U.configured=(demo!=='updunconf');
+      U.cur='2.2';U.ver='2.3';U.configured=(demo!=='updunconf');
       if(demo==='updavailon'){ui='starting';api.onStatus(base)}
       if(demo==='updnone'){U.st='none'}
       else if(demo==='updavail'||demo==='updavailon'){U.st='avail'}
       else if(demo==='updwork'){U.st='work';U.msg='Собираю новую версию. Это около минуты…'}
       else if(demo==='upderr'){U.st='err';U.msg='Нет связи с GitHub. Проверьте интернет и VPN'}
       else if(demo==='updcheck'){U.st='checking'}
-      else if(demo==='upddone'){U.st='done';U.cur='2.1'}
+      else if(demo==='upddone'){U.st='done';U.cur='2.2'}
       updOpen(true);
     }
     var tm=(location.hash.match(/[&#]t=([0-9.]+)/)||[])[1];
