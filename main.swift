@@ -1,5 +1,5 @@
-// ЛУПИК — оболочка приложения (окно с банкой).
-// Показывает страницу ui/index.html, по нажатию на банку запускает движок core.sh.
+// ЛУПИК — оболочка приложения (окно с шайбой).
+// Показывает страницу ui/index.html, по нажатию на шайбу запускает движок core.sh.
 // Пароль Мака нужен один раз: при первом включении движок копируется в
 // /usr/local/lupik (его владелец — система) и добавляется разрешение запускать
 // именно этот один файл без пароля. Статус движка читаем из файла в /tmp.
@@ -34,6 +34,9 @@ final class LupikApp: NSObject, NSApplicationDelegate, NSWindowDelegate, WKScrip
     private var starting = false
     private var engine: Process?
     private var updating = false
+    // красная цифра на значке в Dock: новая версия (1) + пропажи VPN, пока окно не смотрели
+    private var badgeUpdate = false
+    private var badgeAlerts = 0
     private var checking = false
     private var pollTicks = 0
     private var lastAutoCheck = Date.distantPast
@@ -148,10 +151,19 @@ final class LupikApp: NSObject, NSApplicationDelegate, NSWindowDelegate, WKScrip
 
     // Переключились на ЛУПИК (например, через Cmd+Tab) — тоже показываем спрятанное окно
     func applicationDidBecomeActive(_ notification: Notification) {
+        // посмотрели окно: счётчик пропаж VPN обнуляется (цифра про новую версию остаётся, пока не обновитесь)
+        badgeAlerts = 0
+        refreshBadge()
         if let w = window, !w.isVisible, !w.isMiniaturized {
             w.makeKeyAndOrderFront(nil)
         }
         autoCheckUpdate()
+    }
+
+    // Красная цифра на значке в Dock
+    private func refreshBadge() {
+        let total = (badgeUpdate ? 1 : 0) + badgeAlerts
+        NSApp.dockTile.badgeLabel = total > 0 ? String(total) : nil
     }
 
     private func showMainWindow() {
@@ -191,6 +203,10 @@ final class LupikApp: NSObject, NSApplicationDelegate, NSWindowDelegate, WKScrip
         } else if cmd == "applyUpdate" {
             applyUpdate()
         } else if cmd == "notify" {
+            if (body["id"] as? String) == "vpnlost" {
+                badgeAlerts += 1
+                refreshBadge()
+            }
             notify(title: (body["title"] as? String) ?? "ЛУПИК",
                    text: (body["body"] as? String) ?? "",
                    id: (body["id"] as? String) ?? "lupik",
@@ -281,7 +297,7 @@ final class LupikApp: NSObject, NSApplicationDelegate, NSWindowDelegate, WKScrip
                 if proc.terminationStatus != 0 && !me.statusWritten(since: startedAt) {
                     me.coreActive = false
                     me.js("window.lupik && window.lupik.onStartError("
-                          + me.jsQuote("Не удалось запустить туннель. Нажмите на банку ещё раз") + ")")
+                          + me.jsQuote("Не удалось запустить туннель. Нажмите на шайбу ещё раз") + ")")
                 }
             }
         }
@@ -447,11 +463,8 @@ final class LupikApp: NSObject, NSApplicationDelegate, NSWindowDelegate, WKScrip
                     self.notifyNewVersion(parts[0], build)
                 }
                 // красная цифра на значке в Dock, если есть новая версия (видно и при скрытом окне)
-                if kind == "avail" {
-                    NSApp.dockTile.badgeLabel = "1"
-                } else {
-                    NSApp.dockTile.badgeLabel = nil
-                }
+                self.badgeUpdate = (kind == "avail")
+                self.refreshBadge()
             }
         }.resume()
     }
