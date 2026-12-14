@@ -71,7 +71,7 @@ final class LupikApp: NSObject, NSApplicationDelegate, NSWindowDelegate, WKScrip
         buildMenu()
         UNUserNotificationCenter.current().delegate = self
         // Разрешение на уведомления просим сразу при запуске, а не в тот момент, когда оно понадобится
-        UNUserNotificationCenter.current().requestAuthorization(options: [.alert, .sound]) { granted, _ in
+        UNUserNotificationCenter.current().requestAuthorization(options: [.alert, .sound, .badge]) { granted, _ in
             self.logNotify(granted ? "разрешение есть" : "разрешения нет")
         }
 
@@ -658,7 +658,7 @@ final class LupikApp: NSObject, NSApplicationDelegate, NSWindowDelegate, WKScrip
     // Показать уведомление в правом верхнем углу экрана. done(true) — уведомление точно показано
     private func notify(title: String, text: String, id: String, reportDenied: Bool, done: ((Bool) -> Void)? = nil) {
         let center = UNUserNotificationCenter.current()
-        center.requestAuthorization(options: [.alert, .sound]) { granted, _ in
+        center.requestAuthorization(options: [.alert, .sound, .badge]) { granted, _ in
             if !granted {
                 self.logNotify("отказ в разрешении: " + title)
                 self.fallbackNotify(title: title, text: text)
