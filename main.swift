@@ -12,9 +12,9 @@ import UserNotifications
 // Прозрачная полоса сверху окна: за неё можно таскать окно
 // (сама веб-страница перетаскивать окно не умеет).
 final class DragStrip: NSView {
-    // Правый край (колокольчик, кнопки темы и звука) не перехватываем: пусть кнопки получают щелчки
+    // Правый край (колокольчик, кнопки темы, звука и профиля) не перехватываем: пусть кнопки получают щелчки
     override func hitTest(_ point: NSPoint) -> NSView? {
-        let free = 124.0 * frame.width / 440.0
+        let free = 170.0 * frame.width / 440.0
         if point.x > frame.maxX - free { return nil }
         return super.hitTest(point)
     }
@@ -25,7 +25,7 @@ final class DragStrip: NSView {
     }
 }
 
-final class LupikApp: NSObject, NSApplicationDelegate, NSWindowDelegate, WKScriptMessageHandler, UNUserNotificationCenterDelegate {
+final class LupikApp: NSObject, NSApplicationDelegate, NSWindowDelegate, WKScriptMessageHandler, WKUIDelegate, UNUserNotificationCenterDelegate {
 
     private var window: NSWindow!
     private var web: WKWebView!
@@ -67,6 +67,10 @@ final class LupikApp: NSObject, NSApplicationDelegate, NSWindowDelegate, WKScrip
         }
         buildMenu()
         UNUserNotificationCenter.current().delegate = self
+        // Разрешение на уведомления просим сразу при запуске, а не в тот момент, когда оно понадобится
+        UNUserNotificationCenter.current().requestAuthorization(options: [.alert, .sound]) { granted, _ in
+            self.logNotify(granted ? "разрешение есть" : "разрешения нет")
+        }
 
         // Не даём Маку «усыплять» приложение, когда окно свёрнуто в Dock
         activity = ProcessInfo.processInfo.beginActivity(
@@ -78,6 +82,7 @@ final class LupikApp: NSObject, NSApplicationDelegate, NSWindowDelegate, WKScrip
         conf.mediaTypesRequiringUserActionForPlayback = []   // сирена должна завестись сама, даже если в окно ещё не щёлкали
         web = WKWebView(frame: NSRect(x: 0, y: 0, width: 440, height: 720), configuration: conf)
         web.autoresizingMask = [.width, .height]
+        web.uiDelegate = self
 
         let container = NSView(frame: NSRect(x: 0, y: 0, width: 440, height: 720))
         container.addSubview(web)
@@ -610,36 +615,89 @@ final class LupikApp: NSObject, NSApplicationDelegate, NSWindowDelegate, WKScrip
 
     // MARK: уведомления Мака
 
-    // Показать уведомление в правом верхнем углу экрана (первый раз Мак спросит разрешение)
-    private func notify(title: String, text: String, id: String, reportDenied: Bool) {
+    // Короткая запись в /tmp/lupik-notify.log: если пуш не пришёл, по ней видно, почему
+    private func logNotify(_ text: String) {
+        let line = ISO8601DateFormatter().string(from: Date()) + " " + text + "\n"
+        let path = "/tmp/lupik-notify.log"
+        if let h = FileHandle(forWritingAtPath: path) {
+            _ = h.seekToEndOfFile()
+            h.write(line.data(using: .utf8) ?? Data())
+            h.closeFile()
+        } else {
+            try? line.write(toFile: path, atomically: true, encoding: .utf8)
+        }
+    }
+
+    // Запасной путь, если Мак не пускает уведомления от ЛУПИК: показываем через системную команду osascript
+    private func fallbackNotify(title: String, text: String) {
+        let script = "display notification \"" + appleScriptEscape(text) + "\" with title \"" + appleScriptEscape(title) + "\""
+        let p = Process()
+        p.executableURL = URL(fileURLWithPath: "/usr/bin/osascript")
+        p.arguments = ["-e", script]
+        do {
+            try p.run()
+            logNotify("показал запасным путём: " + title)
+        } catch {
+            logNotify("запасной путь не сработал")
+        }
+    }
+
+    // Показать уведомление в правом верхнем углу экрана. done(true) — уведомление точно показано
+    private func notify(title: String, text: String, id: String, reportDenied: Bool, done: ((Bool) -> Void)? = nil) {
         let center = UNUserNotificationCenter.current()
         center.requestAuthorization(options: [.alert, .sound]) { granted, _ in
             if !granted {
-                if reportDenied {
-                    DispatchQueue.main.async {
+                self.logNotify("отказ в разрешении: " + title)
+                self.fallbackNotify(title: title, text: text)
+                DispatchQueue.main.async {
+                    if reportDenied {
                         self.js("window.lupik && window.lupik.onNotifyDenied && window.lupik.onNotifyDenied()")
+                        if let u = URL(string: "x-apple.systempreferences:com.apple.preference.notifications") {
+                            _ = NSWorkspace.shared.open(u)
+                        }
                     }
+                    _ = NSApp.requestUserAttention(.informationalRequest)
                 }
+                done?(true)
                 return
             }
             let content = UNMutableNotificationContent()
             content.title = title
             content.body = text
             content.sound = UNNotificationSound.default
-            let request = UNNotificationRequest(identifier: id, content: content, trigger: nil)
-            center.add(request, withCompletionHandler: nil)
+            let request = UNNotificationRequest(identifier: id + "-" + String(Int(Date().timeIntervalSince1970)), content: content, trigger: nil)
+            center.add(request) { error in
+                if error != nil {
+                    self.logNotify("не удалось добавить: " + title)
+                    self.fallbackNotify(title: title, text: text)
+                } else {
+                    self.logNotify("показал: " + title)
+                }
+                done?(true)
+            }
         }
     }
 
-    // О каждой новой версии сообщаем один раз
+    // О новой версии сообщаем сразу, а пока не обновились — напоминаем раз в сутки
     private func notifyNewVersion(_ version: String, _ build: Int) {
         let key = "lupikLastNotifiedBuild"
-        if UserDefaults.standard.integer(forKey: key) >= build { return }
-        UserDefaults.standard.set(build, forKey: key)
+        let timeKey = "lupikLastNotifiedAt"
+        let now = Date().timeIntervalSince1970
+        let sameBuild = UserDefaults.standard.integer(forKey: key) >= build
+        let last = UserDefaults.standard.double(forKey: timeKey)
+        if sameBuild && now - last < 86400 { return }
+        // подпрыгивающий значок в Dock заметен даже при выключенных уведомлениях
+        _ = NSApp.requestUserAttention(.informationalRequest)
         notify(title: "Вышла новая версия ЛУПИК " + version,
                text: "Откройте ЛУПИК, нажмите на колокольчик и «Обновить».",
                id: "lupik-update",
-               reportDenied: false)
+               reportDenied: false,
+               done: { ok in
+                   if ok {
+                       UserDefaults.standard.set(build, forKey: key)
+                       UserDefaults.standard.set(now, forKey: timeKey)
+                   }
+               })
     }
 
     // Уведомление показываем, даже когда окно ЛУПИК открыто
@@ -647,6 +705,24 @@ final class LupikApp: NSObject, NSApplicationDelegate, NSWindowDelegate, WKScrip
                                 willPresent notification: UNNotification,
                                 withCompletionHandler completionHandler: @escaping (UNNotificationPresentationOptions) -> Void) {
         completionHandler([.banner, .sound])
+    }
+
+    // Окно «Выберите файлы» для кнопки «Добавить картинки фракций»
+    func webView(_ webView: WKWebView,
+                 runOpenPanelWith parameters: WKOpenPanelParameters,
+                 initiatedByFrame frame: WKFrameInfo,
+                 completionHandler: @escaping ([URL]?) -> Void) {
+        let panel = NSOpenPanel()
+        panel.allowsMultipleSelection = parameters.allowsMultipleSelection
+        panel.canChooseFiles = true
+        panel.canChooseDirectories = false
+        panel.begin { result in
+            if result == .OK {
+                completionHandler(panel.urls)
+            } else {
+                completionHandler(nil)
+            }
+        }
     }
 
     // Нажали на уведомление: показываем окно
