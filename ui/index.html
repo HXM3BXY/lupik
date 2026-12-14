@@ -106,7 +106,7 @@ html,body{width:100%;height:100%;overflow:hidden;background:var(--bg);color:var(
 .toast.on{opacity:1;transform:none}
 .updbtn .nd{position:absolute;right:-3px;top:-3px;width:13px;height:13px;border-radius:50%;background:#ff3b30;box-shadow:0 0 0 2.5px var(--bg);display:none}
 #app.hasupd .updbtn .nd,#app.hasnote .updbtn .nd{display:block}
-#app.hasupd .updbtn{color:var(--vio2);border-color:rgba(143,92,255,.5)}
+#app.hasupd .updbtn{color:var(--acc);border-color:var(--acc)}
 .updbtn svg{transform-origin:50% 10%}
 #app.hasupd .updbtn svg,#app.hasnote .updbtn svg{animation:bellring 5s ease-in-out infinite}
 #app.updspin .updbtn svg{animation:bellring .9s ease-in-out infinite}
@@ -118,15 +118,15 @@ html,body{width:100%;height:100%;overflow:hidden;background:var(--bg);color:var(
 .updcard .ut{font-weight:600;font-size:15px;line-height:20px}
 .updcard .us{font-size:12.5px;line-height:17px;color:var(--dim);margin-top:5px}
 .updcard .us.bad{color:var(--bad-txt)}
-.updcard .ugo{display:block;width:100%;height:38px;margin-top:13px;border:0;border-radius:12px;background:var(--vio);color:#fff;font:inherit;font-weight:600;font-size:14px;cursor:pointer;outline:0;transition:background .2s}
-.updcard .ugo:hover{background:#9d6fff}
+.updcard .ugo{display:block;width:100%;height:38px;margin-top:13px;border:0;border-radius:12px;background:var(--cha);color:var(--chi);font:inherit;font-weight:600;font-size:14px;cursor:pointer;outline:0;transition:background .3s,color .3s,filter .2s}
+.updcard .ugo:hover{filter:brightness(1.1)}
 .updcard .ugo[disabled]{background:var(--disabled-bg);color:var(--dim2);cursor:default}
 .updcard .ugo.hide{display:none}
 
 /* ───────── шайба ───────── */
 .stage{position:absolute;left:50%;top:118px;width:232px;height:232px;margin-left:-116px}
 .comet{position:absolute;inset:-24px;border-radius:50%;opacity:0;transition:opacity .3s;
-  background:conic-gradient(from 0deg,transparent 0 50%,var(--accent) 100%);
+  background:conic-gradient(from 0deg,transparent 0 50%,var(--acc) 100%);
   -webkit-mask:radial-gradient(closest-side,transparent 0 91%,#000 92% 98%,transparent 100%);mask:radial-gradient(closest-side,transparent 0 91%,#000 92% 98%,transparent 100%)}
 #app[data-state=starting] .comet,#app[data-state=stopping] .comet{opacity:1;animation:spin 1.2s linear infinite}
 /* мягкая пульсация вокруг шайбы, пока туннель работает */
@@ -262,7 +262,7 @@ html,body{width:100%;height:100%;overflow:hidden;background:var(--bg);color:var(
   transform:translateY(calc(100% - 56px));box-shadow:0 -20px 60px var(--sh-d);
   transition:transform .5s cubic-bezier(.2,.85,.2,1),left .5s cubic-bezier(.2,.85,.2,1),right .5s cubic-bezier(.2,.85,.2,1),height .35s cubic-bezier(.2,.85,.2,1),border-color .4s}
 .sheet{height:448px}
-.msheet{left:calc(50% + 4px);right:8px;height:var(--mh,294px);overflow:hidden}
+.msheet{left:calc(50% + 4px);right:8px;height:var(--mh,252px);overflow:hidden}
 .msheet[data-page=dSnd]{--mh:372px}
 .msheet[data-page=dIcon]{--mh:572px}
 .msheet[data-page=dProf]{--mh:650px}
@@ -271,8 +271,13 @@ html,body{width:100%;height:100%;overflow:hidden;background:var(--bg);color:var(
 .sheet:not(.open):hover,.msheet:not(.open):hover{transform:translateY(calc(100% - 66px))}
 @keyframes chevnudge{0%,100%{transform:translateY(0)}50%{transform:translateY(-3px)}}
 .head{position:relative;display:block;width:100%;height:56px;padding:0;border:0;border-radius:24px 24px 0 0;background:none;color:inherit;font:inherit;cursor:pointer;outline:0;text-align:center}
-.head .t{position:absolute;left:0;right:0;top:27px;font-weight:600;font-size:15px;line-height:20px;text-align:center}
-.chev{position:absolute;left:50%;top:6px;width:24px;height:20px;margin-left:-12px;color:var(--dim);transition:color .25s}
+.head .t{position:absolute;left:0;right:0;top:27px;font-weight:600;font-size:15px;line-height:20px;text-align:center;transition:left .5s cubic-bezier(.2,.85,.2,1),right .5s cubic-bezier(.2,.85,.2,1)}
+.chev{position:absolute;left:50%;top:6px;width:24px;height:20px;margin-left:-12px;color:var(--dim);transition:color .25s,left .5s cubic-bezier(.2,.85,.2,1)}
+/* растянутая вкладка держит подпись и стрелку над своей половиной: слева «Настройка PS5», справа «Меню» */
+.sheet.open .head .t{left:8px;right:calc(50% + 5px)}
+.msheet.open .head .t{left:calc(50% + 5px);right:8px}
+.sheet.open .chev{left:calc(25% + 1.5px)}
+.msheet.open .chev{left:calc(75% - 1.5px)}
 .chev svg{position:absolute;left:0;top:0;width:24px;height:20px;transition:opacity .16s,transform .4s cubic-bezier(.2,.85,.2,1)}
 /* стрелки не накладываются: одна гаснет, потом появляется другая */
 .chev .up{transition-delay:.14s}
@@ -382,26 +387,26 @@ html,body{width:100%;height:100%;overflow:hidden;background:var(--bg);color:var(
 #app{--cha:var(--vio);--chi:#ffffff;--chb:var(--s2);--acc:var(--vio2)}
 #app[data-fac]{--cha:var(--fcl);--chi:var(--chid);--chb:var(--fcs);--acc:var(--fcl)}
 [data-theme=light] #app[data-fac]{--cha:var(--fcd);--chi:var(--chil);--acc:var(--fcd)}
-.chw{position:absolute;right:14px;bottom:72px;z-index:7;transition:opacity .2s}
-#app.sopen .chw{opacity:0;pointer-events:none}
-.chbtn{position:relative;width:44px;height:44px;border-radius:50%;border:0;padding:0;background:var(--cha);color:var(--chi);cursor:pointer;outline:0;display:flex;align-items:center;justify-content:center;box-shadow:0 6px 18px var(--sh-c),0 0 0 1px rgba(0,0,0,.06);transition:transform .2s,background .3s,color .3s}
-.chbtn:hover{transform:scale(1.06)}.chbtn:active{transform:scale(.95)}
-.chbtn svg{position:absolute;width:21px;height:21px;transition:opacity .2s,transform .25s}
+.chw{position:absolute;right:14px;top:50px;z-index:8;transition:opacity .2s}
+#app.sopen .chw,#app.updopen .chw{opacity:0;pointer-events:none}
+.chbtn{position:relative;width:32px;height:32px;border-radius:50%;border:1px solid var(--btn-line);background:var(--btn-bg);color:var(--dim);padding:0;cursor:pointer;outline:0;display:flex;align-items:center;justify-content:center;transition:color .2s,border-color .2s}
+.chbtn:hover,.chw.open .chbtn{color:var(--txt);border-color:var(--btn-hover-line)}
+.chbtn svg{position:absolute;width:16px;height:16px;transition:opacity .2s,transform .25s}
 .chbtn .i-x{opacity:0;transform:rotate(-70deg) scale(.6)}
 .chw.open .chbtn .i-c{opacity:0;transform:rotate(70deg) scale(.6)}
 .chw.open .chbtn .i-x{opacity:1;transform:none}
-.chbtn .on{position:absolute;right:0;bottom:1px;width:11px;height:11px;border-radius:50%;background:var(--green);box-shadow:0 0 0 2.5px var(--cha);transition:box-shadow .3s}
-.chbtn .nd{position:absolute;right:-3px;top:-3px;min-width:18px;height:18px;padding:0 4px;box-sizing:border-box;border-radius:9px;background:var(--red);color:#fff;font-size:11px;font-weight:700;line-height:18px;text-align:center;box-shadow:0 0 0 2px var(--bg);display:none}
+.chbtn .nd{position:absolute;right:-3px;top:-3px;width:13px;height:13px;border-radius:50%;background:#ff3b30;box-shadow:0 0 0 2.5px var(--bg);display:none}
+html[data-theme=light] .chbtn .nd{box-shadow:0 0 0 2.5px #f2f0f8}
 .chw.unread:not(.open) .chbtn .nd{display:block}
-.chw.open .chbtn .on{display:none}
-.chp{position:absolute;right:0;bottom:54px;width:316px;height:430px;display:flex;flex-direction:column;overflow:hidden;border-radius:20px;background:var(--card);border:1px solid var(--card-line);box-shadow:0 18px 50px var(--sh-a);opacity:0;transform:translateY(14px) scale(.92);transform-origin:100% 100%;visibility:hidden;pointer-events:none;transition:opacity .22s,transform .28s cubic-bezier(.2,.85,.2,1),visibility 0s .28s}
+.chw.unread:not(.open) .chbtn{color:var(--acc);border-color:var(--acc)}
+.chp{position:absolute;right:0;top:40px;width:316px;height:430px;display:flex;flex-direction:column;overflow:hidden;border-radius:20px;background:var(--card);border:1px solid var(--card-line);box-shadow:0 18px 50px var(--sh-a);opacity:0;transform:translateY(-14px) scale(.92);transform-origin:100% 0;visibility:hidden;pointer-events:none;transition:opacity .22s,transform .28s cubic-bezier(.2,.85,.2,1),visibility 0s .28s}
 .chw.open .chp{opacity:1;transform:none;visibility:visible;pointer-events:auto;transition:opacity .22s,transform .28s cubic-bezier(.2,.85,.2,1),visibility 0s}
 .chh{display:flex;align-items:center;gap:10px;padding:12px 14px;background:var(--cha);color:var(--chi);transition:background .3s,color .3s}
 .chh .dri{width:38px;height:38px;box-shadow:0 0 0 2px rgba(255,255,255,.35)}
 .chh .tt{display:flex;flex-direction:column;line-height:17px;min-width:0;flex:1}
 .chh .tt b{font-size:14.5px;font-weight:600}
-.chh .tt em{font-style:normal;font-size:12px;opacity:.82;display:flex;align-items:center;gap:5px}
-.chh .tt em::before{content:"";width:7px;height:7px;border-radius:50%;background:var(--green);box-shadow:0 0 0 2px var(--cha)}
+.chh .tt em{font-style:normal;font-size:12px;opacity:.82}
+.chh .tt em:empty{display:none}
 .chh .x{width:30px;height:30px;border-radius:50%;border:0;background:rgba(127,127,127,.22);color:inherit;font-size:20px;line-height:28px;padding:0;cursor:pointer;outline:0}
 .chh .x:hover{background:rgba(127,127,127,.36)}
 .chmsgs{flex:1;min-height:0;overflow-y:auto;display:flex;flex-direction:column;gap:8px;padding:14px 12px 10px}
@@ -429,7 +434,6 @@ html,body{width:100%;height:100%;overflow:hidden;background:var(--bg);color:var(
 .ic .ck{position:absolute;right:7px;top:6px;width:18px;height:18px;border-radius:50%;background:var(--cha);color:var(--chi);display:none;align-items:center;justify-content:center}
 .ic.on .ck{display:flex}
 .ic .ck svg{width:11px;height:11px}
-.dfoot{margin-top:auto;font-size:11px;color:var(--dim2);text-align:center;padding-top:14px}
 .dsw{display:flex;align-items:center;justify-content:space-between;width:100%;padding:13px 12px;border:0;border-radius:14px;background:var(--hover-soft);color:var(--txt);font:inherit;font-weight:600;font-size:14.5px;cursor:pointer;outline:0}
 .sw{width:42px;height:24px;border-radius:12px;background:var(--dim2);position:relative;transition:background .2s;flex:none}
 .sw::after{content:"";position:absolute;left:3px;top:3px;width:18px;height:18px;border-radius:50%;background:#fff;transition:transform .2s}
@@ -596,7 +600,7 @@ html,body{width:100%;height:100%;overflow:hidden;background:var(--bg);color:var(
   <div class="facbg" id="facbg"></div>
 
   <div class="top">
-    <b>ЛУПИК</b><span class="v" id="ver">v2.11</span>
+    <b>ЛУПИК</b><span class="v" id="ver">v2.12</span>
   </div>
 
   <button class="thsw" id="thSw" role="switch" aria-checked="false" aria-label="Тема: тёмная или светлая"><svg class="ti m" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z"/></svg><svg class="ti s" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2.5v2.5M12 19v2.5M2.5 12H5M19 12h2.5M5.3 5.3l1.8 1.8M16.9 16.9l1.8 1.8M18.7 5.3l-1.8 1.8M7.1 16.9l-1.8 1.8"/></svg><span class="kn"><svg class="km" viewBox="0 0 24 24" fill="currentColor"><path d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z"/></svg><svg class="ks" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><circle cx="12" cy="12" r="4" fill="currentColor"/><path d="M12 2.5v2.5M12 19v2.5M2.5 12H5M19 12h2.5M5.3 5.3l1.8 1.8M16.9 16.9l1.8 1.8M18.7 5.3l-1.8 1.8M7.1 16.9l-1.8 1.8"/></svg></span></button>
@@ -606,11 +610,11 @@ html,body{width:100%;height:100%;overflow:hidden;background:var(--bg);color:var(
   <div class="updcard" id="updCard"><div class="ut" id="updT"></div><div class="us" id="updS"></div><button class="ugo" id="updGo"></button><div class="nhead"><span>Уведомления</span><button class="nclr" id="nClr">Очистить</button></div><div class="nlist" id="nList"></div><button class="unote" id="updNote">Проверить уведомление</button></div>
   <div class="chw" id="chW">
     <div class="chp" id="chPanel" role="dialog" aria-label="Чат поддержки">
-      <div class="chh"><span class="dri ava"></span><span class="tt"><b>Серёжа Мичурин</b><em id="chStat">в сети</em></span><button class="x" id="chX" aria-label="Закрыть чат">×</button></div>
+      <div class="chh"><span class="dri ava"></span><span class="tt"><b>Серёжа Мичурин</b><em id="chStat"></em></span><button class="x" id="chX" aria-label="Закрыть чат">×</button></div>
       <div class="chmsgs" id="chMsgs"></div>
       <form class="chform" id="chForm" autocomplete="off"><input id="chIn" type="text" maxlength="300" placeholder="Напишите сообщение" aria-label="Сообщение"><button type="submit" class="chsend" aria-label="Отправить"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button></form>
     </div>
-    <button class="chbtn" id="chBtn" aria-label="Чат поддержки"><svg class="i-c" viewBox="0 0 24 24" fill="currentColor"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3h11A2.5 2.5 0 0 1 20 5.5v8a2.5 2.5 0 0 1-2.5 2.5H11l-4.2 3.6c-.6.5-1.5.1-1.5-.7V16H6.5A2.5 2.5 0 0 1 4 13.5z"/></svg><svg class="i-x" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg><i class="on"></i><i class="nd" id="chNd">1</i></button>
+    <button class="chbtn" id="chBtn" aria-label="Чат поддержки"><svg class="i-c" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg><svg class="i-x" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg><i class="nd" id="chNd"></i></button>
   </div>
 
   <div class="stage">
@@ -708,8 +712,7 @@ html,body{width:100%;height:100%;overflow:hidden;background:var(--bg);color:var(
       <div class="dpage on" id="dMenu">
         <button class="drow" id="drProf"><span class="dri" id="drAv"></span><span class="drt"><b>Профиль</b><em id="drProfV"></em></span><i class="chv"></i></button>
         <button class="drow" id="drSnd"><span class="dri"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5 6 9H3v6h3l5 4z"/><path d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13"/></svg></span><span class="drt"><b>Звук</b><em id="drSndV"></em></span><i class="chv"></i></button>
-        <button class="drow" id="drIco"><span class="dri ico"><img id="drIcoImg" alt="" src="icons/violet.png"></span><span class="drt"><b>Значок</b><em id="drIcoV"></em></span><i class="chv"></i></button>
-        <div class="dfoot" id="dFoot"></div>
+        <button class="drow" id="drIco"><span class="dri ico"><img id="drIcoImg" alt="" src="icons/violet.png"></span><span class="drt"><b>Иконка приложения</b><em id="drIcoV"></em></span><i class="chv"></i></button>
       </div>
       <div class="dpage" id="dIcon">
         <div class="dus">Так ЛУПИК выглядит в Dock. Выбор запоминается.</div>
@@ -1381,7 +1384,6 @@ html,body{width:100%;height:100%;overflow:hidden;background:var(--bg);color:var(
     $('drProfV').textContent=F?(F.n+' · ур. '+Fac.level()):'Фракция не выбрана';
     SIRENS.forEach(function(x){if(x.id===Siren.mode())sn=x.n});
     $('drSndV').textContent=Mute.on()?'Весь звук выключен':sn;
-    $('dFoot').textContent='ЛУПИК v'+U.cur;
     $('drIcoImg').src='icons/'+AppIcon.cur()+'.png';$('drIcoV').textContent=AppIcon.name();
     $('muteRow').classList.toggle('on',!Mute.on());
   }
@@ -1393,13 +1395,13 @@ html,body{width:100%;height:100%;overflow:hidden;background:var(--bg);color:var(
     try{msgs=JSON.parse(localStorage.getItem(KEY)||'[]')}catch(e){msgs=[]}
     if(!Array.isArray(msgs))msgs=[];
     try{seen=parseInt(localStorage.getItem(SEEN)||'0',10)||0}catch(e){seen=0}
-    if(!msgs.length){msgs.push({w:'bot',t:HELLO});seen=0}
+    if(!msgs.length){msgs.push({w:'bot',t:HELLO});seen=1}
     function save(){
       var cut=Math.max(0,msgs.length-40);msgs=msgs.slice(-40);seen=Math.max(0,seen-cut);
       try{localStorage.setItem(KEY,JSON.stringify(msgs));localStorage.setItem(SEEN,String(seen))}catch(e){}
     }
-    function unread(){var n=0,i;for(i=seen;i<msgs.length;i++)if(msgs[i].w==='bot')n++;return n}
-    function badge(){var n=unread();W.classList.toggle('unread',n>0);$('chNd').textContent=n>9?'9+':String(n)}
+    function unread(){var n=0,i;for(i=seen;i<msgs.length;i++)if(msgs[i].w==='bot'&&msgs[i].r)n++;return n}
+    function badge(){W.classList.toggle('unread',unread()>0)}
     function render(){
       var box=$('chMsgs');box.innerHTML='';
       msgs.forEach(function(m){
@@ -1410,7 +1412,7 @@ html,body{width:100%;height:100%;overflow:hidden;background:var(--bg);color:var(
       if(pending>0){
         var t=document.createElement('div');t.className='chrow';t.innerHTML=AV+'<div class="chm bot chtyp"><i></i><i></i><i></i></div>';box.appendChild(t);
       }
-      $('chStat').textContent=pending>0?'печатает…':'в сети';
+      $('chStat').textContent=pending>0?'печатает…':'';
       box.scrollTop=box.scrollHeight;
     }
     function send(text){
@@ -1418,7 +1420,7 @@ html,body{width:100%;height:100%;overflow:hidden;background:var(--bg);color:var(
       if(!text||pending>=5)return;
       msgs.push({w:'me',t:text});pending++;seen=msgs.length;save();render();
       setTimeout(function(){
-        pending--;msgs.push({w:'bot',t:REPLY});if(isOpen)seen=msgs.length;save();render();badge();
+        pending--;msgs.push({w:'bot',t:REPLY,r:1});if(isOpen)seen=msgs.length;save();render();badge();
       },1100+Math.random()*1300);
     }
     function open(){
@@ -1462,7 +1464,7 @@ html,body{width:100%;height:100%;overflow:hidden;background:var(--bg);color:var(
     post('setIcon',{id:cur});
     return {cur:function(){return cur},name:function(){var x=by(cur);return x?x.n:''},render:render,set:set}
   })();
-  var PT={dMenu:'Меню',dSnd:'Звук',dIcon:'Значок',dProf:'Профиль'},mT=0;
+  var PT={dMenu:'Меню',dSnd:'Звук',dIcon:'Иконка приложения',dProf:'Профиль'},mT=0;
   function syncOpen(){app.classList.toggle('sopen',app.classList.contains('sheetopen')||app.classList.contains('dopen'))}
   function drawerPage(p){
     ['dMenu','dSnd','dIcon','dProf'].forEach(function(id){$(id).classList.toggle('on',id===p)});
@@ -1871,7 +1873,7 @@ html,body{width:100%;height:100%;overflow:hidden;background:var(--bg);color:var(
   if(/notetest/.test(location.hash))window.__notes=Notes;
 
   /* ───── обновление программы ───── */
-  var U={cur:'2.11',build:0,configured:true,st:'idle',ver:'',msg:'',silent:false};
+  var U={cur:'2.12',build:0,configured:true,st:'idle',ver:'',msg:'',silent:false};
   function gatewayOn(){return ui==='starting'||ui==='running'||ui==='warn'||ui==='stopping'}
   function updRender(){
     var t=$('updT'),s=$('updS'),g=$('updGo');
@@ -1904,7 +1906,7 @@ html,body{width:100%;height:100%;overflow:hidden;background:var(--bg);color:var(
   }
   setInterval(updAuto,60*1000);
   window.addEventListener('focus',function(){if(Date.now()-lastAuto>45*1000)updAuto()});
-  function updOpen(on){app.classList.toggle('updopen',on);if(on){updRender();Notes.show()}}
+  function updOpen(on){app.classList.toggle('updopen',on);if(on){Chat.close();updRender();Notes.show()}}
   function updCheck(){
     if(!U.configured||U.st==='work')return;
     if(U.st==='checking'){U.silent=false;updRender();return}
@@ -2023,7 +2025,7 @@ html,body{width:100%;height:100%;overflow:hidden;background:var(--bg);color:var(
 
   /* панель с цифрами */
   function sheet(open){
-    if(open){closeDrawer();app.classList.remove('updopen')}
+    if(open){Chat.close();closeDrawer();app.classList.remove('updopen')}
     app.classList.toggle('sheetopen',open);$('sheet').classList.toggle('open',open);syncOpen();
   }
   $('sheetHead').addEventListener('click',function(){sheet(!app.classList.contains('sheetopen'))});
@@ -2080,14 +2082,14 @@ html,body{width:100%;height:100%;overflow:hidden;background:var(--bg);color:var(
       setTimeout(step,900);setInterval(step,10500);
     }
     else if(demo.indexOf('upd')===0){
-      U.cur='2.11';U.ver='2.12';U.configured=(demo!=='updunconf');
+      U.cur='2.12';U.ver='2.13';U.configured=(demo!=='updunconf');
       if(demo==='updavailon'){ui='starting';api.onStatus(base)}
       if(demo==='updnone'){U.st='none'}
       else if(demo==='updavail'||demo==='updavailon'){U.st='avail'}
       else if(demo==='updwork'){U.st='work';U.msg='Собираю новую версию. Это около минуты…'}
       else if(demo==='upderr'){U.st='err';U.msg='Нет связи с GitHub. Проверьте интернет и VPN'}
       else if(demo==='updcheck'){U.st='checking'}
-      else if(demo==='upddone'){U.st='done';U.cur='2.11'}
+      else if(demo==='upddone'){U.st='done';U.cur='2.12'}
       updOpen(true);
     }
     var tm=(location.hash.match(/[&#]t=([0-9.]+)/)||[])[1];
