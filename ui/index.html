@@ -260,7 +260,33 @@ html,body{width:100%;height:100%;overflow:hidden;background:var(--bg);color:var(
 .msheet{position:absolute;bottom:0;left:8px;right:8px;background:var(--sheet);border:1px solid var(--sheet-line);border-bottom:0;border-radius:24px 24px 0 0;z-index:9;
   transform:translateY(calc(100% - 56px));box-shadow:0 -20px 60px var(--sh-d);height:var(--mh,370px);overflow:hidden;
   transition:transform .5s cubic-bezier(.2,.85,.2,1),height .35s cubic-bezier(.2,.85,.2,1),border-color .4s}
-.msheet[data-page=dMenu]{--mh:424px}
+.msheet[data-page=dMenu]{--mh:484px}
+.msheet[data-page=dEx]{--mh:584px}
+/* обмен значков */
+.xseg{margin-bottom:2px}
+.xseg button{position:relative;font-size:13px;padding:0 2px}
+.xseg .xd{position:absolute;top:7px;right:9px;width:6px;height:6px;border-radius:50%;background:var(--acc)}
+.exhead{margin:10px 4px 8px;font-size:13.5px;line-height:19px;color:var(--dim)}
+.exhead b{color:var(--txt);font-weight:600}
+.xr{display:grid;grid-template-columns:1fr 78px 86px;align-items:center;height:40px;padding:0 10px;border-radius:10px;font-size:14.5px;color:var(--txt)}
+.xr span:nth-child(n+2){text-align:right;font-family:"Mono",monospace;font-size:16px}
+.xr.xh{height:24px;font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--dim2)}
+.xr.xh span:nth-child(n+2){font-family:inherit;font-size:11px}
+.xr .xs{color:var(--dim)}
+.xr.best{background:var(--s2);font-weight:600}
+.xr .st{display:inline-block;width:14px;height:14px;margin-right:6px;vertical-align:-2px;color:var(--acc)}
+.exset{margin-top:12px;padding-top:10px;border-top:1px solid var(--row-line)}
+.exset .exfix{display:block;width:100%;border:0;background:none;color:var(--dim);font:inherit;font-size:13px;text-align:left;padding:4px;cursor:pointer}
+.exset .exfix:hover{color:var(--txt)}
+.exset .exq{display:none;font-size:13px;line-height:18px;color:var(--dim);padding:2px 4px 8px}
+.exset .exb{display:none;gap:8px}
+.exset.open .exq{display:block}
+.exset.open .exb{display:flex}
+.exset.open .exfix{display:none}
+.exset.need .exq{color:var(--txt)}
+.exb button{flex:1;height:42px;border:0;border-radius:11px;background:var(--s2);color:var(--txt);font-family:"Mono",monospace;font-size:17px;cursor:pointer;outline:0}
+.exb button:hover{background:var(--hover-soft)}
+.exb button.on{background:var(--acc);color:var(--chi)}
 .msheet[data-page=dPs5]{--mh:458px}
 .msheet[data-page=dSnd]{--mh:292px}
 .msheet[data-page=dIcon]{--mh:572px}
@@ -604,7 +630,7 @@ html[data-theme=light] .chbtn .nd{box-shadow:0 0 0 2.5px #f2f0f8}
   <div class="facbg" id="facbg"></div>
 
   <div class="top">
-    <b>ЛУПИК</b><span class="v" id="ver">v2.13</span>
+    <b>ЛУПИК</b><span class="v" id="ver">v2.15</span>
   </div>
 
   <div class="toast" id="toast"></div>
@@ -684,6 +710,7 @@ html[data-theme=light] .chbtn .nd{box-shadow:0 0 0 2.5px #f2f0f8}
     <div class="mbody">
       <div class="dpage on" id="dMenu">
         <button class="drow" id="drPs5"><span class="dri"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="6" width="18" height="11" rx="3"/><path d="M8 11.5v-2M7 10.5h2M15.5 10h.01M17.5 12h.01M8 21h8"/></svg></span><span class="drt"><b>Настройка PS5</b><em>Что вписать на консоли</em></span><i class="chv"></i></button>
+        <button class="drow" id="drEx"><span class="dri"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 7h11M14 3l4 4-4 4M17 17H6M10 13l-4 4 4 4"/></svg></span><span class="drt"><b>Обмен значков</b><em id="drExV"></em></span><i class="chv"></i></button>
         <button class="drow" id="drProf"><span class="dri" id="drAv"></span><span class="drt"><b>Профиль</b><em id="drProfV"></em></span><i class="chv"></i></button>
         <button class="drow" id="drSnd"><span class="dri"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5 6 9H3v6h3l5 4z"/><path d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13"/></svg></span><span class="drt"><b>Звук</b><em id="drSndV"></em></span><i class="chv"></i></button>
         <button class="drow" id="drIco"><span class="dri ico"><img id="drIcoImg" alt="" src="icons/violet.png"></span><span class="drt"><b>Иконка приложения</b><em id="drIcoV"></em></span><i class="chv"></i></button>
@@ -713,6 +740,17 @@ html[data-theme=light] .chbtn .nd{box-shadow:0 0 0 2.5px #f2f0f8}
           <li>Закончили играть: на PS5 верните <em>«Автоматически»</em>, а здесь нажмите на шайбу — <em>«Сплюнуть лупик»</em></li>
         </ol>
       </div>
+      </div>
+      <div class="dpage" id="dEx">
+        <div class="seg xseg" id="exTabs"></div>
+        <div class="exhead" id="exHead"></div>
+        <div class="xr xh"><span>Ресурс</span><span>Сколько</span><span>Значков</span></div>
+        <div id="exRows"></div>
+        <div class="exset" id="exSet">
+          <button class="exfix" id="exFix">Не совпадает с игрой? Сверить</button>
+          <div class="exq" id="exQ">Какая неделя сейчас в игре? Открой обмен значков и посмотри на первую строку, «Металлолом»: сколько его там.</div>
+          <div class="exb" id="exB"><button data-w="1">500</button><button data-w="2">100</button><button data-w="3">50</button><button data-w="4">200</button></div>
+        </div>
       </div>
       <div class="dpage" id="dIcon">
         <div class="dus">Так ЛУПИК выглядит в Dock. Выбор запоминается.</div>
@@ -1389,6 +1427,7 @@ html[data-theme=light] .chbtn .nd{box-shadow:0 0 0 2.5px #f2f0f8}
     $('drProfV').textContent=F?(F.n+' · ур. '+Fac.level()):'Фракция не выбрана';
     SIRENS.forEach(function(x){if(x.id===Siren.mode())sn=x.n});
     $('drSndV').textContent=Mute.on()?'Весь звук выключен':sn;
+    if(typeof Ex==='object'&&Ex)$('drExV').textContent=Ex.sub();
     $('drIcoImg').src='icons/'+AppIcon.cur()+'.png';$('drIcoV').textContent=AppIcon.name();
     $('muteRow').classList.toggle('on',!Mute.on());$('muteRow').setAttribute('aria-pressed',Mute.on()?'true':'false');$('muteRow').setAttribute('aria-label',Mute.on()?'Включить звук':'Выключить весь звук');$('drThemeV').textContent=Theme.eff()==='dark'?'Тёмная':'Светлая';
   }
@@ -1470,12 +1509,13 @@ html[data-theme=light] .chbtn .nd{box-shadow:0 0 0 2.5px #f2f0f8}
     post('setIcon',{id:cur});
     return {cur:function(){return cur},name:function(){var x=by(cur);return x?x.n:''},render:render,set:set}
   })();
-  var PT={dMenu:'Меню',dPs5:'Настройка PS5',dSnd:'Звук',dIcon:'Иконка приложения',dProf:'Профиль'},mT=0;
+  var PT={dMenu:'Меню',dPs5:'Настройка PS5',dEx:'Обмен значков',dSnd:'Звук',dIcon:'Иконка приложения',dProf:'Профиль'},mT=0;
   function syncOpen(){app.classList.toggle('sopen',app.classList.contains('dopen'))}
   function drawerPage(p){
-    ['dMenu','dPs5','dSnd','dIcon','dProf'].forEach(function(id){$(id).classList.toggle('on',id===p)});
+    ['dMenu','dPs5','dEx','dSnd','dIcon','dProf'].forEach(function(id){$(id).classList.toggle('on',id===p)});
     $('msheet').setAttribute('data-page',p);$('mTitle').textContent=PT[p]||'Меню';
     if(p==='dProf')Fac.render();
+    if(p==='dEx'&&typeof Ex==='object'&&Ex)Ex.render();
     if(p==='dIcon')AppIcon.render();
   }
   function openDrawer(p){Chat.close();app.classList.remove('updopen');drawerFill();drawerPage(p||'dMenu');clearTimeout(mT);app.classList.add('dopen');$('msheet').classList.add('open');syncOpen()}
@@ -1487,6 +1527,7 @@ html[data-theme=light] .chbtn .nd{box-shadow:0 0 0 2.5px #f2f0f8}
   $('mBack').addEventListener('click',function(){drawerFill();drawerPage('dMenu')});
   $('drProf').addEventListener('click',function(){if(!Fac.has()){closeDrawer();openPick('',false);return}drawerPage('dProf')});
   $('drPs5').addEventListener('click',function(){drawerPage('dPs5')});
+  $('drEx').addEventListener('click',function(){drawerPage('dEx')});
   $('drSnd').addEventListener('click',function(){drawerPage('dSnd')});
   $('drIco').addEventListener('click',function(){drawerPage('dIcon')});
   $('drLog').addEventListener('click',function(){post('copyLog');toast('Журнал скопирован. Вставь его мне в чат',2600)});
@@ -1841,7 +1882,8 @@ html[data-theme=light] .chbtn .nd{box-shadow:0 0 0 2.5px #f2f0f8}
       flav:'<circle cx="12" cy="12" r="8"/><path d="M12 4a8 8 0 0 1 0 16z" fill="currentColor"/>',
       fac:'<path d="M12 3l8 3v5.5c0 4.6-3.2 8.2-8 9.5-4.8-1.3-8-4.9-8-9.5V6z"/>',
       tin:'<circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3.2"/>',
-      upd:'<path d="M12 19V6M6.5 11.5 12 6l5.5 5.5"/>'
+      upd:'<path d="M12 19V6M6.5 11.5 12 6l5.5 5.5"/>',
+      exch:'<path d="M7 7h11M14 3l4 4-4 4M17 17H6M10 13l-4 4 4 4"/>'
     };
     try{list=JSON.parse(localStorage.getItem(KEY)||'[]')}catch(e){list=[]}
     if(!Array.isArray(list))list=[];
@@ -1884,8 +1926,94 @@ html[data-theme=light] .chbtn .nd{box-shadow:0 0 0 2.5px #f2f0f8}
   if(/notetest/.test(location.hash))window.__notes=Notes;
   syncDock();
 
+  /* ───── обмен значков: 4 недели по кругу, смена по понедельникам около 02:00 по Москве ───── */
+  var Ex=(function(){
+    var DATA=[
+      {sc:500,rows:[['Металлолом',500,265],['Медь',200,70],['Провода',50,70],['Пластик',10,45],['Электроника',100,535,1],['Аккумуляторы',50,100]]},
+      {sc:100,rows:[['Металлолом',100,65],['Медь',100,40],['Провода',100,125],['Пластик',50,185],['Электроника',25,160],['Аккумуляторы',200,320,1]]},
+      {sc:50,rows:[['Металлолом',50,35],['Медь',500,160,1],['Провода',200,225],['Пластик',100,335],['Электроника',50,295],['Аккумуляторы',25,55]]},
+      {sc:200,rows:[['Металлолом',200,120],['Медь',50,20],['Провода',25,40],['Пластик',25,100],['Электроника',10,70],['Аккумуляторы',100,180,1]]}
+    ];
+    var DAY=864e5,WEEK=7*DAY,BASE=Date.UTC(2026,11,13,23,0,0),AK='lupik.exch',SK='lupik.exSeen',sel=0,anchor=null;
+    var STAR='<svg class="st" viewBox="0 0 24 24" fill="currentColor"><path d="M12 3l2.6 5.6 6.1.7-4.5 4.2 1.2 6L12 16.5 6.6 19.5l1.2-6L3.3 9.3l6.1-.7z"/></svg>';
+    try{var a=JSON.parse(localStorage.getItem(AK)||'null');if(a&&a.w>=1&&a.w<=4&&isFinite(a.n))anchor={w:a.w|0,n:a.n|0}}catch(e){anchor=null}
+    if(!anchor)anchor={w:2,n:0};   /* по скриншоту из игры: неделя с 14.12.2026 (02:00 МСК) = неделя 2 */
+    /* неделя начинается в воскресенье 23:00 по Гринвичу = понедельник 02:00 по Москве */
+    function wk(ms){
+      var d=new Date(ms+36e5),dow=d.getUTCDay(),day=Date.UTC(d.getUTCFullYear(),d.getUTCMonth(),d.getUTCDate());
+      var start=day-((dow+6)%7)*DAY-36e5;
+      return {n:Math.round((start-BASE)/WEEK),start:start};
+    }
+    function cur(){
+      if(!anchor)return 0;
+      var x=(anchor.w-1)+(wk(Date.now()).n-anchor.n);
+      return (((x%4)+4)%4)+1;
+    }
+    function best(w){var r=DATA[w-1].rows,i;for(i=0;i<r.length;i++)if(r[i][3])return r[i][0];return ''}
+    function left(){
+      var df=wk(Date.now()).start+WEEK-Date.now(),d=Math.floor(df/DAY),h=Math.floor((df%DAY)/36e5),m=Math.floor((df%36e5)/6e4);
+      if(d>=1)return d+' дн. '+h+' ч';
+      if(h>=1)return h+' ч '+m+' мин';
+      return Math.max(1,m)+' мин';
+    }
+    function sub(){
+      var c=cur();
+      return c?('Неделя '+c+' · выгоднее всего '+best(c).toLowerCase()):'Какая неделя сейчас? Сверить с игрой';
+    }
+    function render(){
+      var c=cur(),i,h='',tabs=$('exTabs'),w;
+      if(!sel)sel=c||1;
+      for(i=1;i<=4;i++)h+='<button data-w="'+i+'" class="'+(i===sel?'on':'')+'">Неделя '+i+(i===c?'<i class="xd"></i>':'')+'</button>';
+      tabs.innerHTML=h;
+      var hd;
+      if(!c)hd='Текущая неделя пока не выбрана. Ниже: как её определить.';
+      else if(sel===c)hd='<b>Неделя '+sel+' · сейчас.</b> Смена через '+left()+' (в понедельник около 02:00 по Москве).';
+      else{var k=(sel-c+4)%4;hd='<b>Неделя '+sel+'</b> · '+(k===1?'со следующего понедельника':'через '+k+' недели');}
+      $('exHead').innerHTML=hd;
+      var rows=DATA[sel-1].rows,r='';
+      for(i=0;i<rows.length;i++){
+        var x=rows[i];
+        r+='<div class="xr'+(x[3]?' best':'')+'"><span>'+(x[3]?STAR:'')+x[0]+'</span><span class="xs">'+x[1]+' шт</span><span>'+x[2]+'</span></div>';
+      }
+      $('exRows').innerHTML=r;
+      $('exSet').classList.toggle('need',!c);
+      if(!c)$('exSet').classList.add('open');
+      var b=$('exB').querySelectorAll('button');
+      for(i=0;i<b.length;i++)b[i].classList.toggle('on',(b[i].getAttribute('data-w')|0)===c);
+    }
+    function set(w){
+      anchor={w:w,n:wk(Date.now()).n};
+      try{localStorage.setItem(AK,JSON.stringify(anchor));localStorage.setItem(SK,String(anchor.n))}catch(e){}
+      sel=w;$('exSet').classList.remove('open');render();drawerFill();
+      toast('Запомнил: сейчас неделя '+w);
+    }
+    /* новая неделя: заметка в колокольчике; ночью (до 8 утра) молчим, скажем, когда откроешь программу */
+    function check(timer){
+      if(!anchor)return;
+      var n=wk(Date.now()).n,seen=null;
+      try{seen=localStorage.getItem(SK)}catch(e){}
+      if(seen===null||seen===''){try{localStorage.setItem(SK,String(n))}catch(e){}return}
+      if((seen|0)===n)return;
+      if(timer&&new Date().getHours()<8)return;
+      try{localStorage.setItem(SK,String(n))}catch(e){}
+      var c=cur();
+      Notes.add('Обмен значков обновился: неделя '+c+'. Выгоднее всего: '+best(c).toLowerCase(),'exch','ex'+n);
+    }
+    $('exTabs').addEventListener('click',function(e){
+      var t=e.target;while(t&&t!==this&&t.tagName!=='BUTTON')t=t.parentNode;
+      if(!t||t===this)return;sel=t.getAttribute('data-w')|0;render();
+    });
+    $('exB').addEventListener('click',function(e){var t=e.target;if(t.tagName==='BUTTON')set(t.getAttribute('data-w')|0)});
+    $('exFix').addEventListener('click',function(){$('exSet').classList.add('open')});
+    document.addEventListener('visibilitychange',function(){if(!document.hidden)check(false)});
+    window.addEventListener('focus',function(){check(false)});
+    setInterval(function(){check(true)},10*60*1000);
+    return {render:render,sub:sub,check:check,cur:cur,set:set};
+  })();
+  Ex.check(false);
+
   /* ───── обновление программы ───── */
-  var U={cur:'2.13',build:0,configured:true,st:'idle',ver:'',msg:'',silent:false};
+  var U={cur:'2.15',build:0,configured:true,st:'idle',ver:'',msg:'',silent:false};
   function gatewayOn(){return ui==='starting'||ui==='running'||ui==='warn'||ui==='stopping'}
   function updRender(){
     var t=$('updT'),s=$('updS'),g=$('updGo');
@@ -2040,9 +2168,9 @@ html[data-theme=light] .chbtn .nd{box-shadow:0 0 0 2.5px #f2f0f8}
   /* закрытие меню: тёмный фон и Esc */
   $('scrim').addEventListener('click',function(){closeDrawer()});
   document.addEventListener('keydown',function(e){if(e.key==='Escape'){closeDrawer()}});
-  Array.prototype.forEach.call(document.querySelectorAll('.seg button'),function(t){
+  Array.prototype.forEach.call(document.querySelectorAll('#dPs5 .seg button'),function(t){
     t.addEventListener('click',function(){
-      Array.prototype.forEach.call(document.querySelectorAll('.seg button'),function(x){x.classList.toggle('on',x===t)});
+      Array.prototype.forEach.call(document.querySelectorAll('#dPs5 .seg button'),function(x){x.classList.toggle('on',x===t)});
       var how=t.getAttribute('data-tab')==='how';
       $('tabNums').classList.toggle('hide',how);$('tabHow').classList.toggle('hide',!how);
     });
@@ -2057,7 +2185,7 @@ html[data-theme=light] .chbtn .nd{box-shadow:0 0 0 2.5px #f2f0f8}
   if(hfac&&FACBY(hfac)){Fac.preview(hfac,parseInt(hlv||'0',10))}
   else if(!Fac.has()&&!/demo=|nopick/.test(location.hash)){openPick()}
   else{Fac.render()}
-  if(/ps5/.test(location.hash))openDrawer('dPs5');else if(/snd/.test(location.hash))openDrawer('dSnd');else if(/icon/.test(location.hash))openDrawer('dIcon');else if(/prof/.test(location.hash))openDrawer('dProf');else if(/menu/.test(location.hash))openDrawer('dMenu');
+  if(/[#&]ex(&|$)/.test(location.hash))openDrawer('dEx');else if(/ps5/.test(location.hash))openDrawer('dPs5');else if(/snd/.test(location.hash))openDrawer('dSnd');else if(/icon/.test(location.hash))openDrawer('dIcon');else if(/prof/.test(location.hash))openDrawer('dProf');else if(/menu/.test(location.hash))openDrawer('dMenu');
 
   if(/[#&]chat/.test(location.hash))Chat.open();
 
@@ -2091,14 +2219,14 @@ html[data-theme=light] .chbtn .nd{box-shadow:0 0 0 2.5px #f2f0f8}
       setTimeout(step,900);setInterval(step,10500);
     }
     else if(demo.indexOf('upd')===0){
-      U.cur='2.13';U.ver='2.14';U.configured=(demo!=='updunconf');
+      U.cur='2.15';U.ver='2.16';U.configured=(demo!=='updunconf');
       if(demo==='updavailon'){ui='starting';api.onStatus(base)}
       if(demo==='updnone'){U.st='none'}
       else if(demo==='updavail'||demo==='updavailon'){U.st='avail'}
       else if(demo==='updwork'){U.st='work';U.msg='Собираю новую версию. Это около минуты…'}
       else if(demo==='upderr'){U.st='err';U.msg='Нет связи с GitHub. Проверьте интернет и VPN'}
       else if(demo==='updcheck'){U.st='checking'}
-      else if(demo==='upddone'){U.st='done';U.cur='2.13'}
+      else if(demo==='upddone'){U.st='done';U.cur='2.15'}
       updOpen(true);
     }
     var tm=(location.hash.match(/[&#]t=([0-9.]+)/)||[])[1];

@@ -78,6 +78,8 @@ final class LupikApp: NSObject, NSApplicationDelegate, NSWindowDelegate, WKScrip
     private var badgeView: BadgeTileView? = nil
     // слайдер на Touch Bar
     private var tbItem: NSSliderTouchBarItem? = nil
+    private var tbFired = false     // за одно движение пальца срабатываем один раз
+    private var tbGen = 0           // номер последнего движения: по нему понимаем, что палец убрали
     private var tbState = "off"
     private let tbSliderId = NSTouchBarItem.Identifier("ru.lupik.connect")
     private var checking = false
@@ -849,10 +851,11 @@ final class LupikApp: NSObject, NSApplicationDelegate, NSWindowDelegate, WKScrip
 
     func touchBar(_ touchBar: NSTouchBar, makeItemForIdentifier identifier: NSTouchBarItem.Identifier) -> NSTouchBarItem? {
         if identifier != tbSliderId { return nil }
+        logNotify("TouchBar: система запросила слайдер")
         let item = NSSliderTouchBarItem(identifier: identifier)
         item.slider.minValue = 0
         item.slider.maxValue = 1
-        item.slider.isContinuous = false      // действие приходит, когда палец отпустили
+        item.slider.isContinuous = true       // действия приходят, пока палец ведёт бегунок: срабатываем у края, не дожидаясь, когда палец отпустят
         item.slider.trackFillColor = NSColor(calibratedRed: 0.49, green: 0.30, blue: 1.0, alpha: 1.0)
         item.minimumSliderWidth = 320
         item.maximumSliderWidth = 640
@@ -884,20 +887,31 @@ final class LupikApp: NSObject, NSApplicationDelegate, NSWindowDelegate, WKScrip
 
     private func tbSetState(_ s: String) {
         tbState = s
+        tbFired = false
         tbRefresh()
     }
 
-    // Дотянули бегунок до края — делаем то же, что нажатие на шайбу в окне
+    // Довели бегунок до края: делаем то же, что нажатие на шайбу в окне.
+    // Срабатываем сразу у края, а не когда палец отпустят: у Touch Bar «отпускание» бывает мимо бегунка, и тогда ничего не приходило.
     @objc private func tbSliderMoved(_ sender: Any?) {
         guard let item = tbItem else { return }
         let v = item.slider.doubleValue
-        if tbState != "stopping" {
-            if (!tbIsOn() && v >= 0.85) || (tbIsOn() && v <= 0.15) {
+        tbGen += 1
+        let gen = tbGen
+        if tbState != "stopping" && !tbFired {
+            if (!tbIsOn() && v >= 0.9) || (tbIsOn() && v <= 0.1) {
+                tbFired = true
+                logNotify("TouchBar: бегунок у края (" + String(format: "%.2f", v) + "), состояние " + tbState + ", нажимаю шайбу")
                 js("window.lupik && window.lupik.toggle && window.lupik.toggle()")
             }
         }
-        // если ничего не поменялось, бегунок возвращается на место
-        DispatchQueue.main.asyncAfter(deadline: .now() + 1.2) { self.tbRefresh() }
+        // палец убрали (движений нет): бегунок возвращается туда, где он должен быть по состоянию
+        DispatchQueue.main.asyncAfter(deadline: .now() + 1.5) {
+            if gen == self.tbGen {
+                self.tbFired = false
+                self.tbRefresh()
+            }
+        }
     }
 
     // MARK: отчёт для разбора неполадок
