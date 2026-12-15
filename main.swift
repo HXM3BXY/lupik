@@ -393,6 +393,10 @@ final class TBPlateView: NSView {
     private var pressed = false
     private var lastTap = Date.distantPast
     private var scrollDist: CGFloat = 0
+    // Если окно прислало порядок кадров (seq), ролик идёт по часам: кадры повторяются по списку с одинаковым шагом,
+    // а ep — момент (мс от 1970 г.), от которого круг считается. Так плашка на Touch Bar едет в такт с окном без обмена кадрами.
+    private var seq: [Int]? = nil
+    private var epoch: Double? = nil
 
     override init(frame frameRect: NSRect) {
         super.init(frame: frameRect)
@@ -471,6 +475,13 @@ final class TBPlateView: NSView {
         if arr.isEmpty { return }
         frames = arr
         period = (body["p"] as? NSNumber)?.doubleValue ?? 2.0
+        if let sq = body["seq"] as? [NSNumber], sq.count > 1 {
+            seq = sq.map { $0.intValue }
+            epoch = (body["ep"] as? NSNumber)?.doubleValue
+        } else {
+            seq = nil
+            epoch = nil
+        }
         ph.isHidden = true
 
         // длинный текст: он не влезает в плашку, поэтому его гоняет программа туда-сюда
@@ -514,11 +525,24 @@ final class TBPlateView: NSView {
         CATransaction.commit()
         if frames.count > 1 {
             let a = CAKeyframeAnimation(keyPath: "contents")
-            a.values = frames
+            if let sq = seq {
+                let last = frames.count - 1
+                a.values = sq.map { frames[max(0, min($0, last))] }
+            } else {
+                a.values = frames
+            }
             a.calculationMode = .discrete
             a.duration = period
             a.repeatCount = Float.infinity
             a.isRemovedOnCompletion = false
+            // ролик по часам: начинаем с того места круга, где он сейчас идёт у окна
+            if seq != nil, let ep = epoch, period > 0.5 {
+                let cyc = period * 1000.0
+                let nowMs = Date().timeIntervalSince1970 * 1000.0
+                var ph = (nowMs - ep).truncatingRemainder(dividingBy: cyc)
+                if ph < 0 { ph += cyc }
+                a.timeOffset = ph / 1000.0
+            }
             host.add(a, forKey: "frames")
         }
     }
@@ -900,11 +924,11 @@ final class TBSliderView: NSView {
     private var labelText: String {
         switch state {
         case "starting": return "Подключаю…"
-        case "running": return "Сплюнуть лупик"
+        case "running": return "Сплюнуть"
         case "warn": return "VPN пропал!"
         case "stopping": return "Отключаю…"
-        case "error": return "Сбой. Вкинуть"
-        default: return "Вкинуть лупик"
+        case "error": return "Сбой"
+        default: return "Вкинуть"
         }
     }
 
@@ -927,7 +951,19 @@ final class TBSliderView: NSView {
             let lx = inset * 2 + knobD + 2
             label.frame = CGRect(x: lx, y: (H - 16) / 2 + 0.5, width: max(10, w - lx - 10 - aw), height: 16)
         }
-        label.string = labelText
+        // подпись подгоняем под свободное место: шрифт уменьшается до 8,5 pt, и только потом срабатывает многоточие
+        let txt = labelText
+        let room = max(10, label.frame.width - 2)
+        var fs: CGFloat = 12
+        while fs > 8.5 {
+            let fnt = NSFont.systemFont(ofSize: fs, weight: .semibold)
+            let tw = (txt as NSString).size(withAttributes: [NSAttributedString.Key.font: fnt]).width
+            if tw <= room { break }
+            fs -= 0.5
+        }
+        label.fontSize = fs
+        label.font = NSFont.systemFont(ofSize: fs, weight: .semibold)
+        label.string = txt
         CATransaction.commit()
     }
 

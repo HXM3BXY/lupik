@@ -885,7 +885,7 @@ html[data-theme=light] .chbtn .nd{box-shadow:0 0 0 2.5px #f2f0f8}
         <button class="drow" id="drSnd"><span class="dri"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5 6 9H3v6h3l5 4z"/><path d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13"/></svg></span><span class="drt"><b>Звук</b><em id="drSndV"></em></span><i class="chv"></i></button>
         <button class="drow" id="drIco"><span class="dri ico"><img id="drIcoImg" alt="" src="icons/violet.png"></span><span class="drt"><b>Оформление</b><em id="drIcoV"></em></span><i class="chv"></i></button>
         <button class="drow" id="drTb"><span class="dri"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="8" width="19" height="8" rx="2.5"/><path d="M6.5 12h4M14 12h.01M17.5 12h.01"/></svg></span><span class="drt"><b>Панель Touch Bar</b><em>Расставить кнопки по-своему</em></span><i class="chv"></i></button>
-        <div class="mver" id="ver">v2.23</div>
+        <div class="mver" id="ver">v2.24</div>
       </div>
       <div class="dpage ps5" id="dPs5">
       <div class="seg">
@@ -2591,14 +2591,33 @@ html[data-theme=light] .chbtn .nd{box-shadow:0 0 0 2.5px #f2f0f8}
       c.restore();
     }
     function emo(n){return ''}
-    /* карусель курсов: одни часы на окно и на Touch Bar. На строку 3,6 с, из них 0,45 с она уезжает вверх, снизу заезжает следующая */
-    var RP=3600,RS=450,R0=Date.UTC(2026,0,1);
+    /* карусель курсов: одни часы на окно и на Touch Bar. На строку 7 с, из них 0,6 с она уезжает вверх, снизу заезжает следующая */
+    var RP=7000,RS=600,R0=Date.UTC(2026,0,1);
     function roll(){
       var c=cur();if(!c)return null;
       var rows=DATA[c-1].rows,n=rows.length,T=Date.now()-R0,k=Math.floor(T/RP),inP=T-k*RP,t=0;
       if(inP>RP-RS){t=(inP-(RP-RS))/RS;t=t<.5?4*t*t*t:1-Math.pow(-2*t+2,3)/2}
       return {c:c,rows:rows,n:n,i:k%n,j:(k+1)%n,t:t,inP:inP}
     }
+    /* Touch Bar: весь круг (по одной строке на RP) отдаётся программе заранее кадрами по 30 в секунду, а она крутит его сама, без обмена кадрами в реальном времени */
+    var DT=1000/30,SL=Math.round(RS/DT),FB=SL+1;
+    function ease(t){return t<.5?4*t*t*t:1-Math.pow(-2*t+2,3)/2}
+    function rollN(){var c=cur();return c?DATA[c-1].rows.length*FB:0}
+    function rollFrame(f){
+      var c=cur();if(!c)return null;
+      var rows=DATA[c-1].rows,n=rows.length,k=Math.floor(f/FB)%n,q=f%FB;
+      return {c:c,rows:rows,n:n,i:k,j:(k+1)%n,t:q?ease(q/(SL+1)):0,inP:0};
+    }
+    function rollSeq(){
+      var c=cur();if(!c)return [];
+      var n=DATA[c-1].rows.length,m=Math.round(n*RP/DT),a=[],s,tm,k,inP,q;
+      for(s=0;s<m;s++){
+        tm=s*DT;k=Math.floor(tm/RP);inP=tm-k*RP;
+        if(inP<RP-RS)a.push(k*FB);else{q=Math.floor((inP-(RP-RS))/DT);a.push(k*FB+1+Math.min(q,SL-1))}
+      }
+      return a;
+    }
+    function rollCycle(){var c=cur();return c?DATA[c-1].rows.length*RP/1000:0}
     function leftTiny(){
       var df=wk(Date.now()).start+WEEK-Date.now(),d=Math.floor(df/DAY),h=Math.floor((df%DAY)/36e5);
       if(d>=1)return d+' дн.';if(h>=1)return h+' ч';return Math.max(1,Math.floor((df%36e5)/6e4))+' мин';
@@ -2692,12 +2711,12 @@ html[data-theme=light] .chbtn .nd{box-shadow:0 0 0 2.5px #f2f0f8}
     setInterval(function(){check(true)},10*60*1000);
     card();setInterval(card,60*1000);document.addEventListener('visibilitychange',function(){if(!document.hidden)rollStep()});
     $('exCard').addEventListener('click',function(){openDrawer('dEx')});
-    return {render:render,sub:sub,check:check,cur:cur,set:set,card:card,best:bestRow,week:cur,info:info,emo:emo,glyph:glyph,badge:badge,gl:gl,roll:roll,STARD:'M12 3l2.6 5.6 6.1.7-4.5 4.2 1.2 6L12 16.5 6.6 19.5l1.2-6L3.3 9.3l6.1-.7z'};
+    return {render:render,sub:sub,check:check,cur:cur,set:set,card:card,best:bestRow,week:cur,info:info,emo:emo,glyph:glyph,badge:badge,gl:gl,roll:roll,rollN:rollN,rollFrame:rollFrame,rollSeq:rollSeq,rollCycle:rollCycle,R0:R0,STARD:'M12 3l2.6 5.6 6.1.7-4.5 4.2 1.2 6L12 16.5 6.6 19.5l1.2-6L3.3 9.3l6.1-.7z'};
   })();
   Ex.check(false);
 
   /* ───── обновление программы ───── */
-  var U={cur:'2.23',build:0,configured:true,st:'idle',ver:'',msg:'',silent:false};
+  var U={cur:'2.24',build:0,configured:true,st:'idle',ver:'',msg:'',silent:false};
   function gatewayOn(){return ui==='starting'||ui==='running'||ui==='warn'||ui==='stopping'}
   function updRender(){
     var t=$('updT'),s=$('updS'),g=$('updGo');
@@ -3253,6 +3272,16 @@ html[data-theme=light] .chbtn .nd{box-shadow:0 0 0 2.5px #f2f0f8}
     function exInfo(){try{return Ex.info()}catch(e){return null}}
     var D={};
     var EXF=function(H){return '700 '+Math.round(H*.27)+'px '+SANS};
+    /* подгонка строки курса под ширину плашки: сначала уменьшаем шрифт (но не меньше 2/3), потом обрезаем многоточием; название и количество не налезают друг на друга */
+    function exFit(H,row,mw,isz){
+      var qs=row[1]+' шт. за '+row[2],qp=Math.round(H*.27),qf,qw,minQ=Math.round(H*.19);
+      qf='700 '+qp+'px '+SANS;qw=PL.mw(qs,qf);
+      while(qw>mw*.5&&qp>minQ){qp--;qf='700 '+qp+'px '+SANS;qw=PL.mw(qs,qf)}
+      var star=row[3]?Math.round(H*.24)+6:0,room=Math.max(30,mw-isz-5-qw-10-star),np=Math.round(H*.3),minN=Math.round(H*.2),nf,nm=row[0];
+      nf='700 '+np+'px '+SANS;
+      while(PL.mw(nm,nf)>room&&np>minN){np--;nf='700 '+np+'px '+SANS}
+      return {qs:qs,qf:qf,nf:nf,nm:PL.fit(nm,nf,room)};
+    }
     D.exch={
       n:'Обмен значков',
       auto:function(){
@@ -3262,10 +3291,14 @@ html[data-theme=light] .chbtn .nd{box-shadow:0 0 0 2.5px #f2f0f8}
         for(i=0;i<r.rows.length;i++){x=r.rows[i];nw=Math.max(nw,PL.mw(x[0],MF(H))+(x[3]?H*.3:0));rw=Math.max(rw,PL.mw(x[1]+' шт. за '+x[2],EXF(H))+isz+6)}
         return Math.round(Math.min(380,Math.max(250,H*.5+H*.64+22+Math.max(nw+rw+24,PL.mw('КУРС ОБМЕНА · НЕДЕЛЯ 0','700 '+Math.round(H*.19)+'px '+SANS)+10)+14))/2);
       },
-      anim:function(){return false},
-      key:function(){var r=null;try{r=Ex.roll()}catch(e){}return r?(r.c+'|'+r.i):'-'},
+      anim:function(){var r=null;try{r=Ex.roll()}catch(e){}return !!r},
+      frames:function(){return Ex.rollN()},
+      period:function(){return Ex.rollCycle()},
+      seq:function(){return Ex.rollSeq()},
+      epoch:function(){return Ex.R0},
+      key:function(){var r=null;try{r=Ex.roll()}catch(e){}return r?(r.c+'|'+acc()):'-'},
       draw:function(c,W,H,u,m){
-        var a=acc(),r=null;try{r=Ex.roll()}catch(e){}chrome(c,W,H,a);
+        var a=acc(),r=null;try{r=(m&&m.fn>1)?Ex.rollFrame(m.fi):Ex.roll()}catch(e){}chrome(c,W,H,a);
         var d=H*.64,cx=H*.5+2,cy=H/2;
         c.fillStyle='rgba(255,255,255,.09)';PL.rr(c,cx-d/2,cy-d/2,d,d,d*.28);c.fill();
         var tx=cx+d/2+10,rx=W-14,mw=Math.max(40,rx-tx);
@@ -3289,10 +3322,10 @@ html[data-theme=light] .chbtn .nd{box-shadow:0 0 0 2.5px #f2f0f8}
         for(k=0;k<2;k++){
           row=r.rows[k?r.j:r.i];off=k?(1-r.t)*ls:-r.t*ls;
           c.font=MF(H);c.fillStyle='#ffffff';c.textAlign='left';c.textBaseline='alphabetic';
-          var nm=PL.fit(row[0],MF(H),Math.max(30,mw*.52));c.fillText(nm,tx,base+off);
-          if(row[3]){var sx=tx+PL.mw(nm,MF(H))+6,ss=H*.24;c.save();c.translate(sx,base+off-ss*.95);c.scale(ss/24,ss/24);c.fillStyle='#ffc23a';try{c.fill(new Path2D(Ex.STARD))}catch(e){}c.restore()}
-          var qs=row[1]+' шт. за '+row[2];
-          c.font=EXF(H);c.fillStyle='#e9eaee';c.textAlign='right';c.fillText(qs,rx-isz-5,base+off);c.textAlign='left';
+          var ft=exFit(H,row,mw,isz);
+          c.font=ft.nf;c.fillText(ft.nm,tx,base+off);
+          if(row[3]){var sx=tx+PL.mw(ft.nm,ft.nf)+6,ss=H*.24;c.save();c.translate(sx,base+off-ss*.95);c.scale(ss/24,ss/24);c.fillStyle='#ffc23a';try{c.fill(new Path2D(Ex.STARD))}catch(e){}c.restore()}
+          c.font=ft.qf;c.fillStyle='#e9eaee';c.textAlign='right';c.fillText(ft.qs,rx-isz-5,base+off);c.textAlign='left';
           Ex.badge(c,rx-isz,base+off-isz*.86,isz);
           if(!r.t)break;
         }
@@ -3411,6 +3444,7 @@ html[data-theme=light] .chbtn .nd{box-shadow:0 0 0 2.5px #f2f0f8}
           t2.fillText(sc.str,0,sc.y);
           o.tp=tc.toDataURL('image/png').split(',')[1];o.tx=sc.x;o.tw=sc.tw;o.cw=sc.w;
         }
+        if(d.seq){o.seq=d.seq();o.ep=d.epoch()}
         o.key=key0;done(o);
       }
       function step(){
@@ -3418,7 +3452,7 @@ html[data-theme=light] .chbtn .nd{box-shadow:0 0 0 2.5px #f2f0f8}
         var t0=performance.now();
         try{
           while(i<n&&(performance.now()-t0<9||i===0)){
-            var m={tb:true};d.draw(fc,W,H,i/n,m);if(i===0)sc=m.scroll||null;
+            var m={tb:true,fi:i,fn:n};d.draw(fc,W,H,i/n,m);if(i===0)sc=m.scroll||null;
             x.drawImage(fr,(i%cols)*W,Math.floor(i/cols)*H);i++;
           }
         }catch(e){job.cancel=true;lastKey[id]='';return}
@@ -3447,14 +3481,6 @@ html[data-theme=light] .chbtn .nd{box-shadow:0 0 0 2.5px #f2f0f8}
       post('tbPlate',{id:id,w:pt,png:u,n:1,cols:1,p:1,key:'live'});
     }
     function reset(id){lastKey[id]='';tick()}
-    var exLast=0;
-    setInterval(function(){
-      if(!USE||USE.indexOf('exch')<0||document.hidden)return;
-      var r=null;try{r=Ex.roll()}catch(e){}
-      if(!r)return;
-      if(r.t>0||exLast>0)live('exch');
-      exLast=r.t;
-    },66);
     setInterval(tick,1500);setTimeout(tick,900);
     function setUse(a){USE=a.slice();IDS.forEach(function(id){if(USE.indexOf(id)>=0&&!lastKey[id])lastKey[id]=''});tick()}
     function getAll(){var o={};Object.keys(Wd).forEach(function(k){o[k]=Wd[k]});return o}
@@ -3825,7 +3851,7 @@ html[data-theme=light] .chbtn .nd{box-shadow:0 0 0 2.5px #f2f0f8}
       setTimeout(step,900);setInterval(step,10500);
     }
     else if(demo.indexOf('upd')===0){
-      U.cur='2.23';U.ver='2.24';U.configured=(demo!=='updunconf');
+      U.cur='2.24';U.ver='2.25';U.configured=(demo!=='updunconf');
       if(demo==='updavailon'){ui='starting';api.onStatus(base)}
       if(demo==='updnone'){U.st='none'}
       else if(demo==='updavail'||demo==='updavailon'){U.st='avail'}
