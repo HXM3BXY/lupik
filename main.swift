@@ -94,6 +94,8 @@ struct TBRGB {
     static let white = TBRGB(r: 1.0, g: 1.0, b: 1.0)
     static let black = TBRGB(r: 0.0, g: 0.0, b: 0.0)
 
+    var lum: CGFloat { return 0.30 * r + 0.59 * g + 0.11 * b }
+
     func mixed(_ o: TBRGB, _ t: CGFloat) -> TBRGB {
         return TBRGB(r: r + (o.r - r) * t, g: g + (o.g - g) * t, b: b + (o.b - b) * t)
     }
@@ -103,6 +105,15 @@ struct TBRGB {
     func ns(_ a: CGFloat = 1.0) -> NSColor {
         return NSColor(calibratedRed: r, green: g, blue: b, alpha: a)
     }
+}
+
+// Цвета крышки шайбы (вкус): светлый центр, середина, тёмный край и ободок
+struct TBLid {
+    var a: TBRGB
+    var m: TBRGB
+    var b: TBRGB
+    var rim: TBRGB
+    static let violet = TBLid(a: TBRGB(hex: "#8e63d6"), m: TBRGB(hex: "#6c44b5"), b: TBRGB(hex: "#4a2494"), rim: TBRGB(hex: "#6a3fb0"))
 }
 
 // Флаг страны из двухбуквенного кода: FI -> 🇫🇮 (две «региональные буквы» подряд)
@@ -116,24 +127,121 @@ func tbFlagEmoji(_ code: String) -> String {
             return ""
         }
     }
-    return out.isEmpty ? "" : out
+    return out
 }
 
-// Плашка на Touch Bar: две строки (мелкая подпись и основной текст), слева при желании значок-эмодзи
+// Кольцо из картинки: цвет и прозрачность зависят от угла (по часовой стрелке от верха, 0...1).
+// inner и outer: доли радиуса картинки (1 = край).
+func tbRingImage(px: Int, inner: CGFloat, outer: CGFloat,
+                 colorAt: (CGFloat) -> (CGFloat, CGFloat, CGFloat, CGFloat)) -> CGImage? {
+    guard let ctx = CGContext(data: nil, width: px, height: px, bitsPerComponent: 8, bytesPerRow: 0,
+                              space: CGColorSpaceCreateDeviceRGB(),
+                              bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue),
+          let raw = ctx.data else { return nil }
+    let p = raw.assumingMemoryBound(to: UInt8.self)
+    let bpr = ctx.bytesPerRow
+    let c = CGFloat(px) / 2.0
+    let edge = 1.0 / c
+    for y in 0..<px {
+        for x in 0..<px {
+            let dx = CGFloat(x) + 0.5 - c
+            let dy = CGFloat(y) + 0.5 - c
+            let r = sqrt(dx * dx + dy * dy) / c
+            let a1 = min(1.0, max(0.0, (r - inner) / edge + 0.5))
+            let a2 = min(1.0, max(0.0, (outer - r) / edge + 0.5))
+            let cover = a1 * a2
+            if cover <= 0.001 { continue }
+            var f = atan2(dx, -dy) / (2.0 * CGFloat.pi)
+            if f < 0 { f += 1.0 }
+            let col = colorAt(f)
+            let al = min(1.0, max(0.0, col.3 * cover))
+            let o = y * bpr + x * 4
+            p[o] = UInt8(min(255.0, max(0.0, col.0 * al * 255.0)))
+            p[o + 1] = UInt8(min(255.0, max(0.0, col.1 * al * 255.0)))
+            p[o + 2] = UInt8(min(255.0, max(0.0, col.2 * al * 255.0)))
+            p[o + 3] = UInt8(min(255.0, max(0.0, al * 255.0)))
+        }
+    }
+    return ctx.makeImage()
+}
+
+// Кольцо фракции: как в приложении, прозрачное до 40 % оборота, дальше разгорается
+func tbCometImage(_ c: TBRGB, inner: CGFloat, outer: CGFloat) -> CGImage? {
+    return tbRingImage(px: 128, inner: inner, outer: outer) { f in
+        if f <= 0.4 { return (c.r, c.g, c.b, 0.0) }
+        return (c.r, c.g, c.b, (f - 0.4) / 0.6)
+    }
+}
+
+// Золотая аура: те же цвета, что в приложении (#f4cf5a, #fff6c2, #c99a22 по кругу)
+func tbGoldImage(inner: CGFloat, outer: CGFloat) -> CGImage? {
+    let g1: (CGFloat, CGFloat, CGFloat) = (0.957, 0.812, 0.353)
+    let g2: (CGFloat, CGFloat, CGFloat) = (1.0, 0.965, 0.761)
+    let g3: (CGFloat, CGFloat, CGFloat) = (0.788, 0.604, 0.133)
+    let stops: [(CGFloat, CGFloat, CGFloat)] = [g1, g2, g3, g1, g2, g3, g1]
+    return tbRingImage(px: 128, inner: inner, outer: outer) { f in
+        let x = f * 6.0
+        var i = Int(x)
+        if i > 5 { i = 5 }
+        let t = x - CGFloat(i)
+        let a = stops[i]
+        let b = stops[i + 1]
+        return (a.0 + (b.0 - a.0) * t, a.1 + (b.1 - a.1) * t, a.2 + (b.2 - a.2) * t, 1.0)
+    }
+}
+
+// Плитка с молниями фракции для узора на фоне полосы (как фон главного экрана)
+func tbBoltTile(_ c: TBRGB) -> NSImage {
+    let size: CGFloat = 30
+    let s: CGFloat = size / 96.0
+    return NSImage(size: NSSize(width: size, height: size), flipped: true) { _ in
+        let pts: [(CGFloat, CGFloat)] = [(15.5, 1), (3, 19), (10.5, 19), (8, 33), (21, 13), (13, 13)]
+        func bolt(_ tx: CGFloat, _ ty: CGFloat, _ deg: CGFloat) {
+            let a = deg * CGFloat.pi / 180.0
+            let ca = cos(a)
+            let sa = sin(a)
+            let path = NSBezierPath()
+            for (i, q) in pts.enumerated() {
+                let dx = q.0 - 12.0
+                let dy = q.1 - 17.0
+                let rx = 12.0 + dx * ca - dy * sa
+                let ry = 17.0 + dx * sa + dy * ca
+                let pt = NSPoint(x: (tx + 1.1 * rx) * s, y: (ty + 1.1 * ry) * s)
+                if i == 0 { path.move(to: pt) } else { path.line(to: pt) }
+            }
+            path.close()
+            path.fill()
+        }
+        c.ns(0.9).setFill()
+        bolt(14, 8, -12)
+        bolt(58, 54, 10)
+        return true
+    }
+}
+
+// Плашка на Touch Bar: две строки (мелкая подпись и основной текст), слева при желании флаг или аватар
 final class TBChipView: NSView {
+    var kind: String = ""
     var icon: String = "" { didSet { refresh() } }
+    var avatar: Bool = false { didSet { refresh() } }
     var top: String = "" { didSet { refresh() } }
     var main: String = "" { didSet { refresh() } }
     var accent: TBRGB = TBRGB.violet { didSet { needsDisplay = true } }
     var minWidth: CGFloat = 70
     var maxWidth: CGFloat = 200
+    var onTap: (() -> Void)?
 
+    private var pressed = false
+    private var lastTap = Date.distantPast
     private let topFont = NSFont.systemFont(ofSize: 8.5, weight: .semibold)
     private let mainFont = NSFont.systemFont(ofSize: 12, weight: .semibold)
     private let iconFont = NSFont.systemFont(ofSize: 17)
 
     override init(frame frameRect: NSRect) {
         super.init(frame: frameRect)
+        let click = NSClickGestureRecognizer(target: self, action: #selector(clicked(_:)))
+        click.allowedTouchTypes = .direct
+        addGestureRecognizer(click)
     }
 
     required init?(coder: NSCoder) {
@@ -154,20 +262,60 @@ final class TBChipView: NSView {
         var w = max(textWidth(top, topFont) + 2, textWidth(main, mainFont))
         w += 20
         if !icon.isEmpty { w += 24 }
+        if avatar { w += 25 }
         w = min(maxWidth, max(minWidth, w))
         return NSSize(width: w, height: 30)
+    }
+
+    private func fireTap() {
+        if onTap == nil { return }
+        if Date().timeIntervalSince(lastTap) < 0.4 { return }
+        lastTap = Date()
+        onTap?()
+    }
+
+    @objc private func clicked(_ g: NSClickGestureRecognizer) {
+        fireTap()
+    }
+
+    override func mouseDown(with event: NSEvent) {
+        if onTap != nil {
+            pressed = true
+            needsDisplay = true
+        }
+    }
+
+    override func mouseUp(with event: NSEvent) {
+        if pressed {
+            pressed = false
+            needsDisplay = true
+            fireTap()
+        }
     }
 
     override func draw(_ dirtyRect: NSRect) {
         let r = bounds.insetBy(dx: 0.5, dy: 0.5)
         let bg = NSBezierPath(roundedRect: r, xRadius: 8, yRadius: 8)
-        NSColor(calibratedWhite: 0.16, alpha: 1.0).setFill()
+        NSColor(calibratedWhite: pressed ? 0.26 : 0.16, alpha: 1.0).setFill()
         bg.fill()
         accent.ns(0.5).setStroke()
         bg.lineWidth = 1.0
         bg.stroke()
 
         var x: CGFloat = 10
+        if avatar {
+            let ar = NSRect(x: 6, y: 4, width: 22, height: 22)
+            let circle = NSBezierPath(ovalIn: ar)
+            accent.ns(1.0).setFill()
+            circle.fill()
+            NSGraphicsContext.saveGraphicsState()
+            circle.addClip()
+            accent.mixed(TBRGB.black, 0.6).ns(1.0).setFill()
+            NSBezierPath(ovalIn: NSRect(x: ar.midX - 3.6, y: ar.midY + 0.2, width: 7.2, height: 7.2)).fill()
+            NSBezierPath(ovalIn: NSRect(x: ar.midX - 8.5, y: ar.minY - 8.5, width: 17, height: 15)).fill()
+            NSGraphicsContext.restoreGraphicsState()
+            x = 35
+        }
         if !icon.isEmpty {
             let ia: [NSAttributedString.Key: Any] = [.font: iconFont]
             let isz = (icon as NSString).size(withAttributes: ia)
@@ -202,8 +350,118 @@ final class TBChipView: NSView {
     }
 }
 
-// Слайдер «вкинуть / сплюнуть лупик» для Touch Bar. Рисуем сами (слои Core Animation):
-// цвет берётся у выбранной фракции, а включённые в приложении эффекты повторяются здесь.
+// Плашка профиля на Touch Bar: аватарка, ник, уровень, полоска вкидов и эффекты.
+// Всё рисует окно приложения (так плашка выглядит так же, как в профиле), а сюда приходит лента кадров одной картинкой.
+final class TBPlateView: NSView {
+    var onTap: (() -> Void)?
+    private let host = CALayer()
+    private var frames: [CGImage] = []
+    private var period: Double = 2.0
+    private var pressed = false
+    private var lastTap = Date.distantPast
+
+    override init(frame frameRect: NSRect) {
+        super.init(frame: frameRect)
+        wantsLayer = true
+        layer?.cornerRadius = 8
+        layer?.masksToBounds = true
+        layer?.backgroundColor = NSColor(calibratedWhite: 0.16, alpha: 1.0).cgColor
+        host.contentsGravity = .resize
+        host.frame = bounds
+        layer?.addSublayer(host)
+        let click = NSClickGestureRecognizer(target: self, action: #selector(clicked(_:)))
+        click.allowedTouchTypes = .direct
+        addGestureRecognizer(click)
+    }
+
+    required init?(coder: NSCoder) {
+        fatalError("init(coder:) has not been implemented")
+    }
+
+    override var intrinsicContentSize: NSSize {
+        return NSSize(width: 130, height: 30)
+    }
+
+    override func layout() {
+        super.layout()
+        CATransaction.begin()
+        CATransaction.setDisableActions(true)
+        host.frame = bounds
+        CATransaction.commit()
+    }
+
+    override func viewDidMoveToWindow() {
+        super.viewDidMoveToWindow()
+        if window != nil { play() }
+    }
+
+    // лента кадров: n картинок подряд, склеенных слева направо в один PNG
+    func setStrip(_ base64: String, count: Int, period p: Double) {
+        guard let data = Data(base64Encoded: base64),
+              let rep = NSBitmapImageRep(data: data),
+              let big = rep.cgImage else { return }
+        let n = max(1, count)
+        let fw = big.width / n
+        if fw < 2 { return }
+        var arr: [CGImage] = []
+        for i in 0..<n {
+            if let f = big.cropping(to: CGRect(x: i * fw, y: 0, width: fw, height: big.height)) {
+                arr.append(f)
+            }
+        }
+        if arr.isEmpty { return }
+        frames = arr
+        period = p
+        play()
+    }
+
+    private func play() {
+        host.removeAllAnimations()
+        guard let first = frames.first else { return }
+        CATransaction.begin()
+        CATransaction.setDisableActions(true)
+        host.contents = first
+        CATransaction.commit()
+        if frames.count > 1 {
+            let a = CAKeyframeAnimation(keyPath: "contents")
+            a.values = frames
+            a.calculationMode = .discrete
+            a.duration = period
+            a.repeatCount = Float.infinity
+            a.isRemovedOnCompletion = false
+            host.add(a, forKey: "frames")
+        }
+    }
+
+    private func fireTap() {
+        if onTap == nil { return }
+        if Date().timeIntervalSince(lastTap) < 0.4 { return }
+        lastTap = Date()
+        onTap?()
+    }
+
+    @objc private func clicked(_ g: NSClickGestureRecognizer) {
+        fireTap()
+    }
+
+    override func mouseDown(with event: NSEvent) {
+        pressed = true
+        alphaValue = 0.8
+    }
+
+    override func mouseUp(with event: NSEvent) {
+        if pressed {
+            pressed = false
+            alphaValue = 1.0
+            fireTap()
+        }
+    }
+}
+
+// Слайдер «вкинуть / сплюнуть лупик» для Touch Bar. Рисуем сами (слои Core Animation).
+// Полоса в цвет фракции, бегунок это шайба выбранного вкуса, а эффекты повторяют те,
+// что включены в приложении вокруг шайбы: свечение, бегущее кольцо, золотая аура, искры,
+// орбита, блик, молнии, горизонт событий и узор на фоне.
 final class TBSliderView: NSView {
     var onFire: (() -> Void)?
     private(set) var state = "off"
@@ -211,8 +469,11 @@ final class TBSliderView: NSView {
     private let H: CGFloat = 30
     private let knobD: CGFloat = 24
     private let inset: CGFloat = 3
+    private let hostD: CGFloat = 30
 
     private var accent = TBRGB.violet
+    private var fcol = TBRGB.violet
+    private var lid = TBLid.violet
     private var fx: Set<String> = []
     private var progress: CGFloat = 0
     private var dragging = false
@@ -220,21 +481,32 @@ final class TBSliderView: NSView {
     private var grabDX: CGFloat = 0
     private var gen = 0
     private var builtW: CGFloat = 0
+    private var arcTimer: Timer?
 
     private let clip = CALayer()
     private let track = CAGradientLayer()
-    private let stripes = CAGradientLayer()
+    private let patternL = CALayer()
     private let fillL = CAGradientLayer()
     private let sheen = CAGradientLayer()
     private let label = CATextLayer()
     private let arrows = CALayer()
     private var chevrons: [CAShapeLayer] = []
+
+    private let knobHost = CALayer()
+    private let glowL = CALayer()
+    private let ringL = CALayer()
+    private let goldL = CALayer()
+    private let holeL = CALayer()
+    private var holeArms: [CALayer] = []
     private let knob = CAGradientLayer()
+    private let orn = CAShapeLayer()
     private let bolt = CAShapeLayer()
-    private let ringHost = CALayer()
-    private let ring = CAShapeLayer()
-    private let orbitHost = CALayer()
-    private let orbitDot = CAShapeLayer()
+    private let holoClip = CALayer()
+    private let holo = CAGradientLayer()
+    private let orbitL = CALayer()
+    private let orbitBig = CAShapeLayer()
+    private let orbitSmall = CAShapeLayer()
+    private var arcs: [CAShapeLayer] = []
     private let sparks = CAEmitterLayer()
 
     override init(frame frameRect: NSRect) {
@@ -244,6 +516,10 @@ final class TBSliderView: NSView {
 
     required init?(coder: NSCoder) {
         fatalError("init(coder:) has not been implemented")
+    }
+
+    deinit {
+        arcTimer?.invalidate()
     }
 
     override var intrinsicContentSize: NSSize {
@@ -277,10 +553,8 @@ final class TBSliderView: NSView {
         track.endPoint = CGPoint(x: 0.5, y: 0.0)
         clip.addSublayer(track)
 
-        stripes.startPoint = CGPoint(x: 0.0, y: 0.5)
-        stripes.endPoint = CGPoint(x: 1.0, y: 0.5)
-        stripes.opacity = 0
-        clip.addSublayer(stripes)
+        patternL.opacity = 0
+        clip.addSublayer(patternL)
 
         fillL.startPoint = CGPoint(x: 0.0, y: 0.5)
         fillL.endPoint = CGPoint(x: 1.0, y: 0.5)
@@ -325,17 +599,57 @@ final class TBSliderView: NSView {
         }
         clip.addSublayer(arrows)
 
-        // бегунок
-        knob.bounds = CGRect(x: 0, y: 0, width: knobD, height: knobD)
+        // шайба и всё, что вокруг неё
+        knobHost.bounds = CGRect(x: 0, y: 0, width: knobD, height: knobD)
+        root.addSublayer(knobHost)
+        let knobRect = CGRect(x: 0, y: 0, width: knobD, height: knobD)
+        let ext = CGRect(x: (knobD - hostD) / 2, y: (knobD - hostD) / 2, width: hostD, height: hostD)
+
+        glowL.frame = knobRect
+        glowL.cornerRadius = knobD / 2
+        glowL.shadowOffset = CGSize(width: 0, height: 0)
+        glowL.shadowPath = CGPath(ellipseIn: knobRect, transform: nil)
+        glowL.opacity = 0
+        knobHost.addSublayer(glowL)
+
+        ringL.frame = ext
+        ringL.isHidden = true
+        knobHost.addSublayer(ringL)
+        goldL.frame = ext
+        goldL.isHidden = true
+        goldL.shadowOffset = CGSize(width: 0, height: 0)
+        goldL.shadowRadius = 2.5
+        goldL.shadowOpacity = 0.7
+        goldL.shadowColor = CGColor(red: 0.957, green: 0.812, blue: 0.353, alpha: 1.0)
+        knobHost.addSublayer(goldL)
+        holeL.frame = ext
+        holeL.isHidden = true
+        knobHost.addSublayer(holeL)
+        for _ in 0..<9 {
+            let a = CALayer()
+            a.frame = holeL.bounds
+            holeL.addSublayer(a)
+            holeArms.append(a)
+        }
+
+        knob.frame = knobRect
         knob.cornerRadius = knobD / 2
         knob.type = .radial
         knob.startPoint = CGPoint(x: 0.35, y: 0.72)
         knob.endPoint = CGPoint(x: 1.0, y: 0.0)
-        knob.shadowOffset = CGSize(width: 0, height: 0)
-        knob.shadowPath = CGPath(ellipseIn: CGRect(x: 0, y: 0, width: knobD, height: knobD), transform: nil)
-        root.addSublayer(knob)
+        knob.borderWidth = 1.2
+        knobHost.addSublayer(knob)
 
-        // молния на бегунке
+        orn.frame = knobRect
+        orn.path = CGPath(ellipseIn: knobRect.insetBy(dx: 2.0, dy: 2.0), transform: nil)
+        orn.fillColor = nil
+        orn.strokeColor = NSColor(calibratedWhite: 1.0, alpha: 0.6).cgColor
+        orn.lineWidth = 0.7
+        orn.lineDashPattern = [1.6, 1.4]
+        orn.isHidden = true
+        knobHost.addSublayer(orn)
+
+        // молния на шайбе
         let bp = CGMutablePath()
         bp.move(to: CGPoint(x: 14.2, y: 21.5))
         bp.addLine(to: CGPoint(x: 6.8, y: 12.2))
@@ -344,41 +658,71 @@ final class TBSliderView: NSView {
         bp.addLine(to: CGPoint(x: 17.4, y: 13.4))
         bp.addLine(to: CGPoint(x: 12.9, y: 13.4))
         bp.closeSubpath()
-        bolt.frame = CGRect(x: 0, y: 0, width: knobD, height: knobD)
+        bolt.frame = knobRect
         bolt.path = bp
         bolt.lineJoin = .round
-        knob.addSublayer(bolt)
+        knobHost.addSublayer(bolt)
 
-        // бегущее кольцо вокруг бегунка
-        ringHost.bounds = CGRect(x: 0, y: 0, width: 30, height: 30)
-        ringHost.position = CGPoint(x: knobD / 2, y: knobD / 2)
-        ring.frame = ringHost.bounds
-        ring.path = CGPath(ellipseIn: CGRect(x: 1.5, y: 1.5, width: 27, height: 27), transform: nil)
-        ring.fillColor = nil
-        ring.lineWidth = 1.6
-        ring.lineDashPattern = [4, 4]
-        ring.lineCap = .round
-        ringHost.addSublayer(ring)
-        knob.addSublayer(ringHost)
+        // блик, который пробегает по шайбе
+        holoClip.frame = knobRect
+        holoClip.cornerRadius = knobD / 2
+        holoClip.masksToBounds = true
+        holoClip.isHidden = true
+        holo.colors = [NSColor.clear.cgColor, NSColor(calibratedWhite: 1.0, alpha: 0.6).cgColor, NSColor.clear.cgColor]
+        holo.locations = [0.36, 0.5, 0.64]
+        holo.startPoint = CGPoint(x: 0.0, y: 0.35)
+        holo.endPoint = CGPoint(x: 1.0, y: 0.65)
+        holo.frame = CGRect(x: -knobD * 1.1, y: 0, width: knobD * 2.6, height: knobD)
+        holoClip.addSublayer(holo)
+        knobHost.addSublayer(holoClip)
 
-        // точка, бегущая по орбите
-        orbitHost.bounds = CGRect(x: 0, y: 0, width: 30, height: 30)
-        orbitHost.position = CGPoint(x: knobD / 2, y: knobD / 2)
-        orbitDot.frame = orbitHost.bounds
-        orbitDot.path = CGPath(ellipseIn: CGRect(x: 26, y: 13, width: 3.6, height: 3.6), transform: nil)
-        orbitHost.addSublayer(orbitDot)
-        knob.addSublayer(orbitHost)
+        // орбита: две белые точки по кругу
+        orbitL.frame = ext
+        orbitL.isHidden = true
+        orbitBig.frame = orbitL.bounds
+        orbitBig.path = CGPath(ellipseIn: CGRect(x: hostD / 2 - 1.7, y: hostD / 2 + 12.7 - 1.7, width: 3.4, height: 3.4), transform: nil)
+        orbitBig.fillColor = NSColor.white.cgColor
+        orbitBig.shadowOffset = CGSize(width: 0, height: 0)
+        orbitBig.shadowRadius = 3.0
+        orbitBig.shadowOpacity = 1.0
+        orbitSmall.frame = orbitL.bounds
+        orbitSmall.path = CGPath(ellipseIn: CGRect(x: hostD / 2 - 1.1, y: hostD / 2 - 12.8 - 1.1, width: 2.2, height: 2.2), transform: nil)
+        orbitSmall.fillColor = NSColor.white.cgColor
+        orbitSmall.shadowOffset = CGSize(width: 0, height: 0)
+        orbitSmall.shadowRadius = 2.0
+        orbitSmall.shadowOpacity = 1.0
+        orbitL.addSublayer(orbitBig)
+        orbitL.addSublayer(orbitSmall)
+        knobHost.addSublayer(orbitL)
+
+        // молнии вокруг шайбы
+        for _ in 0..<4 {
+            let a = CAShapeLayer()
+            a.frame = ext
+            a.fillColor = nil
+            a.strokeColor = NSColor.white.cgColor
+            a.lineWidth = 0.9
+            a.lineCap = .round
+            a.lineJoin = .round
+            a.shadowOffset = CGSize(width: 0, height: 0)
+            a.shadowRadius = 2.5
+            a.shadowOpacity = 1.0
+            a.opacity = 0
+            a.isHidden = true
+            knobHost.addSublayer(a)
+            arcs.append(a)
+        }
 
         // искры
-        sparks.frame = CGRect(x: 0, y: 0, width: knobD, height: knobD)
+        sparks.frame = knobRect
         sparks.emitterPosition = CGPoint(x: knobD / 2, y: knobD / 2)
         sparks.emitterShape = .circle
-        sparks.emitterSize = CGSize(width: 8, height: 8)
+        sparks.emitterMode = .outline
+        sparks.emitterSize = CGSize(width: knobD, height: knobD)
         sparks.renderMode = .additive
         sparks.birthRate = 0
-        knob.addSublayer(sparks)
+        knobHost.addSublayer(sparks)
 
-        // подвижное нажатие пальцем: если приходит как жест, а не как «мышь»
         let pan = NSPanGestureRecognizer(target: self, action: #selector(panned(_:)))
         pan.allowedTouchTypes = .direct
         addGestureRecognizer(pan)
@@ -389,6 +733,9 @@ final class TBSliderView: NSView {
         if window != nil {
             relayout(force: true)
             applyStyle()
+        } else {
+            arcTimer?.invalidate()
+            arcTimer = nil
         }
     }
 
@@ -406,15 +753,14 @@ final class TBSliderView: NSView {
         CATransaction.setDisableActions(true)
         clip.frame = CGRect(x: 0, y: 0, width: w, height: H)
         track.frame = clip.bounds
-        let p = w / 8.0
-        stripes.frame = CGRect(x: 0, y: 0, width: w + p, height: H)
+        patternL.frame = CGRect(x: -30, y: 0, width: w + 30, height: H + 30)
         sheen.frame = CGRect(x: -60, y: 0, width: 60, height: H)
         CATransaction.commit()
         placeKnob(progress, animated: false)
         layoutLabel()
     }
 
-    // MARK: положение бегунка и подписи
+    // MARK: положение шайбы и подписи
 
     private func placeKnob(_ p: CGFloat, animated: Bool) {
         let cx = knobCenterX(p)
@@ -425,7 +771,7 @@ final class TBSliderView: NSView {
         } else {
             CATransaction.setDisableActions(true)
         }
-        knob.position = CGPoint(x: cx, y: H / 2)
+        knobHost.position = CGPoint(x: cx, y: H / 2)
         let fw: CGFloat = p < 0.02 ? 0 : cx + 4
         fillL.frame = CGRect(x: 0, y: 0, width: fw, height: H)
         CATransaction.commit()
@@ -481,71 +827,12 @@ final class TBSliderView: NSView {
         if !dragging { goRest(animated: true) }
     }
 
-    func setStyle(color: TBRGB, effects: Set<String>) {
-        accent = color
+    func setStyle(accent a: TBRGB, fc: TBRGB, lid l: TBLid, effects: Set<String>) {
+        accent = a
+        fcol = fc
+        lid = l
         fx = effects
         applyStyle()
-    }
-
-    private func stripeColors(_ c: TBRGB) -> [Any] {
-        var out: [Any] = []
-        let clear = NSColor.clear.cgColor
-        let tint = c.cg(0.20)
-        for i in 0..<19 {
-            if i % 2 == 0 { out.append(clear) } else { out.append(tint) }
-        }
-        return out
-    }
-
-    private func applyStyle() {
-        let on = isOn
-        var main = accent
-        if state == "warn" { main = TBRGB(r: 1.0, g: 0.55, b: 0.24) }
-        if state == "error" { main = TBRGB(r: 1.0, g: 0.35, b: 0.31) }
-        let dark = main.mixed(TBRGB.black, 0.55)
-        let light = main.mixed(TBRGB.white, 0.45)
-        let gold = fx.contains("gold")
-        let horizon = fx.contains("horizon")
-        let goldMain = TBRGB(r: 0.96, g: 0.81, b: 0.35)
-
-        CATransaction.begin()
-        CATransaction.setDisableActions(true)
-        clip.borderColor = on ? main.cg(0.95) : TBRGB.white.cg(0.16)
-        fillL.colors = [main.mixed(TBRGB.black, 0.62).cg(), main.mixed(TBRGB.black, 0.22).cg()]
-        stripes.colors = stripeColors(light)
-        stripes.opacity = fx.contains("bg") ? (on ? 0.9 : 0.45) : 0
-
-        if gold {
-            knob.colors = [TBRGB(r: 1.0, g: 0.96, b: 0.77).cg(), goldMain.cg(), TBRGB(r: 0.72, g: 0.53, b: 0.04).cg()]
-            bolt.fillColor = TBRGB(r: 0.42, g: 0.28, b: 0.02).cg()
-        } else if horizon {
-            knob.colors = [TBRGB.black.cg(), main.mixed(TBRGB.black, 0.7).cg(), main.cg()]
-            bolt.fillColor = TBRGB.white.cg()
-        } else {
-            knob.colors = [TBRGB.white.cg(), light.cg(), main.cg()]
-            bolt.fillColor = main.mixed(TBRGB.black, 0.55).cg()
-        }
-        bolt.strokeColor = nil
-        knob.shadowColor = (gold ? goldMain : main).cg()
-        knob.shadowOpacity = on ? 0.9 : 0.5
-        knob.shadowRadius = on ? 6 : 3
-
-        ring.strokeColor = (gold ? goldMain : light).cg(0.95)
-        ring.lineWidth = horizon ? 2.4 : 1.6
-        if horizon {
-            ring.lineDashPattern = nil
-        } else {
-            ring.lineDashPattern = [4, 4]
-        }
-        ringHost.isHidden = !(fx.contains("ring") || horizon)
-        ringHost.opacity = on ? 1.0 : 0.55
-        orbitDot.fillColor = light.cg()
-        orbitHost.isHidden = !fx.contains("lid")
-        CATransaction.commit()
-
-        layoutLabel()
-        setupSparks(light)
-        restartAnimations()
     }
 
     private func dotImage() -> CGImage? {
@@ -560,105 +847,243 @@ final class TBSliderView: NSView {
         return ctx.makeImage()
     }
 
-    private func setupSparks(_ c: TBRGB) {
+    // Горизонт событий: несколько светящихся вихревых колец разной толщины
+    private func buildHole(_ base: TBRGB) {
+        let body = base.mixed(TBRGB.white, 0.38)
+        let core = base.mixed(TBRGB.white, 0.78)
+        let half = hostD / 2
+        for (i, layerI) in holeArms.enumerated() {
+            let haze = i >= 6
+            let r: CGFloat = haze ? 13.6 + CGFloat(i - 6) * 0.35 : 12.5 + CGFloat(i) * 0.36
+            let th: CGFloat = haze ? 1.6 + CGFloat(i - 6) * 0.4 : 0.55 + CGFloat((i * 7) % 5) * 0.12
+            let alpha: CGFloat = haze ? 0.28 : 0.85
+            let img = tbRingImage(px: 128, inner: (r - th / 2) / half, outer: (r + th / 2) / half) { f in
+                let k = pow(f, 1.3)
+                if haze { return (base.r, base.g, base.b, alpha * k) }
+                let m = pow(f, 4.0)
+                return (body.r + (core.r - body.r) * m, body.g + (core.g - body.g) * m, body.b + (core.b - body.b) * m, alpha * k)
+            }
+            layerI.contents = img
+        }
+    }
+
+    private func applyStyle() {
+        let on = isOn
+        var main = accent
+        if state == "warn" { main = TBRGB(r: 1.0, g: 0.55, b: 0.24) }
+        if state == "error" { main = TBRGB(r: 1.0, g: 0.35, b: 0.31) }
+        let gold = fx.contains("gold")
+        let horizon = fx.contains("horizon")
+        let goldCol = TBRGB(r: 0.957, g: 0.812, b: 0.353)
+
+        CATransaction.begin()
+        CATransaction.setDisableActions(true)
+        clip.borderColor = on ? main.cg(0.95) : TBRGB.white.cg(0.16)
+        fillL.colors = [main.mixed(TBRGB.black, 0.62).cg(), main.mixed(TBRGB.black, 0.22).cg()]
+
+        // узор из молний на фоне полосы (в приложении: «Живой узор на фоне»)
+        patternL.backgroundColor = NSColor(patternImage: tbBoltTile(fcol)).cgColor
+        patternL.opacity = fx.contains("bg") ? 0.3 : 0
+
+        // шайба: цвета выбранного вкуса
+        knob.colors = [lid.a.cg(), lid.m.cg(), lid.b.cg()]
+        knob.borderColor = lid.rim.cg()
+        let light = lid.m.lum > 0.58
+        bolt.fillColor = (light ? lid.b.mixed(TBRGB.black, 0.35) : lid.rim.mixed(TBRGB.white, 0.82)).cg(0.9)
+        bolt.strokeColor = nil
+
+        // свечение: цвет фракции
+        glowL.backgroundColor = fcol.cg(0.25)
+        glowL.shadowColor = fcol.cg()
+        glowL.shadowRadius = 4.5
+        glowL.shadowOpacity = 1.0
+        glowL.opacity = fx.contains("glow") ? 0.6 : 0
+
+        // кольцо фракции и золотая аура (золото прячет кольцо, горизонт прячет и то и другое)
+        ringL.isHidden = !(fx.contains("ring")) || gold || horizon
+        goldL.isHidden = !gold || horizon
+        holeL.isHidden = !horizon
+        if !ringL.isHidden { ringL.contents = tbCometImage(fcol, inner: 0.813, outer: 0.893) }
+        if !goldL.isHidden { goldL.contents = tbGoldImage(inner: 0.867, outer: 0.973) }
+        if !holeL.isHidden { buildHole(accent) }
+
+        orn.isHidden = !fx.contains("lid")
+        orbitL.isHidden = !fx.contains("lid")
+        orbitBig.shadowColor = fcol.cg()
+        orbitSmall.shadowColor = fcol.cg()
+        holoClip.isHidden = !fx.contains("holo")
+        let showBolt = fx.contains("bolt")
+        for a in arcs {
+            a.isHidden = !showBolt
+            a.shadowColor = fcol.cg()
+        }
+        CATransaction.commit()
+
+        // искры: у золотой ауры золотые
         let cell = CAEmitterCell()
         cell.contents = dotImage()
-        cell.birthRate = 9
-        cell.lifetime = 0.9
-        cell.velocity = 16
-        cell.velocityRange = 8
-        cell.emissionRange = CGFloat.pi * 2
-        cell.scale = 0.55
-        cell.scaleRange = 0.25
-        cell.alphaSpeed = -1.0
-        cell.color = c.cg()
+        cell.birthRate = 5
+        cell.lifetime = 3.0
+        cell.velocity = 3.5
+        cell.velocityRange = 1.5
+        cell.emissionLongitude = CGFloat.pi / 2
+        cell.emissionRange = 0.6
+        cell.scale = 0.4
+        cell.scaleRange = 0.12
+        cell.scaleSpeed = -0.1
+        cell.alphaSpeed = -0.34
+        cell.color = (gold ? TBRGB(r: 1.0, g: 0.878, b: 0.541) : fcol).cg()
         sparks.emitterCells = [cell]
-        sparks.birthRate = (fx.contains("spark") && isOn) ? 1 : 0
+        sparks.birthRate = fx.contains("spark") ? 1 : 0
+
+        layoutLabel()
+        restartAnimations()
     }
 
     // MARK: анимации
 
+    private func regenArcs() {
+        CATransaction.begin()
+        CATransaction.setDisableActions(true)
+        for (k, a) in arcs.enumerated() {
+            let a0 = (CGFloat(k) * 90.0 + CGFloat.random(in: 0..<40)) * CGFloat.pi / 180.0
+            let path = CGMutablePath()
+            for j in 0..<12 {
+                let ang = a0 + CGFloat(j) * 5.5 * CGFloat.pi / 180.0
+                let r = (124.0 + CGFloat.random(in: 0..<16)) / 116.0 * 12.0
+                let pt = CGPoint(x: hostD / 2 + cos(ang) * r, y: hostD / 2 + sin(ang) * r)
+                if j == 0 { path.move(to: pt) } else { path.addLine(to: pt) }
+            }
+            a.path = path
+        }
+        CATransaction.commit()
+    }
+
+    private func spin(_ layerX: CALayer, _ seconds: Double, clockwise: Bool) {
+        let a = CABasicAnimation(keyPath: "transform.rotation.z")
+        a.fromValue = 0.0
+        a.toValue = clockwise ? -Double.pi * 2 : Double.pi * 2
+        a.duration = seconds
+        a.repeatCount = Float.infinity
+        a.timingFunction = CAMediaTimingFunction(name: .linear)
+        layerX.add(a, forKey: "spin")
+    }
+
     private func restartAnimations() {
-        knob.removeAnimation(forKey: "glow")
-        knob.removeAnimation(forKey: "pulse")
-        ringHost.removeAnimation(forKey: "rot")
-        orbitHost.removeAnimation(forKey: "rot")
-        stripes.removeAnimation(forKey: "drift")
+        knobHost.removeAnimation(forKey: "pulse")
+        glowL.removeAnimation(forKey: "breathe")
+        glowL.removeAnimation(forKey: "breatheScale")
+        ringL.removeAnimation(forKey: "spin")
+        goldL.removeAnimation(forKey: "spin")
+        orbitL.removeAnimation(forKey: "spin")
+        for a in holeArms { a.removeAnimation(forKey: "spin") }
+        holo.removeAnimation(forKey: "sweep")
+        patternL.removeAnimation(forKey: "drift")
         sheen.removeAnimation(forKey: "sweep")
-        bolt.removeAnimation(forKey: "flick")
+        for a in arcs { a.removeAnimation(forKey: "flick") }
         for c in chevrons { c.removeAnimation(forKey: "wave") }
+        arcTimer?.invalidate()
+        arcTimer = nil
 
         let on = isOn
         let busy = (state == "starting" || state == "stopping" || state == "warn")
         let w = bounds.width
 
+        // свечение дышит: 3,2 с на круг
         if fx.contains("glow") {
-            let a = CABasicAnimation(keyPath: "shadowRadius")
-            a.fromValue = 3.0
-            a.toValue = on ? 8.0 : 5.0
-            a.duration = 0.9
+            let a = CABasicAnimation(keyPath: "opacity")
+            a.fromValue = 0.3
+            a.toValue = 0.95
+            a.duration = 1.6
             a.autoreverses = true
             a.repeatCount = Float.infinity
             a.timingFunction = CAMediaTimingFunction(name: .easeInEaseOut)
-            knob.add(a, forKey: "glow")
+            glowL.add(a, forKey: "breathe")
+            let b = CABasicAnimation(keyPath: "transform.scale")
+            b.fromValue = 1.0
+            b.toValue = 1.1
+            b.duration = 1.6
+            b.autoreverses = true
+            b.repeatCount = Float.infinity
+            b.timingFunction = CAMediaTimingFunction(name: .easeInEaseOut)
+            glowL.add(b, forKey: "breatheScale")
         }
         if busy {
             let a = CABasicAnimation(keyPath: "transform.scale")
             a.fromValue = 1.0
-            a.toValue = 1.13
+            a.toValue = 1.12
             a.duration = state == "warn" ? 0.25 : 0.42
             a.autoreverses = true
             a.repeatCount = Float.infinity
-            knob.add(a, forKey: "pulse")
+            knobHost.add(a, forKey: "pulse")
         }
-        if !ringHost.isHidden {
-            let a = CABasicAnimation(keyPath: "transform.rotation.z")
-            a.fromValue = 0.0
-            a.toValue = Double.pi * 2
-            a.duration = on ? 2.2 : 5.5
+        // кольцо фракции: оборот за 2,8 с по часовой; золото: 5,5 с
+        if !ringL.isHidden { spin(ringL, 2.8, clockwise: true) }
+        if !goldL.isHidden { spin(goldL, 5.5, clockwise: true) }
+        // орбита: оборот за 2,8 с
+        if !orbitL.isHidden { spin(orbitL, 2.8, clockwise: true) }
+        // горизонт событий: вихри крутятся в разные стороны с разной скоростью
+        if !holeL.isHidden {
+            for (i, a) in holeArms.enumerated() {
+                let speeds: [Double] = [3.6, 4.8, 5.9, 4.2, 7.1, 5.2, 9.5, 12.0, 8.0]
+                spin(a, speeds[i % speeds.count], clockwise: (i % 3) != 1)
+            }
+        }
+        // блик: полоса света проходит по шайбе слева направо, потом пауза (3,6 с)
+        if fx.contains("holo") {
+            let k = Double(knobD)
+            let a = CAKeyframeAnimation(keyPath: "position.x")
+            a.values = [-0.5 * k, 1.5 * k, 1.5 * k]
+            a.keyTimes = [0.0, 0.55, 1.0]
+            a.duration = 3.6
             a.repeatCount = Float.infinity
-            a.timingFunction = CAMediaTimingFunction(name: .linear)
-            ringHost.add(a, forKey: "rot")
+            a.timingFunctions = [CAMediaTimingFunction(name: .easeInEaseOut), CAMediaTimingFunction(name: .linear)]
+            holo.add(a, forKey: "sweep")
         }
-        if !orbitHost.isHidden {
-            let a = CABasicAnimation(keyPath: "transform.rotation.z")
-            a.fromValue = 0.0
-            a.toValue = -Double.pi * 2
-            a.duration = on ? 1.5 : 3.2
-            a.repeatCount = Float.infinity
-            a.timingFunction = CAMediaTimingFunction(name: .linear)
-            orbitHost.add(a, forKey: "rot")
-        }
+        // узор на фоне едет вниз и вправо
         if fx.contains("bg") && w > 20 {
-            let p = w / 8.0
-            let x0 = (w + p) / 2
-            let a = CABasicAnimation(keyPath: "position.x")
-            a.fromValue = x0
-            a.toValue = x0 - p
-            a.duration = on ? 1.6 : 3.4
+            let a = CABasicAnimation(keyPath: "position")
+            let p0 = patternL.position
+            a.fromValue = NSValue(point: NSPoint(x: p0.x, y: p0.y))
+            a.toValue = NSValue(point: NSPoint(x: p0.x + 30, y: p0.y - 30))
+            a.duration = 6.0
             a.repeatCount = Float.infinity
             a.timingFunction = CAMediaTimingFunction(name: .linear)
-            stripes.add(a, forKey: "drift")
+            patternL.add(a, forKey: "drift")
         }
-        if busy || fx.contains("holo") {
+        // пока идёт подключение, по полосе бежит блик
+        if busy {
             sheen.opacity = 1
             let a = CABasicAnimation(keyPath: "position.x")
             a.fromValue = -30.0
             a.toValue = Double(w + 30)
-            a.duration = busy ? 1.0 : 2.6
+            a.duration = 1.0
             a.repeatCount = Float.infinity
             a.timingFunction = CAMediaTimingFunction(name: .easeInEaseOut)
             sheen.add(a, forKey: "sweep")
         } else {
             sheen.opacity = 0
         }
+        // молнии: вспышки 1,1 с, каждая со своей задержкой
         if fx.contains("bolt") {
-            let a = CAKeyframeAnimation(keyPath: "opacity")
-            a.values = [1.0, 1.0, 0.25, 1.0, 0.55, 1.0, 1.0]
-            a.keyTimes = [0.0, 0.5, 0.54, 0.58, 0.62, 0.7, 1.0]
-            a.duration = 1.7
-            a.repeatCount = Float.infinity
-            bolt.add(a, forKey: "flick")
+            regenArcs()
+            let delays: [Double] = [0.0, 0.28, 0.61, 0.83]
+            for (i, a) in arcs.enumerated() {
+                let f = CAKeyframeAnimation(keyPath: "opacity")
+                f.values = [0.0, 1.0, 0.15, 1.0, 0.0]
+                f.keyTimes = [0.0, 0.06, 0.12, 0.18, 0.26]
+                f.calculationMode = .discrete
+                f.duration = 1.1
+                f.repeatCount = Float.infinity
+                f.beginTime = CACurrentMediaTime() + delays[i % delays.count]
+                f.fillMode = .backwards
+                a.add(f, forKey: "flick")
+            }
+            if window != nil {
+                arcTimer = Timer.scheduledTimer(withTimeInterval: 0.13, repeats: true) { [weak self] _ in
+                    self?.regenArcs()
+                }
+            }
         }
         if !arrows.isHidden {
             for (i, c) in chevrons.enumerated() {
@@ -673,6 +1098,7 @@ final class TBSliderView: NSView {
                 c.add(a, forKey: "wave")
             }
         }
+        _ = on
     }
 
     // MARK: касание
@@ -684,7 +1110,7 @@ final class TBSliderView: NSView {
         a.toValue = 7.0 * dir
         a.duration = 0.12
         a.autoreverses = true
-        knob.add(a, forKey: "nudge")
+        knobHost.add(a, forKey: "nudge")
     }
 
     private func begin(_ x: CGFloat) {
@@ -731,7 +1157,7 @@ final class TBSliderView: NSView {
         gen += 1
         let g = gen
         if fired {
-            // ждём, пока окно подтвердит новое состояние; не дождались: бегунок возвращается на место
+            // ждём, пока окно подтвердит новое состояние; не дождались: шайба возвращается на место
             DispatchQueue.main.asyncAfter(deadline: .now() + 1.6) { [weak self] in
                 guard let s = self else { return }
                 if s.gen == g {
@@ -788,18 +1214,23 @@ final class LupikApp: NSObject, NSApplicationDelegate, NSWindowDelegate, WKScrip
     private var iconImage: NSImage? = nil
     private var badgeView: BadgeTileView? = nil
     // слайдер на Touch Bar
-    private var tbSlider: TBSliderView? = nil
-    private var tbExch: TBChipView? = nil
-    private var tbCountry: TBChipView? = nil
-    private var tbLevel: TBChipView? = nil
+    // (при настройке панели система делает копии кнопок, поэтому держим все живые, а не одну)
+    private let tbSliders = NSHashTable<TBSliderView>.weakObjects()
+    private let tbChips = NSHashTable<TBChipView>.weakObjects()
+    private let tbPlates = NSHashTable<TBPlateView>.weakObjects()
+    private var tbPlateData: (String, Int, Double)? = nil
     private var tbState = "off"
     private var tbAccent = TBRGB.violet
+    private var tbFc = TBRGB.violet
+    private var tbLid = TBLid.violet
     private var tbFx: Set<String> = []
     private var tbInfo: [String: Any] = [:]
+    private let tbBarId = NSTouchBar.CustomizationIdentifier("ru.lupik.bar")
     private let tbSliderId = NSTouchBarItem.Identifier("ru.lupik.connect")
     private let tbExchId = NSTouchBarItem.Identifier("ru.lupik.exchange")
     private let tbCountryId = NSTouchBarItem.Identifier("ru.lupik.country")
     private let tbLevelId = NSTouchBarItem.Identifier("ru.lupik.level")
+    private let tbProfileId = NSTouchBarItem.Identifier("ru.lupik.profile")
     private var checking = false
     private var pollTicks = 0
     private var lastAutoCheck = Date.distantPast
@@ -852,6 +1283,12 @@ final class LupikApp: NSObject, NSApplicationDelegate, NSWindowDelegate, WKScrip
         let conf = WKWebViewConfiguration()
         conf.userContentController.add(self, name: "lupik")
         conf.mediaTypesRequiringUserActionForPlayback = []   // сирена должна завестись сама, даже если в окно ещё не щёлкали
+        // страница читает свои же картинки (персонажи, значки) на холст для плашки профиля и Touch Bar: без этого холст «портится» и выдаёт ошибку
+        let pref = conf.preferences
+        let fileKey = "allowFileAccessFromFileURLs"
+        if pref.responds(to: NSSelectorFromString("_setAllowFileAccessFromFileURLs:")) {
+            pref.setValue(true, forKey: fileKey)
+        }
         web = WKWebView(frame: NSRect(x: 0, y: 0, width: 440, height: 720), configuration: conf)
         web.autoresizingMask = [.width, .height]
         web.uiDelegate = self
@@ -1015,6 +1452,12 @@ final class LupikApp: NSObject, NSApplicationDelegate, NSWindowDelegate, WKScrip
             if let st = body["s"] as? String { tbSetState(st) }
         } else if cmd == "tb" {
             tbApply(body)
+        } else if cmd == "tbPlate" {
+            tbSetPlate(body)
+        } else if cmd == "tbCustomize" {
+            NSApp.activate(ignoringOtherApps: true)
+            window.makeKeyAndOrderFront(nil)
+            NSApp.toggleTouchBarCustomizationPalette(nil)
         } else if cmd == "copyLog" {
             copyLog()
         } else if cmd == "testNotify" {
@@ -1565,49 +2008,70 @@ final class LupikApp: NSObject, NSApplicationDelegate, NSWindowDelegate, WKScrip
     private func setupTouchBar() {
         let bar = NSTouchBar()
         bar.delegate = self
-        bar.defaultItemIdentifiers = [tbSliderId, tbExchId, tbCountryId, tbLevelId]
+        bar.customizationIdentifier = tbBarId
+        bar.defaultItemIdentifiers = [tbSliderId, tbExchId, tbCountryId, tbLevelId, tbProfileId]
+        bar.customizationAllowedItemIdentifiers = [tbSliderId, tbExchId, tbCountryId, tbLevelId, tbProfileId,
+                                                   .flexibleSpace, .fixedSpaceSmall, .fixedSpaceLarge]
+        bar.customizationRequiredItemIdentifiers = [tbSliderId]
         window.touchBar = bar
+    }
+
+    private func tbChip(_ kind: String, _ w: CGFloat, _ maxW: CGFloat) -> TBChipView {
+        let v = TBChipView(frame: NSRect(x: 0, y: 0, width: w, height: 30))
+        v.kind = kind
+        v.maxWidth = maxW
+        tbChips.add(v)
+        return v
     }
 
     func touchBar(_ touchBar: NSTouchBar, makeItemForIdentifier identifier: NSTouchBarItem.Identifier) -> NSTouchBarItem? {
         if identifier == tbSliderId {
-            logNotify("TouchBar: система запросила слайдер")
             let v = TBSliderView(frame: NSRect(x: 0, y: 0, width: 200, height: 30))
             v.onFire = { [weak self] in
                 self?.tbToggle()
             }
-            v.setStyle(color: tbAccent, effects: tbFx)
+            v.setStyle(accent: tbAccent, fc: tbFc, lid: tbLid, effects: tbFx)
             v.setState(tbState)
-            tbSlider = v
+            tbSliders.add(v)
             let item = NSCustomTouchBarItem(identifier: identifier)
             item.view = v
+            item.customizationLabel = "Бегунок ЛУПИК"
             return item
         }
         if identifier == tbExchId {
-            let v = TBChipView(frame: NSRect(x: 0, y: 0, width: 170, height: 30))
-            v.maxWidth = 190
-            tbExch = v
+            let v = tbChip("exchange", 160, 175)
             tbRefreshChips()
             let item = NSCustomTouchBarItem(identifier: identifier)
             item.view = v
+            item.customizationLabel = "Обмен значков"
             return item
         }
         if identifier == tbCountryId {
-            let v = TBChipView(frame: NSRect(x: 0, y: 0, width: 110, height: 30))
-            v.maxWidth = 125
-            tbCountry = v
+            let v = tbChip("country", 110, 125)
             tbRefreshChips()
             let item = NSCustomTouchBarItem(identifier: identifier)
             item.view = v
+            item.customizationLabel = "Страна VPN"
             return item
         }
         if identifier == tbLevelId {
-            let v = TBChipView(frame: NSRect(x: 0, y: 0, width: 80, height: 30))
-            v.maxWidth = 100
-            tbLevel = v
+            let v = tbChip("level", 80, 100)
             tbRefreshChips()
             let item = NSCustomTouchBarItem(identifier: identifier)
             item.view = v
+            item.customizationLabel = "Фракция и уровень"
+            return item
+        }
+        if identifier == tbProfileId {
+            let v = TBPlateView(frame: NSRect(x: 0, y: 0, width: 130, height: 30))
+            v.onTap = { [weak self] in
+                self?.tbOpenProfile()
+            }
+            if let d = tbPlateData { v.setStrip(d.0, count: d.1, period: d.2) }
+            tbPlates.add(v)
+            let item = NSCustomTouchBarItem(identifier: identifier)
+            item.view = v
+            item.customizationLabel = "Профиль"
             return item
         }
         return nil
@@ -1619,20 +2083,50 @@ final class LupikApp: NSObject, NSApplicationDelegate, NSWindowDelegate, WKScrip
         js("window.lupik && window.lupik.toggle && window.lupik.toggle()")
     }
 
-    private func tbSetState(_ s: String) {
-        tbState = s
-        tbSlider?.setState(s)
+    // Нажали на плашку профиля: показываем окно и открываем профиль
+    private func tbOpenProfile() {
+        if window.isMiniaturized { window.deminiaturize(nil) }
+        window.makeKeyAndOrderFront(nil)
+        NSApp.activate(ignoringOtherApps: true)
+        js("window.lupik && window.lupik.openProfile && window.lupik.openProfile()")
     }
 
-    // Из окна пришли цвет фракции, включённые эффекты, обмен, страна и уровень
+    // Окно прислало свежую плашку профиля (лента кадров)
+    private func tbSetPlate(_ body: [String: Any]) {
+        guard let b64 = body["png"] as? String else { return }
+        let n = max(1, (body["n"] as? NSNumber)?.intValue ?? 1)
+        let p = (body["p"] as? NSNumber)?.doubleValue ?? 2.0
+        tbPlateData = (b64, n, p)
+        for v in tbPlates.allObjects { v.setStrip(b64, count: n, period: p) }
+    }
+
+    private func tbSetState(_ s: String) {
+        tbState = s
+        for v in tbSliders.allObjects { v.setState(s) }
+    }
+
+    // Из окна пришли цвет фракции, цвета шайбы выбранного вкуса, включённые эффекты, обмен, страна и уровень
     private func tbApply(_ body: [String: Any]) {
         tbInfo = body
         if let c = body["col"] as? String { tbAccent = TBRGB(hex: c) }
+        if let c = body["fc"] as? String { tbFc = TBRGB(hex: c) } else { tbFc = tbAccent }
+        if let f = body["fl"] as? [String: Any] {
+            func pick(_ k: String, _ d: TBRGB) -> TBRGB {
+                if let t = f[k] as? String { return TBRGB(hex: t) }
+                return d
+            }
+            tbLid = TBLid(a: pick("a", TBLid.violet.a),
+                          m: pick("m", TBLid.violet.m),
+                          b: pick("b", TBLid.violet.b),
+                          rim: pick("rim", TBLid.violet.rim))
+        }
         let fxs = (body["fx"] as? String) ?? ""
         var set = Set<String>()
         for part in fxs.split(separator: ",") { set.insert(String(part)) }
         tbFx = set
-        tbSlider?.setStyle(color: tbAccent, effects: tbFx)
+        for v in tbSliders.allObjects {
+            v.setStyle(accent: tbAccent, fc: tbFc, lid: tbLid, effects: tbFx)
+        }
         tbRefreshChips()
     }
 
@@ -1644,31 +2138,33 @@ final class LupikApp: NSObject, NSApplicationDelegate, NSWindowDelegate, WKScrip
         let cc = (tbInfo["cc"] as? String) ?? ""
         let cn = (tbInfo["cn"] as? String) ?? ""
 
-        if let v = tbExch {
+        for v in tbChips.allObjects {
             v.accent = tbAccent
-            if exw > 0 && !ex.isEmpty {
-                v.top = "ОБМЕН · НЕДЕЛЯ " + String(exw)
-                v.main = "★ " + ex
-            } else {
-                v.top = "ОБМЕН ЗНАЧКОВ"
-                v.main = "неделя не выбрана"
-            }
-        }
-        if let v = tbCountry {
-            v.accent = tbAccent
-            let flag = tbFlagEmoji(cc)
-            v.icon = flag.isEmpty ? "🌐" : flag
-            v.top = "СТРАНА VPN"
-            v.main = cn.isEmpty ? "—" : cn
-        }
-        if let v = tbLevel {
-            v.accent = tbAccent
-            if fac.isEmpty {
-                v.top = "ФРАКЦИЯ"
-                v.main = "не выбрана"
-            } else {
-                v.top = fac.uppercased()
-                v.main = "Ур. " + String(lv)
+            if v.kind == "exchange" {
+                if exw > 0 && !ex.isEmpty {
+                    v.top = "ОБМЕН · НЕДЕЛЯ " + String(exw)
+                    v.main = "★ " + ex
+                } else {
+                    v.top = "ОБМЕН ЗНАЧКОВ"
+                    v.main = "неделя не выбрана"
+                }
+            } else if v.kind == "country" {
+                let flag = tbFlagEmoji(cc)
+                v.icon = flag.isEmpty ? "🌐" : flag
+                v.top = "СТРАНА VPN"
+                v.main = cn.isEmpty ? "—" : cn
+            } else if v.kind == "level" {
+                if fac.isEmpty {
+                    v.top = "ФРАКЦИЯ"
+                    v.main = "не выбрана"
+                } else {
+                    v.top = fac.uppercased()
+                    v.main = "Ур. " + String(lv)
+                }
+            } else if v.kind == "profile" {
+                // пока заглушка: настоящие аккаунты появятся позже
+                v.top = "ПРОФИЛЬ"
+                v.main = "Гость"
             }
         }
     }
@@ -1726,6 +2222,14 @@ final class LupikApp: NSObject, NSApplicationDelegate, NSWindowDelegate, WKScrip
                                    action: #selector(NSApplication.terminate(_:)),
                                    keyEquivalent: "q"))
         appItem.submenu = appMenu
+
+        let viewItem = NSMenuItem()
+        mainMenu.addItem(viewItem)
+        let viewMenu = NSMenu(title: "Вид")
+        viewMenu.addItem(NSMenuItem(title: "Настроить панель Touch Bar…",
+                                    action: #selector(NSApplication.toggleTouchBarCustomizationPalette(_:)),
+                                    keyEquivalent: ""))
+        viewItem.submenu = viewMenu
         NSApp.mainMenu = mainMenu
     }
 }
