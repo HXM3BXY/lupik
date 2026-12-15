@@ -26,6 +26,8 @@ final class DragStrip: NSView {
 }
 
 // Значок в Dock с красным кружком и цифрой. Рисуем сами: системная наклейка у некоторых устройств не появляется.
+// Кружок повторяет системный: без белой рамки, чуть приглушённый красный, цифра средней толщины,
+// центр кружка у правого верхнего угла самой иконки (поля иконки в картинке учтены).
 final class BadgeTileView: NSView {
     var count: Int = 0 {
         didSet { needsDisplay = true }
@@ -42,21 +44,35 @@ final class BadgeTileView: NSView {
         }
         if count <= 0 { return }
         let text: String = count > 99 ? "99+" : String(count)
-        let h: CGFloat = bounds.height * 0.36
-        let font = NSFont.systemFont(ofSize: h * 0.66, weight: .bold)
+        // сама иконка в картинке занимает примерно 87% плитки, справа поле около 6%, сверху около 8%
+        let artW: CGFloat = bounds.width * 0.873
+        let h: CGFloat = artW * 0.37
+        let font = NSFont.systemFont(ofSize: h * 0.56, weight: .medium)
         let attrs: [NSAttributedString.Key: Any] = [.font: font, .foregroundColor: NSColor.white]
         let label = text as NSString
         let sz = label.size(withAttributes: attrs)
-        let w: CGFloat = max(h, sz.width + h * 0.55)
-        let rect = NSRect(x: bounds.maxX - w - bounds.width * 0.02,
-                          y: bounds.maxY - h - bounds.height * 0.02,
-                          width: w, height: h)
+        let w: CGFloat = max(h, sz.width + h * 0.50)
+        let cx: CGFloat = bounds.width * 0.9375 - artW * 0.065
+        let cy: CGFloat = bounds.height * 0.918 - artW * 0.10
+        let rect = NSRect(x: cx + h / 2 - w, y: cy - h / 2, width: w, height: h)
         let path = NSBezierPath(roundedRect: rect, xRadius: h / 2, yRadius: h / 2)
-        NSColor(calibratedRed: 1.0, green: 0.23, blue: 0.19, alpha: 1.0).setFill()
+        let top = NSColor(calibratedRed: 0.875, green: 0.30, blue: 0.24, alpha: 1.0)
+        let bottom = NSColor(calibratedRed: 0.875, green: 0.35, blue: 0.29, alpha: 1.0)
+        NSGraphicsContext.saveGraphicsState()
+        let shadow = NSShadow()
+        shadow.shadowColor = NSColor(calibratedWhite: 0.0, alpha: 0.28)
+        shadow.shadowBlurRadius = h * 0.10
+        shadow.shadowOffset = NSSize(width: 0, height: -h * 0.03)
+        shadow.set()
+        top.setFill()
         path.fill()
-        path.lineWidth = h * 0.07
-        NSColor(calibratedWhite: 1.0, alpha: 0.9).setStroke()
-        path.stroke()
+        NSGraphicsContext.restoreGraphicsState()
+        NSGraphicsContext.saveGraphicsState()
+        path.addClip()
+        if let grad = NSGradient(starting: top, ending: bottom) {
+            grad.draw(in: rect, angle: -90)
+        }
+        NSGraphicsContext.restoreGraphicsState()
         label.draw(at: NSPoint(x: rect.midX - sz.width / 2, y: rect.midY - sz.height / 2), withAttributes: attrs)
     }
 }
@@ -354,11 +370,22 @@ final class TBChipView: NSView {
 // Всё рисует окно приложения (так плашка выглядит так же, как в профиле), а сюда приходит лента кадров одной картинкой.
 final class TBPlateView: NSView {
     var onTap: (() -> Void)?
+    var plateId: String = ""
+    var placeholder: String = "" { didSet { ph.string = placeholder } }
+    var widthPt: CGFloat = 130 {
+        didSet { if abs(oldValue - widthPt) > 0.4 { invalidateIntrinsicContentSize() } }
+    }
+
     private let host = CALayer()
+    private let ph = CATextLayer()
+    private let textClip = CALayer()
+    private let textL = CALayer()
+    private let fade = CAGradientLayer()
     private var frames: [CGImage] = []
     private var period: Double = 2.0
     private var pressed = false
     private var lastTap = Date.distantPast
+    private var scrollDist: CGFloat = 0
 
     override init(frame frameRect: NSRect) {
         super.init(frame: frameRect)
@@ -369,6 +396,23 @@ final class TBPlateView: NSView {
         host.contentsGravity = .resize
         host.frame = bounds
         layer?.addSublayer(host)
+        let sc = NSScreen.main?.backingScaleFactor ?? 2.0
+        ph.contentsScale = sc
+        ph.fontSize = 11
+        ph.alignmentMode = .center
+        ph.foregroundColor = NSColor(calibratedWhite: 0.6, alpha: 1.0).cgColor
+        layer?.addSublayer(ph)
+        textL.contentsGravity = .resize
+        textClip.masksToBounds = true
+        textClip.addSublayer(textL)
+        fade.startPoint = CGPoint(x: 0, y: 0.5)
+        fade.endPoint = CGPoint(x: 1, y: 0.5)
+        let clear = NSColor.clear.cgColor
+        let solid = NSColor.black.cgColor
+        fade.colors = [clear, solid, solid, clear]
+        textClip.mask = fade
+        textClip.isHidden = true
+        layer?.addSublayer(textClip)
         let click = NSClickGestureRecognizer(target: self, action: #selector(clicked(_:)))
         click.allowedTouchTypes = .direct
         addGestureRecognizer(click)
@@ -379,7 +423,7 @@ final class TBPlateView: NSView {
     }
 
     override var intrinsicContentSize: NSSize {
-        return NSSize(width: 130, height: 30)
+        return NSSize(width: widthPt, height: 30)
     }
 
     override func layout() {
@@ -387,32 +431,71 @@ final class TBPlateView: NSView {
         CATransaction.begin()
         CATransaction.setDisableActions(true)
         host.frame = bounds
+        ph.frame = CGRect(x: 0, y: (bounds.height - 14) / 2, width: bounds.width, height: 14)
         CATransaction.commit()
     }
 
     override func viewDidMoveToWindow() {
         super.viewDidMoveToWindow()
-        if window != nil { play() }
+        if window != nil {
+            play()
+            startScroll()
+        }
     }
 
-    // лента кадров: n картинок подряд, склеенных слева направо в один PNG
-    func setStrip(_ base64: String, count: Int, period p: Double) {
-        guard let data = Data(base64Encoded: base64),
+    // Лента кадров приходит одной картинкой: кадры лежат сеткой, cols штук в ряд
+    func apply(_ body: [String: Any]) {
+        guard let b64 = body["png"] as? String,
+              let data = Data(base64Encoded: b64),
               let rep = NSBitmapImageRep(data: data),
               let big = rep.cgImage else { return }
-        let n = max(1, count)
-        let fw = big.width / n
-        if fw < 2 { return }
+        if let w = (body["w"] as? NSNumber)?.doubleValue { widthPt = CGFloat(w) }
+        let n = max(1, (body["n"] as? NSNumber)?.intValue ?? 1)
+        let cols = max(1, min(n, (body["cols"] as? NSNumber)?.intValue ?? n))
+        let rows = (n + cols - 1) / cols
+        let fw = big.width / cols
+        let fh = big.height / rows
+        if fw < 2 || fh < 2 { return }
         var arr: [CGImage] = []
         for i in 0..<n {
-            if let f = big.cropping(to: CGRect(x: i * fw, y: 0, width: fw, height: big.height)) {
-                arr.append(f)
-            }
+            let r = CGRect(x: (i % cols) * fw, y: (i / cols) * fh, width: fw, height: fh)
+            if let f = big.cropping(to: r) { arr.append(f) }
         }
         if arr.isEmpty { return }
         frames = arr
-        period = p
+        period = (body["p"] as? NSNumber)?.doubleValue ?? 2.0
+        ph.isHidden = true
+
+        // длинный текст: он не влезает в плашку, поэтому его гоняет программа туда-сюда
+        if let tp = body["tp"] as? String,
+           let td = Data(base64Encoded: tp),
+           let trep = NSBitmapImageRep(data: td),
+           let timg = trep.cgImage,
+           let tx = (body["tx"] as? NSNumber)?.doubleValue,
+           let tw = (body["tw"] as? NSNumber)?.doubleValue,
+           let cw = (body["cw"] as? NSNumber)?.doubleValue {
+            let pad: CGFloat = 4
+            let txp = CGFloat(tx) / 2
+            let cwp = CGFloat(cw) / 2
+            let twp = CGFloat(tw) / 2
+            CATransaction.begin()
+            CATransaction.setDisableActions(true)
+            textClip.frame = CGRect(x: txp - pad, y: 0, width: cwp + pad * 2, height: 30)
+            fade.frame = textClip.bounds
+            let edge = NSNumber(value: Double(pad / max(1, textClip.bounds.width)))
+            fade.locations = [NSNumber(value: 0.0), edge, NSNumber(value: 1.0 - edge.doubleValue), NSNumber(value: 1.0)]
+            textL.contents = timg
+            textL.frame = CGRect(x: pad, y: 0, width: twp, height: 30)
+            textClip.isHidden = false
+            CATransaction.commit()
+            scrollDist = max(0, twp - cwp + 2)
+        } else {
+            textClip.isHidden = true
+            scrollDist = 0
+            textL.removeAllAnimations()
+        }
         play()
+        startScroll()
     }
 
     private func play() {
@@ -431,6 +514,28 @@ final class TBPlateView: NSView {
             a.isRemovedOnCompletion = false
             host.add(a, forKey: "frames")
         }
+    }
+
+    private func startScroll() {
+        textL.removeAllAnimations()
+        if textClip.isHidden || scrollDist < 1 { return }
+        let speed: CGFloat = 28
+        let pause: Double = 1.1
+        let mv = Double(scrollDist / speed)
+        let total = 2 * (mv + pause)
+        let a = CAKeyframeAnimation(keyPath: "transform.translation.x")
+        let dist = Double(scrollDist)
+        a.values = [NSNumber(value: 0.0), NSNumber(value: 0.0), NSNumber(value: -dist), NSNumber(value: -dist), NSNumber(value: 0.0)]
+        a.keyTimes = [NSNumber(value: 0.0), NSNumber(value: pause / total), NSNumber(value: (pause + mv) / total),
+                      NSNumber(value: (2 * pause + mv) / total), NSNumber(value: 1.0)]
+        a.timingFunctions = [CAMediaTimingFunction(name: .linear),
+                             CAMediaTimingFunction(name: .easeInEaseOut),
+                             CAMediaTimingFunction(name: .linear),
+                             CAMediaTimingFunction(name: .easeInEaseOut)]
+        a.duration = total
+        a.repeatCount = Float.infinity
+        a.isRemovedOnCompletion = false
+        textL.add(a, forKey: "scroll")
     }
 
     private func fireTap() {
@@ -522,8 +627,12 @@ final class TBSliderView: NSView {
         arcTimer?.invalidate()
     }
 
+    var preferredW: CGFloat = 200 {
+        didSet { if abs(oldValue - preferredW) > 0.4 { invalidateIntrinsicContentSize() } }
+    }
+
     override var intrinsicContentSize: NSSize {
-        return NSSize(width: 200, height: 30)
+        return NSSize(width: preferredW, height: 30)
     }
 
     private var isOn: Bool {
@@ -1216,21 +1325,29 @@ final class LupikApp: NSObject, NSApplicationDelegate, NSWindowDelegate, WKScrip
     // слайдер на Touch Bar
     // (при настройке панели система делает копии кнопок, поэтому держим все живые, а не одну)
     private let tbSliders = NSHashTable<TBSliderView>.weakObjects()
-    private let tbChips = NSHashTable<TBChipView>.weakObjects()
     private let tbPlates = NSHashTable<TBPlateView>.weakObjects()
-    private var tbPlateData: (String, Int, Double)? = nil
+    private let tbButtons = NSHashTable<NSButton>.weakObjects()
+    private var tbPlateData: [String: [String: Any]] = [:]
+    private var tbLayoutIds: [String] = ["slider", "exch", "country", "profile"]
+    private var tbSliderW: CGFloat = 190
+    private var tbMuted = false          // звук самого ЛУПИК выключен (приходит из окна)
+    private var tbNotifMuted = false     // уведомления выключены
+    private var notifMuted = false
     private var tbState = "off"
     private var tbAccent = TBRGB.violet
     private var tbFc = TBRGB.violet
     private var tbLid = TBLid.violet
     private var tbFx: Set<String> = []
     private var tbInfo: [String: Any] = [:]
-    private let tbBarId = NSTouchBar.CustomizationIdentifier("ru.lupik.bar")
     private let tbSliderId = NSTouchBarItem.Identifier("ru.lupik.connect")
     private let tbExchId = NSTouchBarItem.Identifier("ru.lupik.exchange")
     private let tbCountryId = NSTouchBarItem.Identifier("ru.lupik.country")
     private let tbLevelId = NSTouchBarItem.Identifier("ru.lupik.level")
     private let tbProfileId = NSTouchBarItem.Identifier("ru.lupik.profile")
+    private let tbSeregaId = NSTouchBarItem.Identifier("ru.lupik.serega")
+    private let tbSoundId = NSTouchBarItem.Identifier("ru.lupik.sound")
+    private let tbNotifId = NSTouchBarItem.Identifier("ru.lupik.notif")
+    private let tbSupportId = NSTouchBarItem.Identifier("ru.lupik.support")
     private var checking = false
     private var pollTicks = 0
     private var lastAutoCheck = Date.distantPast
@@ -1454,10 +1571,11 @@ final class LupikApp: NSObject, NSApplicationDelegate, NSWindowDelegate, WKScrip
             tbApply(body)
         } else if cmd == "tbPlate" {
             tbSetPlate(body)
-        } else if cmd == "tbCustomize" {
-            NSApp.activate(ignoringOtherApps: true)
-            window.makeKeyAndOrderFront(nil)
-            NSApp.toggleTouchBarCustomizationPalette(nil)
+        } else if cmd == "tbLayout" {
+            tbSetLayout(body)
+        } else if cmd == "nmute" {
+            notifMuted = ((body["on"] as? NSNumber)?.intValue ?? 0) == 1
+            logNotify(notifMuted ? "уведомления выключены" : "уведомления включены")
         } else if cmd == "copyLog" {
             copyLog()
         } else if cmd == "testNotify" {
@@ -1913,6 +2031,12 @@ final class LupikApp: NSObject, NSApplicationDelegate, NSWindowDelegate, WKScrip
 
     // Показать уведомление в правом верхнем углу экрана. done(true) — уведомление точно показано
     private func notify(title: String, text: String, id: String, reportDenied: Bool, done: ((Bool) -> Void)? = nil) {
+        // «Тишина»: ничего не показываем (число на значке в Dock остаётся). Проверку уведомлений из меню это не касается
+        if notifMuted && !reportDenied {
+            logNotify("тишина, не показываю: " + title)
+            done?(false)
+            return
+        }
         let center = UNUserNotificationCenter.current()
         center.requestAuthorization(options: [.alert, .sound, .badge]) { granted, _ in
             if !granted {
@@ -1994,6 +2118,16 @@ final class LupikApp: NSObject, NSApplicationDelegate, NSWindowDelegate, WKScrip
         }
     }
 
+    // Камера для кнопки «Сфотографироваться» в профиле: страница просит доступ, система сама спросит разрешение
+    @available(macOS 12.0, *)
+    func webView(_ webView: WKWebView,
+                 requestMediaCapturePermissionFor origin: WKSecurityOrigin,
+                 initiatedByFrame frame: WKFrameInfo,
+                 type: WKMediaCaptureType,
+                 decisionHandler: @escaping (WKPermissionDecision) -> Void) {
+        decisionHandler(.grant)
+    }
+
     // Нажали на уведомление: показываем окно
     func userNotificationCenter(_ center: UNUserNotificationCenter,
                                 didReceive response: UNNotificationResponse,
@@ -2006,27 +2140,127 @@ final class LupikApp: NSObject, NSApplicationDelegate, NSWindowDelegate, WKScrip
     // MARK: Touch Bar: слайдер «вкинуть / сплюнуть лупик» и плашки с обменом, страной и уровнем
 
     private func setupTouchBar() {
+        tbRebuild()
+    }
+
+    // Панель собираем сами по списку кнопок из окна (системную настройку не используем: она на английском и занимает весь экран)
+    private func tbIdent(_ k: String) -> NSTouchBarItem.Identifier? {
+        switch k {
+        case "slider": return tbSliderId
+        case "exch": return tbExchId
+        case "country": return tbCountryId
+        case "level": return tbLevelId
+        case "profile": return tbProfileId
+        case "serega": return tbSeregaId
+        case "sound": return tbSoundId
+        case "notif": return tbNotifId
+        case "support": return tbSupportId
+        case "space": return NSTouchBarItem.Identifier.flexibleSpace
+        default: return nil
+        }
+    }
+
+    private func tbRebuild() {
         let bar = NSTouchBar()
         bar.delegate = self
-        bar.customizationIdentifier = tbBarId
-        bar.defaultItemIdentifiers = [tbSliderId, tbExchId, tbCountryId, tbLevelId, tbProfileId]
-        bar.customizationAllowedItemIdentifiers = [tbSliderId, tbExchId, tbCountryId, tbLevelId, tbProfileId,
-                                                   .flexibleSpace, .fixedSpaceSmall, .fixedSpaceLarge]
-        bar.customizationRequiredItemIdentifiers = [tbSliderId]
+        var items: [NSTouchBarItem.Identifier] = []
+        for k in tbLayoutIds {
+            if let i = tbIdent(k) { items.append(i) }
+        }
+        if !items.contains(tbSliderId) { items.insert(tbSliderId, at: 0) }
+        bar.defaultItemIdentifiers = items
         window.touchBar = bar
     }
 
-    private func tbChip(_ kind: String, _ w: CGFloat, _ maxW: CGFloat) -> TBChipView {
-        let v = TBChipView(frame: NSRect(x: 0, y: 0, width: w, height: 30))
-        v.kind = kind
-        v.maxWidth = maxW
-        tbChips.add(v)
-        return v
+    // Из окна пришёл новый набор кнопок и ширина бегунка
+    private func tbSetLayout(_ body: [String: Any]) {
+        var ids: [String] = []
+        if let arr = body["ids"] as? [Any] {
+            for x in arr {
+                if let t = x as? String { ids.append(t) }
+            }
+        }
+        let sw = (body["sw"] as? NSNumber)?.doubleValue ?? 200.0
+        tbSliderW = CGFloat(max(130.0, min(260.0, sw)))
+        for v in tbSliders.allObjects { v.preferredW = tbSliderW }
+        if ids != tbLayoutIds {
+            tbLayoutIds = ids
+            tbRebuild()
+        }
+    }
+
+    private func tbPlateItem(_ identifier: NSTouchBarItem.Identifier, plate: String, title: String, activate: Bool) -> NSTouchBarItem {
+        let v = TBPlateView(frame: NSRect(x: 0, y: 0, width: 130, height: 30))
+        v.plateId = plate
+        v.placeholder = title
+        v.onTap = { [weak self] in
+            self?.tbTap(plate, activate: activate)
+        }
+        if let d = tbPlateData[plate] { v.apply(d) }
+        tbPlates.add(v)
+        let item = NSCustomTouchBarItem(identifier: identifier)
+        item.view = v
+        item.customizationLabel = title
+        return item
+    }
+
+    private func tbButtonItem(_ identifier: NSTouchBarItem.Identifier, key: String, title: String) -> NSTouchBarItem {
+        let b = NSButton(title: title, target: self, action: #selector(tbButtonTapped(_:)))
+        b.identifier = NSUserInterfaceItemIdentifier(key)
+        b.imagePosition = .imageLeading
+        b.bezelStyle = .rounded
+        tbButtons.add(b)
+        tbStyleButton(b)
+        let item = NSCustomTouchBarItem(identifier: identifier)
+        item.view = b
+        item.customizationLabel = title
+        return item
+    }
+
+    private func tbSymbol(_ name: String) -> NSImage? {
+        return NSImage(systemSymbolName: name, accessibilityDescription: nil)
+    }
+
+    private func tbStyleButton(_ b: NSButton) {
+        let key = b.identifier?.rawValue ?? ""
+        if key == "sound" {
+            b.title = tbMuted ? "Без звука" : "Звук"
+            b.image = tbSymbol(tbMuted ? "speaker.slash.fill" : "speaker.wave.2.fill")
+            b.bezelColor = tbMuted ? NSColor.systemRed : nil
+        } else if key == "notif" {
+            b.title = tbNotifMuted ? "Тишина" : "Уведомл."
+            b.image = tbSymbol(tbNotifMuted ? "bell.slash.fill" : "bell.fill")
+            b.bezelColor = tbNotifMuted ? NSColor.systemRed : nil
+        } else if key == "support" {
+            b.title = "Поддержка"
+            b.image = tbSymbol("bubble.left.and.bubble.right.fill")
+            b.bezelColor = nil
+        }
+    }
+
+    private func tbRefreshButtons() {
+        for b in tbButtons.allObjects { tbStyleButton(b) }
+    }
+
+    @objc private func tbButtonTapped(_ sender: NSButton) {
+        let key = sender.identifier?.rawValue ?? ""
+        tbTap(key, activate: key == "support")
+    }
+
+    // Нажали на плашку или кнопку: окно само решает, что открыть (профиль, обмен, чат, звук…)
+    private func tbTap(_ id: String, activate: Bool) {
+        if activate {
+            if window.isMiniaturized { window.deminiaturize(nil) }
+            window.makeKeyAndOrderFront(nil)
+            NSApp.activate(ignoringOtherApps: true)
+        }
+        js("window.lupik && window.lupik.tbTap && window.lupik.tbTap('" + id + "')")
     }
 
     func touchBar(_ touchBar: NSTouchBar, makeItemForIdentifier identifier: NSTouchBarItem.Identifier) -> NSTouchBarItem? {
         if identifier == tbSliderId {
-            let v = TBSliderView(frame: NSRect(x: 0, y: 0, width: 200, height: 30))
+            let v = TBSliderView(frame: NSRect(x: 0, y: 0, width: tbSliderW, height: 30))
+            v.preferredW = tbSliderW
             v.onFire = { [weak self] in
                 self?.tbToggle()
             }
@@ -2039,40 +2273,28 @@ final class LupikApp: NSObject, NSApplicationDelegate, NSWindowDelegate, WKScrip
             return item
         }
         if identifier == tbExchId {
-            let v = tbChip("exchange", 160, 175)
-            tbRefreshChips()
-            let item = NSCustomTouchBarItem(identifier: identifier)
-            item.view = v
-            item.customizationLabel = "Обмен значков"
-            return item
+            return tbPlateItem(identifier, plate: "exch", title: "Обмен значков", activate: true)
         }
         if identifier == tbCountryId {
-            let v = tbChip("country", 110, 125)
-            tbRefreshChips()
-            let item = NSCustomTouchBarItem(identifier: identifier)
-            item.view = v
-            item.customizationLabel = "Страна VPN"
-            return item
+            return tbPlateItem(identifier, plate: "country", title: "Страна VPN", activate: true)
         }
         if identifier == tbLevelId {
-            let v = tbChip("level", 80, 100)
-            tbRefreshChips()
-            let item = NSCustomTouchBarItem(identifier: identifier)
-            item.view = v
-            item.customizationLabel = "Фракция и уровень"
-            return item
+            return tbPlateItem(identifier, plate: "level", title: "Фракция и уровень", activate: true)
         }
         if identifier == tbProfileId {
-            let v = TBPlateView(frame: NSRect(x: 0, y: 0, width: 130, height: 30))
-            v.onTap = { [weak self] in
-                self?.tbOpenProfile()
-            }
-            if let d = tbPlateData { v.setStrip(d.0, count: d.1, period: d.2) }
-            tbPlates.add(v)
-            let item = NSCustomTouchBarItem(identifier: identifier)
-            item.view = v
-            item.customizationLabel = "Профиль"
-            return item
+            return tbPlateItem(identifier, plate: "profile", title: "Профиль", activate: true)
+        }
+        if identifier == tbSeregaId {
+            return tbPlateItem(identifier, plate: "serega", title: "Серёга", activate: false)
+        }
+        if identifier == tbSoundId {
+            return tbButtonItem(identifier, key: "sound", title: "Звук")
+        }
+        if identifier == tbNotifId {
+            return tbButtonItem(identifier, key: "notif", title: "Уведомл.")
+        }
+        if identifier == tbSupportId {
+            return tbButtonItem(identifier, key: "support", title: "Поддержка")
         }
         return nil
     }
@@ -2083,21 +2305,12 @@ final class LupikApp: NSObject, NSApplicationDelegate, NSWindowDelegate, WKScrip
         js("window.lupik && window.lupik.toggle && window.lupik.toggle()")
     }
 
-    // Нажали на плашку профиля: показываем окно и открываем профиль
-    private func tbOpenProfile() {
-        if window.isMiniaturized { window.deminiaturize(nil) }
-        window.makeKeyAndOrderFront(nil)
-        NSApp.activate(ignoringOtherApps: true)
-        js("window.lupik && window.lupik.openProfile && window.lupik.openProfile()")
-    }
-
-    // Окно прислало свежую плашку профиля (лента кадров)
+    // Окно прислало свежую плашку (лента кадров): кладём в запас и обновляем все живые копии
     private func tbSetPlate(_ body: [String: Any]) {
-        guard let b64 = body["png"] as? String else { return }
-        let n = max(1, (body["n"] as? NSNumber)?.intValue ?? 1)
-        let p = (body["p"] as? NSNumber)?.doubleValue ?? 2.0
-        tbPlateData = (b64, n, p)
-        for v in tbPlates.allObjects { v.setStrip(b64, count: n, period: p) }
+        guard (body["png"] as? String) != nil else { return }
+        let id = (body["id"] as? String) ?? "profile"
+        tbPlateData[id] = body
+        for v in tbPlates.allObjects where v.plateId == id { v.apply(body) }
     }
 
     private func tbSetState(_ s: String) {
@@ -2127,46 +2340,9 @@ final class LupikApp: NSObject, NSApplicationDelegate, NSWindowDelegate, WKScrip
         for v in tbSliders.allObjects {
             v.setStyle(accent: tbAccent, fc: tbFc, lid: tbLid, effects: tbFx)
         }
-        tbRefreshChips()
-    }
-
-    private func tbRefreshChips() {
-        let fac = (tbInfo["fac"] as? String) ?? ""
-        let lv = (tbInfo["lv"] as? NSNumber)?.intValue ?? 0
-        let exw = (tbInfo["exw"] as? NSNumber)?.intValue ?? 0
-        let ex = (tbInfo["ex"] as? String) ?? ""
-        let cc = (tbInfo["cc"] as? String) ?? ""
-        let cn = (tbInfo["cn"] as? String) ?? ""
-
-        for v in tbChips.allObjects {
-            v.accent = tbAccent
-            if v.kind == "exchange" {
-                if exw > 0 && !ex.isEmpty {
-                    v.top = "ОБМЕН · НЕДЕЛЯ " + String(exw)
-                    v.main = "★ " + ex
-                } else {
-                    v.top = "ОБМЕН ЗНАЧКОВ"
-                    v.main = "неделя не выбрана"
-                }
-            } else if v.kind == "country" {
-                let flag = tbFlagEmoji(cc)
-                v.icon = flag.isEmpty ? "🌐" : flag
-                v.top = "СТРАНА VPN"
-                v.main = cn.isEmpty ? "—" : cn
-            } else if v.kind == "level" {
-                if fac.isEmpty {
-                    v.top = "ФРАКЦИЯ"
-                    v.main = "не выбрана"
-                } else {
-                    v.top = fac.uppercased()
-                    v.main = "Ур. " + String(lv)
-                }
-            } else if v.kind == "profile" {
-                // пока заглушка: настоящие аккаунты появятся позже
-                v.top = "ПРОФИЛЬ"
-                v.main = "Гость"
-            }
-        }
+        tbMuted = ((body["mu"] as? NSNumber)?.intValue ?? 0) == 1
+        tbNotifMuted = ((body["nm"] as? NSNumber)?.intValue ?? 0) == 1
+        tbRefreshButtons()
     }
 
     // MARK: отчёт для разбора неполадок
