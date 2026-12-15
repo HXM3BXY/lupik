@@ -25,9 +25,29 @@ final class DragStrip: NSView {
     }
 }
 
+// Есть ли на этом устройстве Touch Bar: сначала смотрим на модель, потом на то, запущена ли служба панели
+func deviceHasTouchBar() -> Bool {
+    var size: Int = 0
+    sysctlbyname("hw.model", nil, &size, nil, 0)
+    var model = ""
+    if size > 0 {
+        var buf = [CChar](repeating: 0, count: size)
+        sysctlbyname("hw.model", &buf, &size, nil, 0)
+        model = String(cString: buf)
+    }
+    let known: Set<String> = ["MacBookPro13,2", "MacBookPro13,3", "MacBookPro14,2", "MacBookPro14,3",
+                              "MacBookPro15,1", "MacBookPro15,2", "MacBookPro15,3", "MacBookPro15,4",
+                              "MacBookPro16,1", "MacBookPro16,2", "MacBookPro16,3", "MacBookPro16,4",
+                              "MacBookPro17,1", "Mac14,7"]
+    if known.contains(model) { return true }
+    for app in NSWorkspace.shared.runningApplications {
+        let id = app.bundleIdentifier ?? ""
+        if id.hasPrefix("com.apple.touchbar") || id == "com.apple.controlstrip" { return true }
+    }
+    return false
+}
+
 // Значок в Dock с красным кружком и цифрой. Рисуем сами: системная наклейка у некоторых устройств не появляется.
-// Кружок повторяет системный: без белой рамки, чуть приглушённый красный, цифра средней толщины,
-// центр кружка у правого верхнего угла самой иконки (поля иконки в картинке учтены).
 final class BadgeTileView: NSView {
     var count: Int = 0 {
         didSet { needsDisplay = true }
@@ -44,35 +64,21 @@ final class BadgeTileView: NSView {
         }
         if count <= 0 { return }
         let text: String = count > 99 ? "99+" : String(count)
-        // сама иконка в картинке занимает примерно 87% плитки, справа поле около 6%, сверху около 8%
-        let artW: CGFloat = bounds.width * 0.873
-        let h: CGFloat = artW * 0.37
-        let font = NSFont.systemFont(ofSize: h * 0.56, weight: .medium)
+        let h: CGFloat = bounds.height * 0.36
+        let font = NSFont.systemFont(ofSize: h * 0.66, weight: .bold)
         let attrs: [NSAttributedString.Key: Any] = [.font: font, .foregroundColor: NSColor.white]
         let label = text as NSString
         let sz = label.size(withAttributes: attrs)
-        let w: CGFloat = max(h, sz.width + h * 0.50)
-        let cx: CGFloat = bounds.width * 0.9375 - artW * 0.065
-        let cy: CGFloat = bounds.height * 0.918 - artW * 0.10
-        let rect = NSRect(x: cx + h / 2 - w, y: cy - h / 2, width: w, height: h)
+        let w: CGFloat = max(h, sz.width + h * 0.55)
+        let rect = NSRect(x: bounds.maxX - w - bounds.width * 0.02,
+                          y: bounds.maxY - h - bounds.height * 0.02,
+                          width: w, height: h)
         let path = NSBezierPath(roundedRect: rect, xRadius: h / 2, yRadius: h / 2)
-        let top = NSColor(calibratedRed: 0.875, green: 0.30, blue: 0.24, alpha: 1.0)
-        let bottom = NSColor(calibratedRed: 0.875, green: 0.35, blue: 0.29, alpha: 1.0)
-        NSGraphicsContext.saveGraphicsState()
-        let shadow = NSShadow()
-        shadow.shadowColor = NSColor(calibratedWhite: 0.0, alpha: 0.28)
-        shadow.shadowBlurRadius = h * 0.10
-        shadow.shadowOffset = NSSize(width: 0, height: -h * 0.03)
-        shadow.set()
-        top.setFill()
+        NSColor(calibratedRed: 1.0, green: 0.23, blue: 0.19, alpha: 1.0).setFill()
         path.fill()
-        NSGraphicsContext.restoreGraphicsState()
-        NSGraphicsContext.saveGraphicsState()
-        path.addClip()
-        if let grad = NSGradient(starting: top, ending: bottom) {
-            grad.draw(in: rect, angle: -90)
-        }
-        NSGraphicsContext.restoreGraphicsState()
+        path.lineWidth = h * 0.07
+        NSColor(calibratedWhite: 1.0, alpha: 0.9).setStroke()
+        path.stroke()
         label.draw(at: NSPoint(x: rect.midX - sz.width / 2, y: rect.midY - sz.height / 2), withAttributes: attrs)
     }
 }
@@ -1763,7 +1769,7 @@ final class LupikApp: NSObject, NSApplicationDelegate, NSWindowDelegate, WKScrip
 
     // Окно открылось: сообщаем версию и, если только что обновились, результат
     private func sendHello() {
-        sendJSON("onVersion", ["version": appVersion, "build": appBuild, "configured": updateSource() != nil])
+        sendJSON("onVersion", ["version": appVersion, "build": appBuild, "configured": updateSource() != nil, "touchbar": deviceHasTouchBar()])
         guard let attrs = try? FileManager.default.attributesOfItem(atPath: updStatePath),
               let m = attrs[.modificationDate] as? Date, Date().timeIntervalSince(m) < 180,
               let data = FileManager.default.contents(atPath: updStatePath),
@@ -2189,10 +2195,11 @@ final class LupikApp: NSObject, NSApplicationDelegate, NSWindowDelegate, WKScrip
         }
     }
 
-    private func tbPlateItem(_ identifier: NSTouchBarItem.Identifier, plate: String, title: String, activate: Bool) -> NSTouchBarItem {
-        let v = TBPlateView(frame: NSRect(x: 0, y: 0, width: 130, height: 30))
+    private func tbPlateItem(_ identifier: NSTouchBarItem.Identifier, plate: String, title: String, activate: Bool, width: CGFloat = 130, showTitle: Bool = true) -> NSTouchBarItem {
+        let v = TBPlateView(frame: NSRect(x: 0, y: 0, width: width, height: 30))
+        v.widthPt = width
         v.plateId = plate
-        v.placeholder = title
+        v.placeholder = showTitle ? title : ""
         v.onTap = { [weak self] in
             self?.tbTap(plate, activate: activate)
         }
@@ -2288,13 +2295,13 @@ final class LupikApp: NSObject, NSApplicationDelegate, NSWindowDelegate, WKScrip
             return tbPlateItem(identifier, plate: "serega", title: "Серёга", activate: false)
         }
         if identifier == tbSoundId {
-            return tbButtonItem(identifier, key: "sound", title: "Звук")
+            return tbPlateItem(identifier, plate: "sound", title: "Звук", activate: false, width: 38, showTitle: false)
         }
         if identifier == tbNotifId {
-            return tbButtonItem(identifier, key: "notif", title: "Уведомл.")
+            return tbPlateItem(identifier, plate: "notif", title: "Уведомления", activate: false, width: 38, showTitle: false)
         }
         if identifier == tbSupportId {
-            return tbButtonItem(identifier, key: "support", title: "Поддержка")
+            return tbPlateItem(identifier, plate: "support", title: "Чат", activate: true, width: 38, showTitle: false)
         }
         return nil
     }
