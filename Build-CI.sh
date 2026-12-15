@@ -33,7 +33,7 @@ APP="$OUT/$APP_NAME"
 mkdir -p "$APP/Contents/MacOS" "$APP/Contents/Resources"
 lipo -create "$OUT/L-arm64" "$OUT/L-x86" -output "$APP/Contents/MacOS/Lupik"
 cp Info.plist "$APP/Contents/Info.plist"
-cp AppIcon.icns "$APP/Contents/Resources/AppIcon.icns"
+cp AppIcon.icns "$APP/Contents/Resources/LupikIcon.icns"
 cp core.sh "$APP/Contents/Resources/core.sh"
 # сборки с GitHub берут обновления из ветки release (там лежит готовая сборка)
 sed 's/^BRANCH=.*/BRANCH=release/' update.conf > "$APP/Contents/Resources/update.conf"

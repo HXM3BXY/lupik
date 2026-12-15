@@ -72,7 +72,7 @@ if [ -z "$APP" ]; then
   [ -x "$APP/Contents/MacOS/Lupik" ] || fail "После сборки нет программы"
 
   cp Info.plist "$APP/Contents/Info.plist"
-  cp AppIcon.icns "$APP/Contents/Resources/AppIcon.icns"
+  cp AppIcon.icns "$APP/Contents/Resources/LupikIcon.icns"
   cp core.sh "$APP/Contents/Resources/core.sh"
   [ -f update.conf ] && cp update.conf "$APP/Contents/Resources/update.conf"
   cp -R ui "$APP/Contents/Resources/ui"

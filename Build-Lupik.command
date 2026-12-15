@@ -64,7 +64,7 @@ fi
 
 # 3) Содержимое приложения
 cp Info.plist "$APP/Contents/Info.plist"
-cp AppIcon.icns "$APP/Contents/Resources/AppIcon.icns"
+cp AppIcon.icns "$APP/Contents/Resources/LupikIcon.icns"
 cp core.sh "$APP/Contents/Resources/core.sh"
 [ -f update.conf ] && cp update.conf "$APP/Contents/Resources/update.conf"
 chmod +x "$APP/Contents/Resources/core.sh" "$APP/Contents/MacOS/Lupik"

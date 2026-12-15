@@ -7,6 +7,7 @@
 
 import Cocoa
 import WebKit
+import AVFoundation
 import UserNotifications
 
 // Прозрачная полоса сверху окна: за неё можно таскать окно
@@ -673,6 +674,9 @@ final class TBSliderView: NSView {
 
         fillL.startPoint = CGPoint(x: 0.0, y: 0.5)
         fillL.endPoint = CGPoint(x: 1.0, y: 0.5)
+        // у заливки скруглённый правый конец вокруг шайбы (раньше был прямой срез с острыми углами)
+        fillL.cornerRadius = H / 2
+        fillL.masksToBounds = true
         clip.addSublayer(fillL)
 
         sheen.startPoint = CGPoint(x: 0.0, y: 0.5)
@@ -887,7 +891,8 @@ final class TBSliderView: NSView {
             CATransaction.setDisableActions(true)
         }
         knobHost.position = CGPoint(x: cx, y: H / 2)
-        let fw: CGFloat = p < 0.02 ? 0 : cx + 4
+        // конец заливки — полукруг с центром в центре шайбы, поэтому над и под шайбой нет прямых углов
+        let fw: CGFloat = p < 0.02 ? 0 : min(bounds.width, cx + H / 2)
         fillL.frame = CGRect(x: 0, y: 0, width: fw, height: H)
         CATransaction.commit()
     }
@@ -1386,6 +1391,7 @@ final class LupikApp: NSObject, NSApplicationDelegate, NSWindowDelegate, WKScrip
             return
         }
         buildMenu()
+        refreshSystemIconOnce()
         // Выбранная иконка возвращается сразу при запуске, не дожидаясь окна
         if let saved = UserDefaults.standard.string(forKey: "lupikIconName") {
             applyIcon(saved)
@@ -1412,13 +1418,20 @@ final class LupikApp: NSObject, NSApplicationDelegate, NSWindowDelegate, WKScrip
         if pref.responds(to: NSSelectorFromString("_setAllowFileAccessFromFileURLs:")) {
             pref.setValue(true, forKey: fileKey)
         }
+        // камера на странице из файла: без этих двух настроек WebKit может не пустить getUserMedia
+        if pref.responds(to: NSSelectorFromString("_setMediaDevicesEnabled:")) {
+            pref.setValue(true, forKey: "mediaDevicesEnabled")
+        }
+        if pref.responds(to: NSSelectorFromString("_setMediaCaptureRequiresSecureConnection:")) {
+            pref.setValue(false, forKey: "mediaCaptureRequiresSecureConnection")
+        }
         web = WKWebView(frame: NSRect(x: 0, y: 0, width: 440, height: 720), configuration: conf)
         web.autoresizingMask = [.width, .height]
         web.uiDelegate = self
 
         let container = NSView(frame: NSRect(x: 0, y: 0, width: 440, height: 720))
         container.addSubview(web)
-        let strip = DragStrip(frame: NSRect(x: 0, y: 720 - 44, width: 440, height: 44))
+        let strip = DragStrip(frame: NSRect(x: 0, y: 720 - 24, width: 440, height: 24))   // только полоска над шапкой: ниже лежат плашка профиля и кнопки
         strip.autoresizingMask = [.width, .minYMargin]
         container.addSubview(strip)
 
@@ -1584,6 +1597,14 @@ final class LupikApp: NSObject, NSApplicationDelegate, NSWindowDelegate, WKScrip
             logNotify(notifMuted ? "уведомления выключены" : "уведомления включены")
         } else if cmd == "copyLog" {
             copyLog()
+        } else if cmd == "camCheck" {
+            camCheck()
+        } else if cmd == "camReset" {
+            camReset()
+        } else if cmd == "camSettings" {
+            if let u = URL(string: "x-apple.systempreferences:com.apple.preference.security?Privacy_Camera") {
+                NSWorkspace.shared.open(u)
+            }
         } else if cmd == "testNotify" {
             // на 10 секунд показываем цифру на значке: так можно проверить, что она рисуется
             badgeAlerts += 1
@@ -1765,6 +1786,42 @@ final class LupikApp: NSObject, NSApplicationDelegate, NSWindowDelegate, WKScrip
 
     private func sendUpdateError(_ msg: String) {
         sendJSON("onUpdate", ["kind": "error", "msg": msg])
+    }
+
+    // Камера: сначала смотрим, пускает ли система программу, и только потом включаем её в окне
+    private func camCheck() {
+        let st = AVCaptureDevice.authorizationStatus(for: .video)
+        if st == .authorized {
+            sendJSON("onCam", ["status": "ok"])
+        } else if st == .notDetermined {
+            AVCaptureDevice.requestAccess(for: .video) { granted in
+                DispatchQueue.main.async {
+                    self.sendJSON("onCam", ["status": granted ? "ok" : "denied"])
+                }
+            }
+        } else if st == .restricted {
+            sendJSON("onCam", ["status": "restricted"])
+        } else {
+            sendJSON("onCam", ["status": "denied"])
+        }
+    }
+
+    // После обновления программа получает новую подпись, и старое разрешение на камеру перестаёт подходить. Стираем его и спрашиваем заново.
+    private func camReset() {
+        let bid = Bundle.main.bundleIdentifier ?? "local.lupik.gateway"
+        DispatchQueue.global().async {
+            let p = Process()
+            p.executableURL = URL(fileURLWithPath: "/usr/bin/tccutil")
+            p.arguments = ["reset", "Camera", bid]
+            p.standardOutput = Pipe()
+            p.standardError = Pipe()
+            do {
+                try p.run()
+                p.waitUntilExit()
+            } catch {
+            }
+            DispatchQueue.main.async { self.camCheck() }
+        }
     }
 
     // Окно открылось: сообщаем версию и, если только что обновились, результат
@@ -2387,6 +2444,36 @@ final class LupikApp: NSObject, NSApplicationDelegate, NSWindowDelegate, WKScrip
     private func jsQuote(_ s: String) -> String {
         return "'" + s.replacingOccurrences(of: "\\", with: "\\\\")
                       .replacingOccurrences(of: "'", with: "\\'") + "'"
+    }
+
+    // Уведомления показывают значок, который система запомнила при первом знакомстве с программой, и после
+    // обновления он может остаться старым. Раз на каждую сборку просим систему перечитать значок:
+    // заново регистрируем программу и перезапускаем службу уведомлений (она сама тут же поднимается).
+    private func refreshSystemIconOnce() {
+        let key = "lupikIconRefreshedBuild"
+        let build = Int((Bundle.main.object(forInfoDictionaryKey: "CFBundleVersion") as? String) ?? "") ?? 0
+        if build == 0 || UserDefaults.standard.integer(forKey: key) >= build { return }
+        UserDefaults.standard.set(build, forKey: key)
+        let path = Bundle.main.bundlePath
+        DispatchQueue.global(qos: .utility).async {
+            let reg = "/System/Library/Frameworks/CoreServices.framework/Frameworks/LaunchServices.framework/Support/lsregister"
+            if FileManager.default.isExecutableFile(atPath: reg) {
+                let p = Process()
+                p.executableURL = URL(fileURLWithPath: reg)
+                p.arguments = ["-f", path]
+                p.standardOutput = FileHandle.nullDevice
+                p.standardError = FileHandle.nullDevice
+                try? p.run()
+                p.waitUntilExit()
+            }
+            let k = Process()
+            k.executableURL = URL(fileURLWithPath: "/usr/bin/killall")
+            k.arguments = ["NotificationCenter"]
+            k.standardOutput = FileHandle.nullDevice
+            k.standardError = FileHandle.nullDevice
+            try? k.run()
+            k.waitUntilExit()
+        }
     }
 
     private func buildMenu() {
