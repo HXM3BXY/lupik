@@ -61,6 +61,717 @@ final class BadgeTileView: NSView {
     }
 }
 
+// MARK: - Touch Bar: цвет, флаг, плашки и слайдер
+
+// Цвет в трёх числах: так проще смешивать оттенки без возни с цветовыми пространствами
+struct TBRGB {
+    var r: CGFloat
+    var g: CGFloat
+    var b: CGFloat
+
+    init(r: CGFloat, g: CGFloat, b: CGFloat) {
+        self.r = r
+        self.g = g
+        self.b = b
+    }
+
+    // из строки вида «#ff648c»; если не разобрали, берём фиолетовый
+    init(hex: String) {
+        var h = hex
+        if h.hasPrefix("#") { h.removeFirst() }
+        if h.count == 6, let v = UInt32(h, radix: 16) {
+            self.r = CGFloat((v >> 16) & 255) / 255.0
+            self.g = CGFloat((v >> 8) & 255) / 255.0
+            self.b = CGFloat(v & 255) / 255.0
+        } else {
+            self.r = 0.60
+            self.g = 0.42
+            self.b = 1.0
+        }
+    }
+
+    static let violet = TBRGB(r: 0.60, g: 0.42, b: 1.0)
+    static let white = TBRGB(r: 1.0, g: 1.0, b: 1.0)
+    static let black = TBRGB(r: 0.0, g: 0.0, b: 0.0)
+
+    func mixed(_ o: TBRGB, _ t: CGFloat) -> TBRGB {
+        return TBRGB(r: r + (o.r - r) * t, g: g + (o.g - g) * t, b: b + (o.b - b) * t)
+    }
+    func cg(_ a: CGFloat = 1.0) -> CGColor {
+        return CGColor(red: r, green: g, blue: b, alpha: a)
+    }
+    func ns(_ a: CGFloat = 1.0) -> NSColor {
+        return NSColor(calibratedRed: r, green: g, blue: b, alpha: a)
+    }
+}
+
+// Флаг страны из двухбуквенного кода: FI -> 🇫🇮 (две «региональные буквы» подряд)
+func tbFlagEmoji(_ code: String) -> String {
+    var out = ""
+    for u in code.uppercased().unicodeScalars {
+        if u.value < 65 || u.value > 90 { return "" }
+        if let f = UnicodeScalar(0x1F1E6 + (u.value - 65)) {
+            out.unicodeScalars.append(f)
+        } else {
+            return ""
+        }
+    }
+    return out.isEmpty ? "" : out
+}
+
+// Плашка на Touch Bar: две строки (мелкая подпись и основной текст), слева при желании значок-эмодзи
+final class TBChipView: NSView {
+    var icon: String = "" { didSet { refresh() } }
+    var top: String = "" { didSet { refresh() } }
+    var main: String = "" { didSet { refresh() } }
+    var accent: TBRGB = TBRGB.violet { didSet { needsDisplay = true } }
+    var minWidth: CGFloat = 70
+    var maxWidth: CGFloat = 200
+
+    private let topFont = NSFont.systemFont(ofSize: 8.5, weight: .semibold)
+    private let mainFont = NSFont.systemFont(ofSize: 12, weight: .semibold)
+    private let iconFont = NSFont.systemFont(ofSize: 17)
+
+    override init(frame frameRect: NSRect) {
+        super.init(frame: frameRect)
+    }
+
+    required init?(coder: NSCoder) {
+        fatalError("init(coder:) has not been implemented")
+    }
+
+    private func refresh() {
+        invalidateIntrinsicContentSize()
+        needsDisplay = true
+    }
+
+    private func textWidth(_ s: String, _ f: NSFont) -> CGFloat {
+        let attrs: [NSAttributedString.Key: Any] = [.font: f]
+        return ceil((s as NSString).size(withAttributes: attrs).width)
+    }
+
+    override var intrinsicContentSize: NSSize {
+        var w = max(textWidth(top, topFont) + 2, textWidth(main, mainFont))
+        w += 20
+        if !icon.isEmpty { w += 24 }
+        w = min(maxWidth, max(minWidth, w))
+        return NSSize(width: w, height: 30)
+    }
+
+    override func draw(_ dirtyRect: NSRect) {
+        let r = bounds.insetBy(dx: 0.5, dy: 0.5)
+        let bg = NSBezierPath(roundedRect: r, xRadius: 8, yRadius: 8)
+        NSColor(calibratedWhite: 0.16, alpha: 1.0).setFill()
+        bg.fill()
+        accent.ns(0.5).setStroke()
+        bg.lineWidth = 1.0
+        bg.stroke()
+
+        var x: CGFloat = 10
+        if !icon.isEmpty {
+            let ia: [NSAttributedString.Key: Any] = [.font: iconFont]
+            let isz = (icon as NSString).size(withAttributes: ia)
+            (icon as NSString).draw(at: NSPoint(x: x, y: (bounds.height - isz.height) / 2), withAttributes: ia)
+            x += 24
+        }
+        let ps = NSMutableParagraphStyle()
+        ps.lineBreakMode = .byTruncatingTail
+        let ta: [NSAttributedString.Key: Any] = [
+            .font: topFont,
+            .foregroundColor: NSColor(calibratedWhite: 0.62, alpha: 1.0),
+            .kern: 0.6,
+            .paragraphStyle: ps
+        ]
+        let ma: [NSAttributedString.Key: Any] = [
+            .font: mainFont,
+            .foregroundColor: NSColor(calibratedWhite: 0.97, alpha: 1.0),
+            .paragraphStyle: ps
+        ]
+        let avail = max(10, bounds.width - x - 9)
+        let mh = ceil((main as NSString).size(withAttributes: ma).height)
+        if top.isEmpty {
+            let y = (bounds.height - mh) / 2
+            (main as NSString).draw(in: NSRect(x: x, y: y, width: avail, height: mh), withAttributes: ma)
+        } else {
+            let th = ceil((top as NSString).size(withAttributes: ta).height)
+            let total = mh + th - 1
+            let y0 = (bounds.height - total) / 2
+            (main as NSString).draw(in: NSRect(x: x, y: y0, width: avail, height: mh), withAttributes: ma)
+            (top as NSString).draw(in: NSRect(x: x, y: y0 + mh - 1, width: avail, height: th), withAttributes: ta)
+        }
+    }
+}
+
+// Слайдер «вкинуть / сплюнуть лупик» для Touch Bar. Рисуем сами (слои Core Animation):
+// цвет берётся у выбранной фракции, а включённые в приложении эффекты повторяются здесь.
+final class TBSliderView: NSView {
+    var onFire: (() -> Void)?
+    private(set) var state = "off"
+
+    private let H: CGFloat = 30
+    private let knobD: CGFloat = 24
+    private let inset: CGFloat = 3
+
+    private var accent = TBRGB.violet
+    private var fx: Set<String> = []
+    private var progress: CGFloat = 0
+    private var dragging = false
+    private var fired = false
+    private var grabDX: CGFloat = 0
+    private var gen = 0
+    private var builtW: CGFloat = 0
+
+    private let clip = CALayer()
+    private let track = CAGradientLayer()
+    private let stripes = CAGradientLayer()
+    private let fillL = CAGradientLayer()
+    private let sheen = CAGradientLayer()
+    private let label = CATextLayer()
+    private let arrows = CALayer()
+    private var chevrons: [CAShapeLayer] = []
+    private let knob = CAGradientLayer()
+    private let bolt = CAShapeLayer()
+    private let ringHost = CALayer()
+    private let ring = CAShapeLayer()
+    private let orbitHost = CALayer()
+    private let orbitDot = CAShapeLayer()
+    private let sparks = CAEmitterLayer()
+
+    override init(frame frameRect: NSRect) {
+        super.init(frame: frameRect)
+        build()
+    }
+
+    required init?(coder: NSCoder) {
+        fatalError("init(coder:) has not been implemented")
+    }
+
+    override var intrinsicContentSize: NSSize {
+        return NSSize(width: 200, height: 30)
+    }
+
+    private var isOn: Bool {
+        return state == "starting" || state == "running" || state == "warn"
+    }
+    private var travel: CGFloat {
+        return max(1.0, bounds.width - knobD - inset * 2)
+    }
+    private func knobCenterX(_ p: CGFloat) -> CGFloat {
+        return inset + knobD / 2 + p * travel
+    }
+
+    // MARK: сборка слоёв
+
+    private func build() {
+        wantsLayer = true
+        guard let root = layer else { return }
+        root.masksToBounds = false
+
+        clip.cornerRadius = H / 2
+        clip.masksToBounds = true
+        clip.borderWidth = 1.0
+        root.addSublayer(clip)
+
+        track.colors = [NSColor(calibratedWhite: 0.10, alpha: 1.0).cgColor, NSColor(calibratedWhite: 0.21, alpha: 1.0).cgColor]
+        track.startPoint = CGPoint(x: 0.5, y: 1.0)
+        track.endPoint = CGPoint(x: 0.5, y: 0.0)
+        clip.addSublayer(track)
+
+        stripes.startPoint = CGPoint(x: 0.0, y: 0.5)
+        stripes.endPoint = CGPoint(x: 1.0, y: 0.5)
+        stripes.opacity = 0
+        clip.addSublayer(stripes)
+
+        fillL.startPoint = CGPoint(x: 0.0, y: 0.5)
+        fillL.endPoint = CGPoint(x: 1.0, y: 0.5)
+        clip.addSublayer(fillL)
+
+        sheen.startPoint = CGPoint(x: 0.0, y: 0.5)
+        sheen.endPoint = CGPoint(x: 1.0, y: 0.5)
+        sheen.colors = [NSColor.clear.cgColor, NSColor(calibratedWhite: 1.0, alpha: 0.38).cgColor, NSColor.clear.cgColor]
+        sheen.locations = [0.0, 0.5, 1.0]
+        sheen.opacity = 0
+        clip.addSublayer(sheen)
+
+        label.fontSize = 12
+        label.font = NSFont.systemFont(ofSize: 12, weight: .semibold)
+        label.foregroundColor = NSColor(calibratedWhite: 1.0, alpha: 0.96).cgColor
+        label.alignmentMode = .center
+        label.truncationMode = .end
+        label.contentsScale = 2.0
+        label.shadowColor = NSColor.black.cgColor
+        label.shadowOpacity = 0.55
+        label.shadowRadius = 2.0
+        label.shadowOffset = CGSize(width: 0, height: -0.5)
+        label.string = ""
+        clip.addSublayer(label)
+
+        for i in 0..<3 {
+            let c = CAShapeLayer()
+            let p = CGMutablePath()
+            p.move(to: CGPoint(x: 0, y: 0))
+            p.addLine(to: CGPoint(x: 4, y: 4))
+            p.addLine(to: CGPoint(x: 0, y: 8))
+            c.path = p
+            c.fillColor = nil
+            c.strokeColor = NSColor(calibratedWhite: 1.0, alpha: 0.96).cgColor
+            c.lineWidth = 1.8
+            c.lineCap = .round
+            c.lineJoin = .round
+            c.frame = CGRect(x: CGFloat(i) * 7, y: 0, width: 5, height: 8)
+            c.opacity = 0.3
+            arrows.addSublayer(c)
+            chevrons.append(c)
+        }
+        clip.addSublayer(arrows)
+
+        // бегунок
+        knob.bounds = CGRect(x: 0, y: 0, width: knobD, height: knobD)
+        knob.cornerRadius = knobD / 2
+        knob.type = .radial
+        knob.startPoint = CGPoint(x: 0.35, y: 0.72)
+        knob.endPoint = CGPoint(x: 1.0, y: 0.0)
+        knob.shadowOffset = CGSize(width: 0, height: 0)
+        knob.shadowPath = CGPath(ellipseIn: CGRect(x: 0, y: 0, width: knobD, height: knobD), transform: nil)
+        root.addSublayer(knob)
+
+        // молния на бегунке
+        let bp = CGMutablePath()
+        bp.move(to: CGPoint(x: 14.2, y: 21.5))
+        bp.addLine(to: CGPoint(x: 6.8, y: 12.2))
+        bp.addLine(to: CGPoint(x: 11.2, y: 12.2))
+        bp.addLine(to: CGPoint(x: 9.8, y: 2.8))
+        bp.addLine(to: CGPoint(x: 17.4, y: 13.4))
+        bp.addLine(to: CGPoint(x: 12.9, y: 13.4))
+        bp.closeSubpath()
+        bolt.frame = CGRect(x: 0, y: 0, width: knobD, height: knobD)
+        bolt.path = bp
+        bolt.lineJoin = .round
+        knob.addSublayer(bolt)
+
+        // бегущее кольцо вокруг бегунка
+        ringHost.bounds = CGRect(x: 0, y: 0, width: 30, height: 30)
+        ringHost.position = CGPoint(x: knobD / 2, y: knobD / 2)
+        ring.frame = ringHost.bounds
+        ring.path = CGPath(ellipseIn: CGRect(x: 1.5, y: 1.5, width: 27, height: 27), transform: nil)
+        ring.fillColor = nil
+        ring.lineWidth = 1.6
+        ring.lineDashPattern = [4, 4]
+        ring.lineCap = .round
+        ringHost.addSublayer(ring)
+        knob.addSublayer(ringHost)
+
+        // точка, бегущая по орбите
+        orbitHost.bounds = CGRect(x: 0, y: 0, width: 30, height: 30)
+        orbitHost.position = CGPoint(x: knobD / 2, y: knobD / 2)
+        orbitDot.frame = orbitHost.bounds
+        orbitDot.path = CGPath(ellipseIn: CGRect(x: 26, y: 13, width: 3.6, height: 3.6), transform: nil)
+        orbitHost.addSublayer(orbitDot)
+        knob.addSublayer(orbitHost)
+
+        // искры
+        sparks.frame = CGRect(x: 0, y: 0, width: knobD, height: knobD)
+        sparks.emitterPosition = CGPoint(x: knobD / 2, y: knobD / 2)
+        sparks.emitterShape = .circle
+        sparks.emitterSize = CGSize(width: 8, height: 8)
+        sparks.renderMode = .additive
+        sparks.birthRate = 0
+        knob.addSublayer(sparks)
+
+        // подвижное нажатие пальцем: если приходит как жест, а не как «мышь»
+        let pan = NSPanGestureRecognizer(target: self, action: #selector(panned(_:)))
+        pan.allowedTouchTypes = .direct
+        addGestureRecognizer(pan)
+    }
+
+    override func viewDidMoveToWindow() {
+        super.viewDidMoveToWindow()
+        if window != nil {
+            relayout(force: true)
+            applyStyle()
+        }
+    }
+
+    override func layout() {
+        super.layout()
+        relayout(force: false)
+    }
+
+    private func relayout(force: Bool) {
+        let w = bounds.width
+        if w < 20 { return }
+        if !force && abs(w - builtW) < 0.5 { return }
+        builtW = w
+        CATransaction.begin()
+        CATransaction.setDisableActions(true)
+        clip.frame = CGRect(x: 0, y: 0, width: w, height: H)
+        track.frame = clip.bounds
+        let p = w / 8.0
+        stripes.frame = CGRect(x: 0, y: 0, width: w + p, height: H)
+        sheen.frame = CGRect(x: -60, y: 0, width: 60, height: H)
+        CATransaction.commit()
+        placeKnob(progress, animated: false)
+        layoutLabel()
+    }
+
+    // MARK: положение бегунка и подписи
+
+    private func placeKnob(_ p: CGFloat, animated: Bool) {
+        let cx = knobCenterX(p)
+        CATransaction.begin()
+        if animated {
+            CATransaction.setAnimationDuration(0.38)
+            CATransaction.setAnimationTimingFunction(CAMediaTimingFunction(controlPoints: 0.2, 0.9, 0.2, 1.0))
+        } else {
+            CATransaction.setDisableActions(true)
+        }
+        knob.position = CGPoint(x: cx, y: H / 2)
+        let fw: CGFloat = p < 0.02 ? 0 : cx + 4
+        fillL.frame = CGRect(x: 0, y: 0, width: fw, height: H)
+        CATransaction.commit()
+    }
+
+    private var labelText: String {
+        switch state {
+        case "starting": return "Подключаю…"
+        case "running": return "Сплюнуть лупик"
+        case "warn": return "VPN пропал!"
+        case "stopping": return "Отключаю…"
+        case "error": return "Сбой. Вкинуть"
+        default: return "Вкинуть лупик"
+        }
+    }
+
+    private func layoutLabel() {
+        let w = bounds.width
+        let right = isOn
+        let showArrows = (state == "off" || state == "running" || state == "error")
+        CATransaction.begin()
+        CATransaction.setDisableActions(true)
+        arrows.isHidden = !showArrows
+        arrows.transform = CATransform3DIdentity
+        let aw: CGFloat = showArrows ? 26 : 0
+        if right {
+            arrows.frame = CGRect(x: 10, y: (H - 8) / 2, width: 19, height: 8)
+            arrows.transform = CATransform3DMakeScale(-1, 1, 1)
+            let lx = 10 + aw
+            label.frame = CGRect(x: lx, y: (H - 16) / 2 + 0.5, width: max(10, w - knobD - inset * 2 - 6 - lx), height: 16)
+        } else {
+            arrows.frame = CGRect(x: w - 10 - 19, y: (H - 8) / 2, width: 19, height: 8)
+            let lx = inset * 2 + knobD + 2
+            label.frame = CGRect(x: lx, y: (H - 16) / 2 + 0.5, width: max(10, w - lx - 10 - aw), height: 16)
+        }
+        label.string = labelText
+        CATransaction.commit()
+    }
+
+    private func goRest(animated: Bool) {
+        progress = isOn ? 1.0 : 0.0
+        placeKnob(progress, animated: animated)
+        layoutLabel()
+    }
+
+    // MARK: состояние и оформление
+
+    func setState(_ s: String) {
+        state = s
+        fired = false
+        gen += 1
+        applyStyle()
+        if !dragging { goRest(animated: true) }
+    }
+
+    func setStyle(color: TBRGB, effects: Set<String>) {
+        accent = color
+        fx = effects
+        applyStyle()
+    }
+
+    private func stripeColors(_ c: TBRGB) -> [Any] {
+        var out: [Any] = []
+        let clear = NSColor.clear.cgColor
+        let tint = c.cg(0.20)
+        for i in 0..<19 {
+            if i % 2 == 0 { out.append(clear) } else { out.append(tint) }
+        }
+        return out
+    }
+
+    private func applyStyle() {
+        let on = isOn
+        var main = accent
+        if state == "warn" { main = TBRGB(r: 1.0, g: 0.55, b: 0.24) }
+        if state == "error" { main = TBRGB(r: 1.0, g: 0.35, b: 0.31) }
+        let dark = main.mixed(TBRGB.black, 0.55)
+        let light = main.mixed(TBRGB.white, 0.45)
+        let gold = fx.contains("gold")
+        let horizon = fx.contains("horizon")
+        let goldMain = TBRGB(r: 0.96, g: 0.81, b: 0.35)
+
+        CATransaction.begin()
+        CATransaction.setDisableActions(true)
+        clip.borderColor = on ? main.cg(0.95) : TBRGB.white.cg(0.16)
+        fillL.colors = [main.mixed(TBRGB.black, 0.62).cg(), main.mixed(TBRGB.black, 0.22).cg()]
+        stripes.colors = stripeColors(light)
+        stripes.opacity = fx.contains("bg") ? (on ? 0.9 : 0.45) : 0
+
+        if gold {
+            knob.colors = [TBRGB(r: 1.0, g: 0.96, b: 0.77).cg(), goldMain.cg(), TBRGB(r: 0.72, g: 0.53, b: 0.04).cg()]
+            bolt.fillColor = TBRGB(r: 0.42, g: 0.28, b: 0.02).cg()
+        } else if horizon {
+            knob.colors = [TBRGB.black.cg(), main.mixed(TBRGB.black, 0.7).cg(), main.cg()]
+            bolt.fillColor = TBRGB.white.cg()
+        } else {
+            knob.colors = [TBRGB.white.cg(), light.cg(), main.cg()]
+            bolt.fillColor = main.mixed(TBRGB.black, 0.55).cg()
+        }
+        bolt.strokeColor = nil
+        knob.shadowColor = (gold ? goldMain : main).cg()
+        knob.shadowOpacity = on ? 0.9 : 0.5
+        knob.shadowRadius = on ? 6 : 3
+
+        ring.strokeColor = (gold ? goldMain : light).cg(0.95)
+        ring.lineWidth = horizon ? 2.4 : 1.6
+        if horizon {
+            ring.lineDashPattern = nil
+        } else {
+            ring.lineDashPattern = [4, 4]
+        }
+        ringHost.isHidden = !(fx.contains("ring") || horizon)
+        ringHost.opacity = on ? 1.0 : 0.55
+        orbitDot.fillColor = light.cg()
+        orbitHost.isHidden = !fx.contains("lid")
+        CATransaction.commit()
+
+        layoutLabel()
+        setupSparks(light)
+        restartAnimations()
+    }
+
+    private func dotImage() -> CGImage? {
+        let s = 12
+        guard let ctx = CGContext(data: nil, width: s, height: s, bitsPerComponent: 8, bytesPerRow: 0,
+                                  space: CGColorSpaceCreateDeviceRGB(),
+                                  bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue) else { return nil }
+        let colors = [CGColor(red: 1, green: 1, blue: 1, alpha: 1), CGColor(red: 1, green: 1, blue: 1, alpha: 0)] as CFArray
+        guard let grad = CGGradient(colorsSpace: CGColorSpaceCreateDeviceRGB(), colors: colors, locations: [0, 1]) else { return nil }
+        let c = CGPoint(x: CGFloat(s) / 2, y: CGFloat(s) / 2)
+        ctx.drawRadialGradient(grad, startCenter: c, startRadius: 0, endCenter: c, endRadius: CGFloat(s) / 2, options: [])
+        return ctx.makeImage()
+    }
+
+    private func setupSparks(_ c: TBRGB) {
+        let cell = CAEmitterCell()
+        cell.contents = dotImage()
+        cell.birthRate = 9
+        cell.lifetime = 0.9
+        cell.velocity = 16
+        cell.velocityRange = 8
+        cell.emissionRange = CGFloat.pi * 2
+        cell.scale = 0.55
+        cell.scaleRange = 0.25
+        cell.alphaSpeed = -1.0
+        cell.color = c.cg()
+        sparks.emitterCells = [cell]
+        sparks.birthRate = (fx.contains("spark") && isOn) ? 1 : 0
+    }
+
+    // MARK: анимации
+
+    private func restartAnimations() {
+        knob.removeAnimation(forKey: "glow")
+        knob.removeAnimation(forKey: "pulse")
+        ringHost.removeAnimation(forKey: "rot")
+        orbitHost.removeAnimation(forKey: "rot")
+        stripes.removeAnimation(forKey: "drift")
+        sheen.removeAnimation(forKey: "sweep")
+        bolt.removeAnimation(forKey: "flick")
+        for c in chevrons { c.removeAnimation(forKey: "wave") }
+
+        let on = isOn
+        let busy = (state == "starting" || state == "stopping" || state == "warn")
+        let w = bounds.width
+
+        if fx.contains("glow") {
+            let a = CABasicAnimation(keyPath: "shadowRadius")
+            a.fromValue = 3.0
+            a.toValue = on ? 8.0 : 5.0
+            a.duration = 0.9
+            a.autoreverses = true
+            a.repeatCount = Float.infinity
+            a.timingFunction = CAMediaTimingFunction(name: .easeInEaseOut)
+            knob.add(a, forKey: "glow")
+        }
+        if busy {
+            let a = CABasicAnimation(keyPath: "transform.scale")
+            a.fromValue = 1.0
+            a.toValue = 1.13
+            a.duration = state == "warn" ? 0.25 : 0.42
+            a.autoreverses = true
+            a.repeatCount = Float.infinity
+            knob.add(a, forKey: "pulse")
+        }
+        if !ringHost.isHidden {
+            let a = CABasicAnimation(keyPath: "transform.rotation.z")
+            a.fromValue = 0.0
+            a.toValue = Double.pi * 2
+            a.duration = on ? 2.2 : 5.5
+            a.repeatCount = Float.infinity
+            a.timingFunction = CAMediaTimingFunction(name: .linear)
+            ringHost.add(a, forKey: "rot")
+        }
+        if !orbitHost.isHidden {
+            let a = CABasicAnimation(keyPath: "transform.rotation.z")
+            a.fromValue = 0.0
+            a.toValue = -Double.pi * 2
+            a.duration = on ? 1.5 : 3.2
+            a.repeatCount = Float.infinity
+            a.timingFunction = CAMediaTimingFunction(name: .linear)
+            orbitHost.add(a, forKey: "rot")
+        }
+        if fx.contains("bg") && w > 20 {
+            let p = w / 8.0
+            let x0 = (w + p) / 2
+            let a = CABasicAnimation(keyPath: "position.x")
+            a.fromValue = x0
+            a.toValue = x0 - p
+            a.duration = on ? 1.6 : 3.4
+            a.repeatCount = Float.infinity
+            a.timingFunction = CAMediaTimingFunction(name: .linear)
+            stripes.add(a, forKey: "drift")
+        }
+        if busy || fx.contains("holo") {
+            sheen.opacity = 1
+            let a = CABasicAnimation(keyPath: "position.x")
+            a.fromValue = -30.0
+            a.toValue = Double(w + 30)
+            a.duration = busy ? 1.0 : 2.6
+            a.repeatCount = Float.infinity
+            a.timingFunction = CAMediaTimingFunction(name: .easeInEaseOut)
+            sheen.add(a, forKey: "sweep")
+        } else {
+            sheen.opacity = 0
+        }
+        if fx.contains("bolt") {
+            let a = CAKeyframeAnimation(keyPath: "opacity")
+            a.values = [1.0, 1.0, 0.25, 1.0, 0.55, 1.0, 1.0]
+            a.keyTimes = [0.0, 0.5, 0.54, 0.58, 0.62, 0.7, 1.0]
+            a.duration = 1.7
+            a.repeatCount = Float.infinity
+            bolt.add(a, forKey: "flick")
+        }
+        if !arrows.isHidden {
+            for (i, c) in chevrons.enumerated() {
+                let a = CABasicAnimation(keyPath: "opacity")
+                a.fromValue = 0.25
+                a.toValue = 1.0
+                a.duration = 0.5
+                a.autoreverses = true
+                a.repeatCount = Float.infinity
+                a.beginTime = CACurrentMediaTime() + Double(i) * 0.16
+                a.fillMode = .backwards
+                c.add(a, forKey: "wave")
+            }
+        }
+    }
+
+    // MARK: касание
+
+    private func nudge() {
+        let dir: CGFloat = isOn ? -1 : 1
+        let a = CABasicAnimation(keyPath: "transform.translation.x")
+        a.fromValue = 0.0
+        a.toValue = 7.0 * dir
+        a.duration = 0.12
+        a.autoreverses = true
+        knob.add(a, forKey: "nudge")
+    }
+
+    private func begin(_ x: CGFloat) {
+        if dragging || state == "stopping" { return }
+        let cx = knobCenterX(progress)
+        if abs(x - cx) > 42 {
+            nudge()
+            return
+        }
+        dragging = true
+        fired = false
+        grabDX = x - cx
+        gen += 1
+        arrows.opacity = 0
+        NSHapticFeedbackManager.defaultPerformer.perform(.alignment, performanceTime: .now)
+    }
+
+    private func move(_ x: CGFloat) {
+        if !dragging { return }
+        var p = (x - grabDX - inset - knobD / 2) / travel
+        p = min(1.0, max(0.0, p))
+        progress = p
+        placeKnob(p, animated: false)
+        if !fired {
+            if (!isOn && p >= 0.9) || (isOn && p <= 0.1) {
+                fire()
+            }
+        }
+    }
+
+    private func fire() {
+        fired = true
+        NSHapticFeedbackManager.defaultPerformer.perform(.levelChange, performanceTime: .now)
+        onFire?()
+        let target: CGFloat = isOn ? 0.0 : 1.0
+        progress = target
+        placeKnob(target, animated: true)
+    }
+
+    private func end() {
+        if !dragging { return }
+        dragging = false
+        arrows.opacity = 1
+        gen += 1
+        let g = gen
+        if fired {
+            // ждём, пока окно подтвердит новое состояние; не дождались: бегунок возвращается на место
+            DispatchQueue.main.asyncAfter(deadline: .now() + 1.6) { [weak self] in
+                guard let s = self else { return }
+                if s.gen == g {
+                    s.fired = false
+                    s.goRest(animated: true)
+                }
+            }
+        } else {
+            goRest(animated: true)
+        }
+    }
+
+    override func mouseDown(with event: NSEvent) {
+        begin(convert(event.locationInWindow, from: nil).x)
+    }
+
+    override func mouseDragged(with event: NSEvent) {
+        move(convert(event.locationInWindow, from: nil).x)
+    }
+
+    override func mouseUp(with event: NSEvent) {
+        end()
+    }
+
+    @objc private func panned(_ g: NSPanGestureRecognizer) {
+        let x = g.location(in: self).x
+        switch g.state {
+        case .began:
+            begin(x)
+            move(x)
+        case .changed:
+            move(x)
+        case .ended, .cancelled, .failed:
+            end()
+        default:
+            break
+        }
+    }
+}
+
 final class LupikApp: NSObject, NSApplicationDelegate, NSWindowDelegate, WKScriptMessageHandler, WKUIDelegate, UNUserNotificationCenterDelegate, NSTouchBarDelegate {
 
     private var window: NSWindow!
@@ -77,11 +788,18 @@ final class LupikApp: NSObject, NSApplicationDelegate, NSWindowDelegate, WKScrip
     private var iconImage: NSImage? = nil
     private var badgeView: BadgeTileView? = nil
     // слайдер на Touch Bar
-    private var tbItem: NSSliderTouchBarItem? = nil
-    private var tbFired = false     // за одно движение пальца срабатываем один раз
-    private var tbGen = 0           // номер последнего движения: по нему понимаем, что палец убрали
+    private var tbSlider: TBSliderView? = nil
+    private var tbExch: TBChipView? = nil
+    private var tbCountry: TBChipView? = nil
+    private var tbLevel: TBChipView? = nil
     private var tbState = "off"
+    private var tbAccent = TBRGB.violet
+    private var tbFx: Set<String> = []
+    private var tbInfo: [String: Any] = [:]
     private let tbSliderId = NSTouchBarItem.Identifier("ru.lupik.connect")
+    private let tbExchId = NSTouchBarItem.Identifier("ru.lupik.exchange")
+    private let tbCountryId = NSTouchBarItem.Identifier("ru.lupik.country")
+    private let tbLevelId = NSTouchBarItem.Identifier("ru.lupik.level")
     private var checking = false
     private var pollTicks = 0
     private var lastAutoCheck = Date.distantPast
@@ -295,6 +1013,8 @@ final class LupikApp: NSObject, NSApplicationDelegate, NSWindowDelegate, WKScrip
             }
         } else if cmd == "ui" {
             if let st = body["s"] as? String { tbSetState(st) }
+        } else if cmd == "tb" {
+            tbApply(body)
         } else if cmd == "copyLog" {
             copyLog()
         } else if cmd == "testNotify" {
@@ -840,76 +1560,115 @@ final class LupikApp: NSObject, NSApplicationDelegate, NSWindowDelegate, WKScrip
         completionHandler()
     }
 
-    // MARK: Touch Bar: слайдер «вкинуть / сплюнуть лупик»
+    // MARK: Touch Bar: слайдер «вкинуть / сплюнуть лупик» и плашки с обменом, страной и уровнем
 
     private func setupTouchBar() {
         let bar = NSTouchBar()
         bar.delegate = self
-        bar.defaultItemIdentifiers = [tbSliderId]
+        bar.defaultItemIdentifiers = [tbSliderId, tbExchId, tbCountryId, tbLevelId]
         window.touchBar = bar
     }
 
     func touchBar(_ touchBar: NSTouchBar, makeItemForIdentifier identifier: NSTouchBarItem.Identifier) -> NSTouchBarItem? {
-        if identifier != tbSliderId { return nil }
-        logNotify("TouchBar: система запросила слайдер")
-        let item = NSSliderTouchBarItem(identifier: identifier)
-        item.slider.minValue = 0
-        item.slider.maxValue = 1
-        item.slider.isContinuous = true       // действия приходят, пока палец ведёт бегунок: срабатываем у края, не дожидаясь, когда палец отпустят
-        item.slider.trackFillColor = NSColor(calibratedRed: 0.49, green: 0.30, blue: 1.0, alpha: 1.0)
-        item.minimumSliderWidth = 320
-        item.maximumSliderWidth = 640
-        item.target = self
-        item.action = #selector(tbSliderMoved(_:))
-        tbItem = item
-        tbRefresh()
-        return item
-    }
-
-    private func tbIsOn() -> Bool {
-        return tbState == "starting" || tbState == "running" || tbState == "warn"
-    }
-
-    // Подпись и положение бегунка соответствуют тому, что сейчас в окне
-    private func tbRefresh() {
-        guard let item = tbItem else { return }
-        item.slider.doubleValue = tbIsOn() ? 1.0 : 0.0
-        item.slider.isEnabled = (tbState != "stopping")
-        switch tbState {
-        case "starting": item.label = "Подключаю…"
-        case "running": item.label = "← Сплюнуть лупик"
-        case "warn": item.label = "VPN пропал!"
-        case "stopping": item.label = "Отключаю…"
-        case "error": item.label = "Сбой. Вкинуть →"
-        default: item.label = "Вкинуть лупик →"
+        if identifier == tbSliderId {
+            logNotify("TouchBar: система запросила слайдер")
+            let v = TBSliderView(frame: NSRect(x: 0, y: 0, width: 200, height: 30))
+            v.onFire = { [weak self] in
+                self?.tbToggle()
+            }
+            v.setStyle(color: tbAccent, effects: tbFx)
+            v.setState(tbState)
+            tbSlider = v
+            let item = NSCustomTouchBarItem(identifier: identifier)
+            item.view = v
+            return item
         }
+        if identifier == tbExchId {
+            let v = TBChipView(frame: NSRect(x: 0, y: 0, width: 170, height: 30))
+            v.maxWidth = 190
+            tbExch = v
+            tbRefreshChips()
+            let item = NSCustomTouchBarItem(identifier: identifier)
+            item.view = v
+            return item
+        }
+        if identifier == tbCountryId {
+            let v = TBChipView(frame: NSRect(x: 0, y: 0, width: 110, height: 30))
+            v.maxWidth = 125
+            tbCountry = v
+            tbRefreshChips()
+            let item = NSCustomTouchBarItem(identifier: identifier)
+            item.view = v
+            return item
+        }
+        if identifier == tbLevelId {
+            let v = TBChipView(frame: NSRect(x: 0, y: 0, width: 80, height: 30))
+            v.maxWidth = 100
+            tbLevel = v
+            tbRefreshChips()
+            let item = NSCustomTouchBarItem(identifier: identifier)
+            item.view = v
+            return item
+        }
+        return nil
+    }
+
+    // Довели бегунок до края: делаем то же, что нажатие на шайбу в окне
+    private func tbToggle() {
+        logNotify("TouchBar: бегунок у края, состояние " + tbState + ", нажимаю шайбу")
+        js("window.lupik && window.lupik.toggle && window.lupik.toggle()")
     }
 
     private func tbSetState(_ s: String) {
         tbState = s
-        tbFired = false
-        tbRefresh()
+        tbSlider?.setState(s)
     }
 
-    // Довели бегунок до края: делаем то же, что нажатие на шайбу в окне.
-    // Срабатываем сразу у края, а не когда палец отпустят: у Touch Bar «отпускание» бывает мимо бегунка, и тогда ничего не приходило.
-    @objc private func tbSliderMoved(_ sender: Any?) {
-        guard let item = tbItem else { return }
-        let v = item.slider.doubleValue
-        tbGen += 1
-        let gen = tbGen
-        if tbState != "stopping" && !tbFired {
-            if (!tbIsOn() && v >= 0.9) || (tbIsOn() && v <= 0.1) {
-                tbFired = true
-                logNotify("TouchBar: бегунок у края (" + String(format: "%.2f", v) + "), состояние " + tbState + ", нажимаю шайбу")
-                js("window.lupik && window.lupik.toggle && window.lupik.toggle()")
+    // Из окна пришли цвет фракции, включённые эффекты, обмен, страна и уровень
+    private func tbApply(_ body: [String: Any]) {
+        tbInfo = body
+        if let c = body["col"] as? String { tbAccent = TBRGB(hex: c) }
+        let fxs = (body["fx"] as? String) ?? ""
+        var set = Set<String>()
+        for part in fxs.split(separator: ",") { set.insert(String(part)) }
+        tbFx = set
+        tbSlider?.setStyle(color: tbAccent, effects: tbFx)
+        tbRefreshChips()
+    }
+
+    private func tbRefreshChips() {
+        let fac = (tbInfo["fac"] as? String) ?? ""
+        let lv = (tbInfo["lv"] as? NSNumber)?.intValue ?? 0
+        let exw = (tbInfo["exw"] as? NSNumber)?.intValue ?? 0
+        let ex = (tbInfo["ex"] as? String) ?? ""
+        let cc = (tbInfo["cc"] as? String) ?? ""
+        let cn = (tbInfo["cn"] as? String) ?? ""
+
+        if let v = tbExch {
+            v.accent = tbAccent
+            if exw > 0 && !ex.isEmpty {
+                v.top = "ОБМЕН · НЕДЕЛЯ " + String(exw)
+                v.main = "★ " + ex
+            } else {
+                v.top = "ОБМЕН ЗНАЧКОВ"
+                v.main = "неделя не выбрана"
             }
         }
-        // палец убрали (движений нет): бегунок возвращается туда, где он должен быть по состоянию
-        DispatchQueue.main.asyncAfter(deadline: .now() + 1.5) {
-            if gen == self.tbGen {
-                self.tbFired = false
-                self.tbRefresh()
+        if let v = tbCountry {
+            v.accent = tbAccent
+            let flag = tbFlagEmoji(cc)
+            v.icon = flag.isEmpty ? "🌐" : flag
+            v.top = "СТРАНА VPN"
+            v.main = cn.isEmpty ? "—" : cn
+        }
+        if let v = tbLevel {
+            v.accent = tbAccent
+            if fac.isEmpty {
+                v.top = "ФРАКЦИЯ"
+                v.main = "не выбрана"
+            } else {
+                v.top = fac.uppercased()
+                v.main = "Ур. " + String(lv)
             }
         }
     }
@@ -931,6 +1690,8 @@ final class LupikApp: NSObject, NSApplicationDelegate, NSWindowDelegate, WKScrip
         let pb = NSPasteboard.general
         pb.clearContents()
         pb.setString(text, forType: .string)
+        // последние строчки показываем и в чате поддержки
+        sendJSON("onLog", ["text": tail("/tmp/lupik.log", 8)])
     }
 
     // MARK: мелочи
