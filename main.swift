@@ -17,6 +17,8 @@ final class DragStrip: NSView {
     override func hitTest(_ point: NSPoint) -> NSView? {
         let free = 170.0 * frame.width / 440.0
         if point.x > frame.maxX - free { return nil }
+        // левый край тоже свободен: там крестик «Скрыть окно», нарисованный самой страницей
+        if point.x < frame.minX + 48.0 * frame.width / 440.0 { return nil }
         return super.hitTest(point)
     }
     override var mouseDownCanMoveWindow: Bool { return true }
@@ -64,23 +66,33 @@ final class BadgeTileView: NSView {
             img.draw(in: bounds)
         }
         if count <= 0 { return }
+        // Размеры и цвет сняты с системного значка из Dock: круг примерно 0,4 от плитки, без белой окантовки, цифра средней толщины.
+        // Цвет задаём в sRGB: с «калиброванным» красным значок выходил бледным и оранжеватым.
         let text: String = count > 99 ? "99+" : String(count)
-        let h: CGFloat = bounds.height * 0.36
-        let font = NSFont.systemFont(ofSize: h * 0.66, weight: .bold)
+        let d: CGFloat = bounds.height * 0.40
+        let font = NSFont.systemFont(ofSize: d * 0.52, weight: .medium)
         let attrs: [NSAttributedString.Key: Any] = [.font: font, .foregroundColor: NSColor.white]
         let label = text as NSString
         let sz = label.size(withAttributes: attrs)
-        let w: CGFloat = max(h, sz.width + h * 0.55)
-        let rect = NSRect(x: bounds.maxX - w - bounds.width * 0.02,
-                          y: bounds.maxY - h - bounds.height * 0.02,
-                          width: w, height: h)
-        let path = NSBezierPath(roundedRect: rect, xRadius: h / 2, yRadius: h / 2)
-        NSColor(calibratedRed: 1.0, green: 0.23, blue: 0.19, alpha: 1.0).setFill()
-        path.fill()
-        path.lineWidth = h * 0.07
-        NSColor(calibratedWhite: 1.0, alpha: 0.9).setStroke()
-        path.stroke()
-        label.draw(at: NSPoint(x: rect.midX - sz.width / 2, y: rect.midY - sz.height / 2), withAttributes: attrs)
+        let w: CGFloat = text.count <= 2 ? d : max(d, sz.width + d * 0.62)
+        // отступ от края плитки 3%: ничего не упирается в край и не обрезается
+        let inset: CGFloat = bounds.width * 0.03
+        let rect = NSRect(x: bounds.maxX - w - inset,
+                          y: bounds.maxY - d - inset,
+                          width: w, height: d)
+        let path = NSBezierPath(roundedRect: rect, xRadius: d / 2, yRadius: d / 2)
+        let top = NSColor(srgbRed: 236.0 / 255.0, green: 58.0 / 255.0, blue: 49.0 / 255.0, alpha: 1.0)
+        let bottom = NSColor(srgbRed: 240.0 / 255.0, green: 72.0 / 255.0, blue: 66.0 / 255.0, alpha: 1.0)
+        if let grad = NSGradient(starting: top, ending: bottom) {
+            grad.draw(in: path, angle: -90)
+        } else {
+            top.setFill()
+            path.fill()
+        }
+        // цифру ставим по высоте заглавных, а не по строке с запасом под хвостики: так она ровно по центру круга
+        let origin = NSPoint(x: rect.midX - sz.width / 2,
+                             y: rect.midY - font.capHeight / 2 + font.descender)
+        label.draw(at: origin, withAttributes: attrs)
     }
 }
 
@@ -1479,6 +1491,8 @@ final class LupikApp: NSObject, NSApplicationDelegate, NSWindowDelegate, WKScrip
         window.title = "ЛУПИК"
         window.titlebarAppearsTransparent = true
         window.titleVisibility = .hidden
+        hideSystemWindowButtons()
+        window.collectionBehavior = [.fullScreenNone]
         window.backgroundColor = NSColor(calibratedRed: 0.035, green: 0.031, blue: 0.051, alpha: 1.0)
         window.contentView = container
         window.delegate = self
@@ -1512,12 +1526,29 @@ final class LupikApp: NSObject, NSApplicationDelegate, NSWindowDelegate, WKScrip
         autoCheckUpdate()
     }
 
+    // Красной, жёлтой и зелёной кнопок в окне нет: окно прячется крестиком в самой программе
+    private func hideSystemWindowButtons() {
+        guard let w = window else { return }
+        let kinds: [NSWindow.ButtonType] = [.closeButton, .miniaturizeButton, .zoomButton]
+        for k in kinds {
+            w.standardWindowButton(k)?.isHidden = true
+        }
+    }
+
+    func windowDidBecomeKey(_ notification: Notification) {
+        hideSystemWindowButtons()
+    }
+
+    func windowDidResize(_ notification: Notification) {
+        hideSystemWindowButtons()
+    }
+
     func applicationShouldTerminateAfterLastWindowClosed(_ sender: NSApplication) -> Bool {
         return false
     }
 
-    // Красный крестик не закрывает ЛУПИК, а просто прячет окно, как в других программах
-    // (в Dock остаётся обычный значок, шлюз продолжает работать). Жёлтая кнопка сворачивает окно как обычно.
+    // Закрытие окна (крестик в программе или Cmd+W) не выключает ЛУПИК, а просто прячет окно
+    // (в Dock остаётся обычный значок, шлюз продолжает работать).
     func windowShouldClose(_ sender: NSWindow) -> Bool {
         sender.orderOut(nil)
         return false
@@ -1599,6 +1630,8 @@ final class LupikApp: NSObject, NSApplicationDelegate, NSWindowDelegate, WKScrip
             startCore()
         } else if cmd == "stop" {
             stopCore()
+        } else if cmd == "hideWindow" {
+            window?.orderOut(nil)
         } else if cmd == "hello" {
             sendHello()
         } else if cmd == "checkUpdate" {
@@ -2536,6 +2569,34 @@ final class LupikApp: NSObject, NSApplicationDelegate, NSWindowDelegate, WKScrip
                                    action: #selector(NSApplication.terminate(_:)),
                                    keyEquivalent: "q"))
         appItem.submenu = appMenu
+
+        /* меню «Правка»: без него в полях ввода не работают Cmd+V, Cmd+C, Cmd+A и Cmd+Z.
+           Нужно, чтобы вставлять код из письма и пароль в окне входа */
+        let editItem = NSMenuItem()
+        mainMenu.addItem(editItem)
+        let editMenu = NSMenu(title: "Правка")
+        editMenu.addItem(NSMenuItem(title: "Отменить",
+                                    action: Selector(("undo:")),
+                                    keyEquivalent: "z"))
+        let redoItem = NSMenuItem(title: "Повторить",
+                                  action: Selector(("redo:")),
+                                  keyEquivalent: "z")
+        redoItem.keyEquivalentModifierMask = [.command, .shift]
+        editMenu.addItem(redoItem)
+        editMenu.addItem(NSMenuItem.separator())
+        editMenu.addItem(NSMenuItem(title: "Вырезать",
+                                    action: #selector(NSText.cut(_:)),
+                                    keyEquivalent: "x"))
+        editMenu.addItem(NSMenuItem(title: "Скопировать",
+                                    action: #selector(NSText.copy(_:)),
+                                    keyEquivalent: "c"))
+        editMenu.addItem(NSMenuItem(title: "Вставить",
+                                    action: #selector(NSText.paste(_:)),
+                                    keyEquivalent: "v"))
+        editMenu.addItem(NSMenuItem(title: "Выделить всё",
+                                    action: #selector(NSText.selectAll(_:)),
+                                    keyEquivalent: "a"))
+        editItem.submenu = editMenu
 
         let viewItem = NSMenuItem()
         mainMenu.addItem(viewItem)

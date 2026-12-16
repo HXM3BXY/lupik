@@ -5,8 +5,9 @@
 --   2. Слева «SQL Editor», потом «New query».
 --   3. Вставь сюда ВЕСЬ этот файл и нажми «Run». Внизу должно написаться «Success».
 --
--- ПЕРЕД ЭТИМ в проекте: Authentication, Sign In / Providers, Email: выключи «Confirm email».
--- (Ники превращаются в служебный адрес вида ник@lupik.local, письма на него не приходят.)
+-- ПЕРЕД ЭТИМ ничего менять не нужно: вход в программе идёт по настоящей почте и паролю,
+-- ник это просто имя в программе. Письмо с подтверждением уходит на почту человека
+-- (для этого в Supabase настроена своя отправка писем, раздел Authentication, Emails).
 --
 -- ПОСЛЕ ТОГО как создашь оба аккаунта (свой и Руслана): там же в Authentication
 -- выключи «Allow new users to sign up». Тогда никто чужой аккаунт не заведёт, даже
@@ -81,6 +82,11 @@ drop policy if exists profiles_read on public.profiles;
 create policy profiles_read on public.profiles
   for select to authenticated
   using (true);
+
+-- права на таблицу (нужны, даже если в Supabase не стоит галочка «Grant API access to new tables automatically»);
+-- что именно можно, решают правила выше и ниже, анонимным доступа нет
+grant select, insert, update, delete on public.profiles to authenticated;
+revoke all on public.profiles from anon;
 
 -- свой профиль править можно, а роль себе поменять нельзя
 drop policy if exists profiles_update_own on public.profiles;

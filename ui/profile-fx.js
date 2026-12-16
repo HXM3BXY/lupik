@@ -5,7 +5,7 @@
    то слабеют и пропадают совсем, потом возвращаются. Быстрые движения (мерцание, шум) идут 4 раза за круг (фаза uf).
    Огонь, дым, пыль, лёд и кислота считаются по пикселям на уменьшенной картинке с шумом, который сам повторяется за круг. */
 var PFX=(function(){
-  var TAU=Math.PI*2,PER=8,LOOPS=4,FR=96,HOLD=false;
+  var TAU=Math.PI*2,PER=8,LOOPS=4,FR=480,HOLD=false;
   function rng(seed){var a=seed>>>0;return function(){a=(a+0x6D2B79F5)>>>0;var t=a;t=Math.imul(t^(t>>>15),t|1);t^=t+Math.imul(t^(t>>>7),t|61);return((t^(t>>>14))>>>0)/4294967296}}
   function clamp(v,a,b){return v<a?a:(v>b?b:v)}
   function sm(a,b,x){var t=(x-a)/(b-a);t=t<0?0:(t>1?1:t);return t*t*(3-2*t)}
