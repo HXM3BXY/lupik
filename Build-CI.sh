@@ -27,7 +27,8 @@ APP_NAME="ЛУПИК.app"
 VOL="ЛУПИК"
 OUT="out"
 
-read -r VER BN _ < version.txt
+read -r VER BN _ < version.txt || true   # у последней строки может не быть перевода строки: read тогда возвращает 1, а set -e это убивал
+[ -n "${VER:-}" ] && [ -n "${BN:-}" ] || { echo "::error::version.txt пустой или в неверном формате (пример: 2.29 40)"; exit 1; }
 PL_VER=$(/usr/libexec/PlistBuddy -c "Print :CFBundleShortVersionString" Info.plist)
 PL_BN=$(/usr/libexec/PlistBuddy -c "Print :CFBundleVersion" Info.plist)
 if [ "$VER" != "$PL_VER" ] || [ "$BN" != "$PL_BN" ]; then
