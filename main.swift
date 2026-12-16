@@ -17,8 +17,6 @@ final class DragStrip: NSView {
     override func hitTest(_ point: NSPoint) -> NSView? {
         let free = 170.0 * frame.width / 440.0
         if point.x > frame.maxX - free { return nil }
-        // левый край тоже свободен: там крестик «Скрыть окно», нарисованный самой страницей
-        if point.x < frame.minX + 48.0 * frame.width / 440.0 { return nil }
         return super.hitTest(point)
     }
     override var mouseDownCanMoveWindow: Bool { return true }
@@ -382,6 +380,136 @@ final class TBChipView: NSView {
             (main as NSString).draw(in: NSRect(x: x, y: y0, width: avail, height: mh), withAttributes: ma)
             (top as NSString).draw(in: NSRect(x: x, y: y0 + mh - 1, width: avail, height: th), withAttributes: ta)
         }
+    }
+}
+
+// Тревога на Touch Bar: пропал VPN, и на всю панель поверх всех кнопок мигает красная плашка.
+// Текст длинный: если он не влезает, он едет бегущей строкой по кругу без остановок. Всё рисует сама программа.
+final class TBAlertView: NSView {
+    var onTap: (() -> Void)?
+    let widthPt: CGFloat = 670
+
+    private let message = "ВАС ЗАДУДОСИЛ   •   ТОНИ ГОВНЯНО   •   ПЕРЕПОДКЛЮЧИТЕ VPN"
+    private let glow = CALayer()
+    private let strip = CALayer()
+    private let textA = CATextLayer()
+    private let textB = CATextLayer()
+    private var lastTap = Date.distantPast
+    private var builtW: CGFloat = -1
+
+    override init(frame frameRect: NSRect) {
+        super.init(frame: frameRect)
+        wantsLayer = true
+        layer?.cornerRadius = 8
+        layer?.masksToBounds = true
+        layer?.backgroundColor = NSColor(calibratedRed: 0.16, green: 0.02, blue: 0.02, alpha: 1.0).cgColor
+        layer?.borderWidth = 1
+        layer?.borderColor = NSColor(calibratedRed: 1.0, green: 0.35, blue: 0.3, alpha: 1.0).cgColor
+        glow.backgroundColor = NSColor(calibratedRed: 1.0, green: 0.2, blue: 0.17, alpha: 1.0).cgColor
+        layer?.addSublayer(glow)
+        let sc = NSScreen.main?.backingScaleFactor ?? 2.0
+        textA.contentsScale = sc
+        textB.contentsScale = sc
+        textA.isWrapped = false
+        textB.isWrapped = false
+        textA.foregroundColor = NSColor.white.cgColor
+        textB.foregroundColor = NSColor.white.cgColor
+        strip.addSublayer(textA)
+        strip.addSublayer(textB)
+        layer?.addSublayer(strip)
+        let click = NSClickGestureRecognizer(target: self, action: #selector(clicked(_:)))
+        click.allowedTouchTypes = .direct
+        addGestureRecognizer(click)
+    }
+
+    required init?(coder: NSCoder) {
+        fatalError("init(coder:) has not been implemented")
+    }
+
+    override var intrinsicContentSize: NSSize {
+        return NSSize(width: widthPt, height: 30)
+    }
+
+    override func layout() {
+        super.layout()
+        if abs(builtW - bounds.width) > 0.4 { rebuild() }
+    }
+
+    override func viewDidMoveToWindow() {
+        super.viewDidMoveToWindow()
+        if window != nil { rebuild() }
+    }
+
+    // Раскладываем текст и запускаем мигание фона; если текст шире панели, запускаем бегущую строку
+    private func rebuild() {
+        let avail = bounds.width
+        if avail < 40 { return }
+        builtW = avail
+        let attrs: [NSAttributedString.Key: Any] = [
+            .font: NSFont.systemFont(ofSize: 19, weight: .heavy),
+            .foregroundColor: NSColor.white
+        ]
+        let attr = NSAttributedString(string: message, attributes: attrs)
+        let tw = ceil(attr.size().width)
+        let th = ceil(attr.size().height)
+        let ty = floor((30 - th) / 2)
+        CATransaction.begin()
+        CATransaction.setDisableActions(true)
+        glow.frame = bounds
+        textA.string = attr
+        textB.string = attr
+        strip.removeAllAnimations()
+        glow.removeAllAnimations()
+        if tw + 28 <= avail {
+            // влезает: стоит по центру
+            strip.frame = CGRect(x: 0, y: 0, width: avail, height: 30)
+            textA.frame = CGRect(x: (avail - tw) / 2, y: ty, width: tw, height: th)
+            textB.isHidden = true
+        } else {
+            // не влезает: две копии идут друг за другом, строка бежит влево и бесшовно начинается заново
+            let gap: CGFloat = 70
+            strip.frame = CGRect(x: 0, y: 0, width: tw * 2 + gap, height: 30)
+            textA.frame = CGRect(x: 0, y: ty, width: tw, height: th)
+            textB.frame = CGRect(x: tw + gap, y: ty, width: tw, height: th)
+            textB.isHidden = false
+        }
+        CATransaction.commit()
+        if tw + 28 > avail {
+            let gap: CGFloat = 70
+            let dist = Double(tw + gap)
+            let a = CABasicAnimation(keyPath: "transform.translation.x")
+            a.fromValue = NSNumber(value: 0.0)
+            a.toValue = NSNumber(value: -dist)
+            a.duration = dist / 95.0
+            a.timingFunction = CAMediaTimingFunction(name: .linear)
+            a.repeatCount = Float.infinity
+            a.isRemovedOnCompletion = false
+            strip.add(a, forKey: "marquee")
+        }
+        let blink = CABasicAnimation(keyPath: "opacity")
+        blink.fromValue = NSNumber(value: 1.0)
+        blink.toValue = NSNumber(value: 0.2)
+        blink.duration = 0.45
+        blink.autoreverses = true
+        blink.timingFunction = CAMediaTimingFunction(name: .easeInEaseOut)
+        blink.repeatCount = Float.infinity
+        blink.isRemovedOnCompletion = false
+        glow.add(blink, forKey: "blink")
+    }
+
+    private func fireTap() {
+        if onTap == nil { return }
+        if Date().timeIntervalSince(lastTap) < 0.4 { return }
+        lastTap = Date()
+        onTap?()
+    }
+
+    @objc private func clicked(_ g: NSClickGestureRecognizer) {
+        fireTap()
+    }
+
+    override func mouseUp(with event: NSEvent) {
+        fireTap()
     }
 }
 
@@ -1388,6 +1516,8 @@ final class LupikApp: NSObject, NSApplicationDelegate, NSWindowDelegate, WKScrip
     private let tbButtons = NSHashTable<NSButton>.weakObjects()
     private var tbPlateData: [String: [String: Any]] = [:]
     private var tbLayoutIds: [String] = ["slider", "exch", "country", "profile"]
+    private var tbUse = true
+    private var tbAlertOn = false    // пропал VPN: на панели одна красная мигающая плашка на всю ширину
     private var tbSliderW: CGFloat = 190
     private var tbMuted = false          // звук самого ЛУПИК выключен (приходит из окна)
     private var tbNotifMuted = false     // уведомления выключены
@@ -1405,9 +1535,14 @@ final class LupikApp: NSObject, NSApplicationDelegate, NSWindowDelegate, WKScrip
     private let tbLevelId = NSTouchBarItem.Identifier("ru.lupik.level")
     private let tbProfileId = NSTouchBarItem.Identifier("ru.lupik.profile")
     private let tbSeregaId = NSTouchBarItem.Identifier("ru.lupik.serega")
+    private let tbBogdanId = NSTouchBarItem.Identifier("ru.lupik.bogdan")
+    private let tbKamaId = NSTouchBarItem.Identifier("ru.lupik.kama")
+    private let tbCgroupId = NSTouchBarItem.Identifier("ru.lupik.cgroup")
+    private let tbCompId = NSTouchBarItem.Identifier("ru.lupik.comp")
     private let tbSoundId = NSTouchBarItem.Identifier("ru.lupik.sound")
     private let tbNotifId = NSTouchBarItem.Identifier("ru.lupik.notif")
     private let tbSupportId = NSTouchBarItem.Identifier("ru.lupik.support")
+    private let tbAlertId = NSTouchBarItem.Identifier("ru.lupik.alert")
     private var checking = false
     private var pollTicks = 0
     private var lastAutoCheck = Date.distantPast
@@ -1491,8 +1626,6 @@ final class LupikApp: NSObject, NSApplicationDelegate, NSWindowDelegate, WKScrip
         window.title = "ЛУПИК"
         window.titlebarAppearsTransparent = true
         window.titleVisibility = .hidden
-        hideSystemWindowButtons()
-        window.collectionBehavior = [.fullScreenNone]
         window.backgroundColor = NSColor(calibratedRed: 0.035, green: 0.031, blue: 0.051, alpha: 1.0)
         window.contentView = container
         window.delegate = self
@@ -1526,29 +1659,12 @@ final class LupikApp: NSObject, NSApplicationDelegate, NSWindowDelegate, WKScrip
         autoCheckUpdate()
     }
 
-    // Красной, жёлтой и зелёной кнопок в окне нет: окно прячется крестиком в самой программе
-    private func hideSystemWindowButtons() {
-        guard let w = window else { return }
-        let kinds: [NSWindow.ButtonType] = [.closeButton, .miniaturizeButton, .zoomButton]
-        for k in kinds {
-            w.standardWindowButton(k)?.isHidden = true
-        }
-    }
-
-    func windowDidBecomeKey(_ notification: Notification) {
-        hideSystemWindowButtons()
-    }
-
-    func windowDidResize(_ notification: Notification) {
-        hideSystemWindowButtons()
-    }
-
     func applicationShouldTerminateAfterLastWindowClosed(_ sender: NSApplication) -> Bool {
         return false
     }
 
-    // Закрытие окна (крестик в программе или Cmd+W) не выключает ЛУПИК, а просто прячет окно
-    // (в Dock остаётся обычный значок, шлюз продолжает работать).
+    // Красный крестик не закрывает ЛУПИК, а просто прячет окно, как в других программах
+    // (в Dock остаётся обычный значок, шлюз продолжает работать). Жёлтая кнопка сворачивает окно как обычно.
     func windowShouldClose(_ sender: NSWindow) -> Bool {
         sender.orderOut(nil)
         return false
@@ -1662,6 +1778,8 @@ final class LupikApp: NSObject, NSApplicationDelegate, NSWindowDelegate, WKScrip
             tbSetPlate(body)
         } else if cmd == "tbLayout" {
             tbSetLayout(body)
+        } else if cmd == "tbalert" {
+            tbSetAlert(((body["on"] as? NSNumber)?.intValue ?? 0) != 0)
         } else if cmd == "nmute" {
             notifMuted = ((body["on"] as? NSNumber)?.intValue ?? 0) == 1
             logNotify(notifMuted ? "уведомления выключены" : "уведомления включены")
@@ -2292,6 +2410,10 @@ final class LupikApp: NSObject, NSApplicationDelegate, NSWindowDelegate, WKScrip
         case "level": return tbLevelId
         case "profile": return tbProfileId
         case "serega": return tbSeregaId
+        case "bogdan": return tbBogdanId
+        case "kama": return tbKamaId
+        case "cgroup": return tbCgroupId
+        case "comp": return tbCompId
         case "sound": return tbSoundId
         case "notif": return tbNotifId
         case "support": return tbSupportId
@@ -2304,10 +2426,18 @@ final class LupikApp: NSObject, NSApplicationDelegate, NSWindowDelegate, WKScrip
         let bar = NSTouchBar()
         bar.delegate = self
         var items: [NSTouchBarItem.Identifier] = []
-        for k in tbLayoutIds {
-            if let i = tbIdent(k) { items.append(i) }
+        // «Использовать Touch Bar» выключено: от программы на панели ничего нет
+        if tbUse {
+            if tbAlertOn {
+                // пропал VPN: вместо всех кнопок одна тревожная плашка на всю ширину
+                items.append(tbAlertId)
+            } else {
+                for k in tbLayoutIds {
+                    if let i = tbIdent(k) { items.append(i) }
+                }
+                if !items.contains(tbSliderId) { items.insert(tbSliderId, at: 0) }
+            }
         }
-        if !items.contains(tbSliderId) { items.insert(tbSliderId, at: 0) }
         bar.defaultItemIdentifiers = items
         window.touchBar = bar
     }
@@ -2323,8 +2453,10 @@ final class LupikApp: NSObject, NSApplicationDelegate, NSWindowDelegate, WKScrip
         let sw = (body["sw"] as? NSNumber)?.doubleValue ?? 200.0
         tbSliderW = CGFloat(max(130.0, min(260.0, sw)))
         for v in tbSliders.allObjects { v.preferredW = tbSliderW }
-        if ids != tbLayoutIds {
+        let use = ((body["use"] as? NSNumber)?.intValue ?? 1) != 0
+        if ids != tbLayoutIds || use != tbUse {
             tbLayoutIds = ids
+            tbUse = use
             tbRebuild()
         }
     }
@@ -2399,6 +2531,17 @@ final class LupikApp: NSObject, NSApplicationDelegate, NSWindowDelegate, WKScrip
     }
 
     func touchBar(_ touchBar: NSTouchBar, makeItemForIdentifier identifier: NSTouchBarItem.Identifier) -> NSTouchBarItem? {
+        if identifier == tbAlertId {
+            let v = TBAlertView(frame: NSRect(x: 0, y: 0, width: 670, height: 30))
+            v.onTap = { [weak self] in
+                self?.showMainWindow()
+                NSApp.activate(ignoringOtherApps: true)
+            }
+            let item = NSCustomTouchBarItem(identifier: identifier)
+            item.view = v
+            item.customizationLabel = "Тревога: пропал VPN"
+            return item
+        }
         if identifier == tbSliderId {
             let v = TBSliderView(frame: NSRect(x: 0, y: 0, width: tbSliderW, height: 30))
             v.preferredW = tbSliderW
@@ -2428,6 +2571,18 @@ final class LupikApp: NSObject, NSApplicationDelegate, NSWindowDelegate, WKScrip
         if identifier == tbSeregaId {
             return tbPlateItem(identifier, plate: "serega", title: "Серёга", activate: false)
         }
+        if identifier == tbBogdanId {
+            return tbPlateItem(identifier, plate: "bogdan", title: "Богдан", activate: false)
+        }
+        if identifier == tbKamaId {
+            return tbPlateItem(identifier, plate: "kama", title: "Кама", activate: false)
+        }
+        if identifier == tbCgroupId {
+            return tbPlateItem(identifier, plate: "cgroup", title: "Компаньоны", activate: false)
+        }
+        if identifier == tbCompId {
+            return tbPlateItem(identifier, plate: "comp", title: "Компаньоны", activate: false)
+        }
         if identifier == tbSoundId {
             return tbPlateItem(identifier, plate: "sound", title: "Звук", activate: false, width: 38, showTitle: false)
         }
@@ -2452,6 +2607,13 @@ final class LupikApp: NSObject, NSApplicationDelegate, NSWindowDelegate, WKScrip
         let id = (body["id"] as? String) ?? "profile"
         tbPlateData[id] = body
         for v in tbPlates.allObjects where v.plateId == id { v.apply(body) }
+    }
+
+    // Окно сообщает: оповещение «пропал VPN» включилось или выключилось
+    private func tbSetAlert(_ on: Bool) {
+        if on == tbAlertOn { return }
+        tbAlertOn = on
+        tbRebuild()
     }
 
     private func tbSetState(_ s: String) {
