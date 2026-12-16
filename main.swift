@@ -2578,10 +2578,10 @@ final class LupikApp: NSObject, NSApplicationDelegate, NSWindowDelegate, WKScrip
             return tbPlateItem(identifier, plate: "kama", title: "Кама", activate: false)
         }
         if identifier == tbCgroupId {
-            return tbPlateItem(identifier, plate: "cgroup", title: "Компаньоны", activate: false)
+            return tbPlateItem(identifier, plate: "cgroup", title: "Кенты", activate: false)
         }
         if identifier == tbCompId {
-            return tbPlateItem(identifier, plate: "comp", title: "Компаньоны", activate: false)
+            return tbPlateItem(identifier, plate: "comp", title: "Кенты", activate: false)
         }
         if identifier == tbSoundId {
             return tbPlateItem(identifier, plate: "sound", title: "Звук", activate: false, width: 38, showTitle: false)
