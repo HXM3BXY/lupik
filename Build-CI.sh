@@ -1,13 +1,27 @@
 #!/bin/bash
 # =====================================================================
-#  Автосборка ЛУПИК на GitHub (запускается сама после каждой загрузки
-#  новых файлов в репозиторий; руками запускать не нужно).
-#  Делает: программу для Intel и Apple, установочный файл .dmg,
-#  выкладывает готовую сборку в ветку release (оттуда обновляется
-#  сама программа) и в «Releases» (оттуда скачивают установочный файл).
+#  Автосборка ЛУПИК на GitHub.
+#  Два канала (переменная LUPIK_CHANNEL, ставится в файле workflow):
+#    test    — обычная загрузка файлов в main (workflow/build.yml).
+#              Публикуется в ветку test. Её читает только тот ЛУПИК,
+#              у которого в update.conf прописан канал test (обычно —
+#              твой собственный, рабочий экземпляр).
+#    release — запуск руками, кнопка "Run workflow" (workflow/release.yml,
+#              "Отдать Руслану"). Публикуется в ветку release и обновляет
+#              страницу "Releases" со значком .dmg. Её читает ЛУПИК
+#              с каналом release — то есть Руслан. Пока ты не нажал эту
+#              кнопку сам, обычные загрузки файлов до него не доходят.
+#  Если переменная не задана — считаем, что это test (безопасный выбор
+#  по умолчанию: без явной команды наружу, к Руслану, ничего не уходит).
 # =====================================================================
 set -euo pipefail
 cd "$(dirname "$0")"
+
+CHANNEL="${LUPIK_CHANNEL:-test}"
+if [ "$CHANNEL" != "test" ] && [ "$CHANNEL" != "release" ]; then
+  echo "::error::неизвестный канал LUPIK_CHANNEL=$CHANNEL (нужно test или release)"
+  exit 1
+fi
 
 APP_NAME="ЛУПИК.app"
 VOL="ЛУПИК"
@@ -20,7 +34,7 @@ if [ "$VER" != "$PL_VER" ] || [ "$BN" != "$PL_BN" ]; then
   echo "::error::version.txt ($VER $BN) не совпадает с Info.plist ($PL_VER $PL_BN)"
   exit 1
 fi
-echo "== ЛУПИК v$VER (сборка $BN)"
+echo "== ЛУПИК v$VER (сборка $BN), канал $CHANNEL"
 
 rm -rf "$OUT" dist; mkdir -p "$OUT" dist
 
@@ -35,8 +49,8 @@ lipo -create "$OUT/L-arm64" "$OUT/L-x86" -output "$APP/Contents/MacOS/Lupik"
 cp Info.plist "$APP/Contents/Info.plist"
 cp AppIcon.icns "$APP/Contents/Resources/LupikIcon.icns"
 cp core.sh "$APP/Contents/Resources/core.sh"
-# сборки с GitHub берут обновления из ветки release (там лежит готовая сборка)
-sed 's/^BRANCH=.*/BRANCH=release/' update.conf > "$APP/Contents/Resources/update.conf"
+# эта сборка будет обновляться из своей ветки ($CHANNEL) и только из неё
+sed "s/^BRANCH=.*/BRANCH=$CHANNEL/" update.conf > "$APP/Contents/Resources/update.conf"
 cp -R ui "$APP/Contents/Resources/ui"
 chmod +x "$APP/Contents/Resources/core.sh" "$APP/Contents/MacOS/Lupik"
 codesign --force --deep --sign - "$APP"
@@ -65,30 +79,31 @@ make_dmg() {
 DMG="$OUT/Lupik-v$VER.dmg"
 make_dmg "$DMG" || echo "::warning::установочный файл не получился"
 
-# 4) Ветка release: исходники + готовая сборка в одном коммите
+# 4) Ветка канала ($CHANNEL): исходники + готовая сборка в одном коммите
 REMOTE="${LUPIK_REMOTE:-https://x-access-token:${GITHUB_TOKEN:-}@github.com/${GITHUB_REPOSITORY:-}.git}"
 R="$OUT/relrepo"; rm -rf "$R"; mkdir -p "$R"
 git archive HEAD | tar -x -C "$R"
 rm -rf "$R/.github"
-sed -i.bak 's/^BRANCH=.*/BRANCH=release/' "$R/update.conf" && rm -f "$R/update.conf.bak"
+sed -i.bak "s/^BRANCH=.*/BRANCH=$CHANNEL/" "$R/update.conf" && rm -f "$R/update.conf.bak"
 mkdir -p "$R/dist"; cp dist/Lupik-app.zip "$R/dist/Lupik-app.zip"
 (
   cd "$R"
-  git init -q -b release
+  git init -q -b "$CHANNEL"
   git config user.name "lupik-build"
   git config user.email "lupik-build@users.noreply.github.com"
   git add -A
-  git commit -q -m "ЛУПИК v$VER (сборка $BN)"
-  git push -q -f "$REMOTE" release
+  git commit -q -m "ЛУПИК v$VER (сборка $BN, канал $CHANNEL)"
+  git push -q -f "$REMOTE" "$CHANNEL"
 )
-echo "== ветка release обновлена"
+echo "== ветка $CHANNEL обновлена"
 
-# 5) Страница «Releases»: оттуда скачивают установочный файл
-if [ -f "$DMG" ] && command -v gh >/dev/null 2>&1 && [ -n "${GITHUB_REPOSITORY:-}" ]; then
+# 5) Страница «Releases» (значок .dmg для Руслана) — только когда это
+#    настоящая отдача в канал release, не обычный тестовый пуш
+if [ "$CHANNEL" = "release" ] && [ -f "$DMG" ] && command -v gh >/dev/null 2>&1 && [ -n "${GITHUB_REPOSITORY:-}" ]; then
   TAG="v$VER"
   gh release delete "$TAG" --yes --cleanup-tag >/dev/null 2>&1 || true
   gh release create "$TAG" "$DMG" --title "ЛУПИК v$VER" --latest \
     --notes "Установка: скачайте файл Lupik-v$VER.dmg, откройте его и перетащите ЛУПИК в папку «Программы»." \
     || echo "::warning::не получилось создать страницу релиза"
 fi
-echo "== готово"
+echo "== готово (канал $CHANNEL)"

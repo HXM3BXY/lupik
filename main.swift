@@ -1380,6 +1380,7 @@ final class LupikApp: NSObject, NSApplicationDelegate, NSWindowDelegate, WKScrip
     private var tbMuted = false          // звук самого ЛУПИК выключен (приходит из окна)
     private var tbNotifMuted = false     // уведомления выключены
     private var notifMuted = false
+    private var autoUpdate = false       // обновляться самому, не дожидаясь нажатия «Обновить»
     private var tbState = "off"
     private var tbAccent = TBRGB.violet
     private var tbFc = TBRGB.violet
@@ -1631,6 +1632,8 @@ final class LupikApp: NSObject, NSApplicationDelegate, NSWindowDelegate, WKScrip
         } else if cmd == "nmute" {
             notifMuted = ((body["on"] as? NSNumber)?.intValue ?? 0) == 1
             logNotify(notifMuted ? "уведомления выключены" : "уведомления включены")
+        } else if cmd == "autoUpd" {
+            autoUpdate = ((body["on"] as? NSNumber)?.intValue ?? 0) == 1
         } else if cmd == "copyLog" {
             copyLog()
         } else if cmd == "camCheck" {
@@ -1934,6 +1937,11 @@ final class LupikApp: NSObject, NSApplicationDelegate, NSWindowDelegate, WKScrip
                 self.sendJSON("onUpdate", reply)
                 if kind == "avail" {
                     self.notifyNewVersion(parts[0], build)
+                    // сам по себе обновляется, только если это включено и туннель сейчас не работает —
+                    // чтобы не оборвать игру и не выскакивать с ошибкой "сначала скиньте лупик"
+                    if self.autoUpdate && !self.starting && !self.coreActive {
+                        self.applyUpdate()
+                    }
                 }
                 // красная цифра на значке в Dock, если есть новая версия (видно и при скрытом окне)
                 self.badgeUpdate = (kind == "avail")

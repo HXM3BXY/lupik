@@ -1,15 +1,14 @@
-name: Сборка ЛУПИК
+name: Сборка ЛУПИК (тест)
 
 on:
   push:
     branches: [main]
-  workflow_dispatch:
 
 permissions:
   contents: write
 
 concurrency:
-  group: build-lupik
+  group: build-lupik-test
   cancel-in-progress: true
 
 jobs:
@@ -18,8 +17,9 @@ jobs:
     timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
-      - name: Собрать и выложить
+      - name: Собрать и выложить (канал test)
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          LUPIK_CHANNEL: test
         run: bash Build-CI.sh
