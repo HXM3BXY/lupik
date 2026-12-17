@@ -1536,7 +1536,8 @@ final class LupikApp: NSObject, NSApplicationDelegate, NSWindowDelegate, WKScrip
     private let tbProfileId = NSTouchBarItem.Identifier("ru.lupik.profile")
     private let tbSeregaId = NSTouchBarItem.Identifier("ru.lupik.serega")
     private let tbBogdanId = NSTouchBarItem.Identifier("ru.lupik.bogdan")
-    private let tbKamaId = NSTouchBarItem.Identifier("ru.lupik.kama")
+    private let tbValeraId = NSTouchBarItem.Identifier("ru.lupik.valera")
+    private let tbPenaId = NSTouchBarItem.Identifier("ru.lupik.pena")
     private let tbCgroupId = NSTouchBarItem.Identifier("ru.lupik.cgroup")
     private let tbCompId = NSTouchBarItem.Identifier("ru.lupik.comp")
     private let tbSoundId = NSTouchBarItem.Identifier("ru.lupik.sound")
@@ -2258,6 +2259,7 @@ final class LupikApp: NSObject, NSApplicationDelegate, NSWindowDelegate, WKScrip
         web.evaluateJavaScript(code, completionHandler: nil)
     }
 
+    // радио «Голос Пустоши»: треки лежат в папке «Музыка/Golos Pustoshi», страница играет их по адресу file://
     // MARK: уведомления устройства
 
     // Короткая запись в /tmp/lupik-notify.log: если пуш не пришёл, по ней видно, почему
@@ -2411,7 +2413,8 @@ final class LupikApp: NSObject, NSApplicationDelegate, NSWindowDelegate, WKScrip
         case "profile": return tbProfileId
         case "serega": return tbSeregaId
         case "bogdan": return tbBogdanId
-        case "kama": return tbKamaId
+        case "valera": return tbValeraId
+        case "pena": return tbPenaId
         case "cgroup": return tbCgroupId
         case "comp": return tbCompId
         case "sound": return tbSoundId
@@ -2574,8 +2577,11 @@ final class LupikApp: NSObject, NSApplicationDelegate, NSWindowDelegate, WKScrip
         if identifier == tbBogdanId {
             return tbPlateItem(identifier, plate: "bogdan", title: "Богдан", activate: false)
         }
-        if identifier == tbKamaId {
-            return tbPlateItem(identifier, plate: "kama", title: "Кама", activate: false)
+        if identifier == tbValeraId {
+            return tbPlateItem(identifier, plate: "valera", title: "Валера", activate: false)
+        }
+        if identifier == tbPenaId {
+            return tbPlateItem(identifier, plate: "pena", title: "Пена", activate: false)
         }
         if identifier == tbCgroupId {
             return tbPlateItem(identifier, plate: "cgroup", title: "Кенты", activate: false)

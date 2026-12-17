@@ -421,6 +421,7 @@ html[data-notb] #drTb{display:none}
 .msheet.xl[data-page=dEx]{--mh:584px}
 .msheet.xl[data-page=dPs5]{--mh:458px}
 .msheet.xl[data-page=dSnd]{--mh:520px}
+.msheet.xl[data-page=dRadio]{--mh:470px}
 .msheet.xl[data-page=dIcon]{--mh:646px}
 .msheet.xl[data-page=dProf]{--mh:650px}
 .msheet.xl[data-page=dTbp]{--mh:584px}
@@ -902,7 +903,7 @@ html[data-theme=light] .chbtn .nd{box-shadow:0 0 0 2.5px #f2f0f8}
 .volrow .volv{font-size:13px;color:var(--dim);width:34px;text-align:right;flex:none;font-variant-numeric:tabular-nums}
 .swt{display:flex;flex-direction:column;align-items:flex-start;min-width:0}.swt b{font-size:15px;font-weight:600}.swt em{font-style:normal;font-size:12px;font-weight:400;color:var(--dim);margin-top:1px}
 #dTbp>*{flex:none}#dTbp .drow.dsw{margin-top:6px}
-#dSnd>*{flex:none}#cmpSw{display:flex;flex-direction:column;gap:8px}#cmpSw .dsw{flex:none}
+#dSnd>*,#dRadio>*{flex:none}#rNow{font-size:15px;font-weight:600;padding:8px 2px 10px;line-height:1.3}#rToggle{color:var(--txt);font-size:15px;font-weight:600;line-height:20px;padding:10px 0;margin:0 0 4px;border-radius:var(--r-md);background:rgba(255,255,255,.08)}[data-theme=light] #rToggle{background:rgba(0,0,0,.06)}#cmpSw{display:flex;flex-direction:column;gap:8px}#cmpSw .dsw{flex:none}
 
 .ppen{position:absolute;right:16px;top:212px;z-index:5;display:flex;align-items:center;gap:6px;height:30px;padding:0 13px 0 10px;border:1px solid #3a3c42;border-radius:var(--r-md);background:#1e1f22;color:#dbdee1;font:inherit;font-size:13px;font-weight:600;cursor:pointer;outline:0;transition:background .15s,color .15s}
 .ppen svg{width:14px;height:14px;display:block}.ppen .ppi{display:flex}
@@ -1079,9 +1080,10 @@ html[data-theme=light] .chbtn .nd{box-shadow:0 0 0 2.5px #f2f0f8}
       <div class="dpage on" id="dMenu">
         <button class="drow" id="drPs5"><span class="dri"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="6" width="18" height="11" rx="3"/><path d="M8 11.5v-2M7 10.5h2M15.5 10h.01M17.5 12h.01M8 21h8"/></svg></span><span class="drt"><b>Настройка PS5</b><em>Что вписать на консоли</em></span><i class="chv"></i></button>
         <button class="drow" id="drSnd"><span class="dri"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 4.702a.705.705 0 0 0-1.203-.498L6.413 7.587A1.4 1.4 0 0 1 5.416 8H3a1 1 0 0 0-1 1v6a1 1 0 0 0 1 1h2.416a1.4 1.4 0 0 1 .997.413l3.383 3.384A.705.705 0 0 0 11 19.298z"/><path d="M16 9a5 5 0 0 1 0 6M19.364 18.364a9 9 0 0 0 0-12.728"/></svg></span><span class="drt"><b>Звук</b><em id="drSndV"></em></span><i class="chv"></i></button>
+        <button class="drow" id="drRadio"><span class="dri"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4.9 19.1C1 15.2 1 8.8 4.9 4.9"/><path d="M7.8 16.2c-2.3-2.3-2.3-6.1 0-8.5"/><circle cx="12" cy="12" r="2"/><path d="M16.2 7.8c2.3 2.3 2.3 6.1 0 8.5"/><path d="M19.1 4.9C23 8.8 23 15.1 19.1 19"/></svg></span><span class="drt"><b>Радио</b><em id="drRadV"></em></span><i class="chv"></i></button>
         <button class="drow" id="drIco"><span class="dri"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22a1 1 0 0 1 0-20 10 9 0 0 1 10 9 5 5 0 0 1-5 5h-2.25a1.75 1.75 0 0 0-1.4 2.8l.3.4a1.75 1.75 0 0 1-1.4 2.8z"/><circle cx="13.5" cy="6.5" r=".5" fill="currentColor"/><circle cx="17.5" cy="10.5" r=".5" fill="currentColor"/><circle cx="6.5" cy="12.5" r=".5" fill="currentColor"/><circle cx="8.5" cy="7.5" r=".5" fill="currentColor"/></svg></span><span class="drt"><b>Оформление</b><em id="drIcoV"></em></span><i class="chv"></i></button>
         <button class="drow" id="drTb"><span class="dri"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="8" width="19" height="8" rx="2.5"/><path d="M6.5 12h4M14 12h.01M17.5 12h.01"/></svg></span><span class="drt"><b>Панель Touch Bar</b><em>Расставить кнопки по-своему</em></span><i class="chv"></i></button>
-        <div class="mver" id="ver">v2.32</div>
+        <div class="mver" id="ver">v2.34</div>
       </div>
       <div class="dpage ps5" id="dPs5">
       <div class="seg">
@@ -1131,13 +1133,23 @@ html[data-theme=light] .chbtn .nd{box-shadow:0 0 0 2.5px #f2f0f8}
         <button class="unote" id="sndTest">Проверить оповещение</button>
         <div class="dsub2 tbh">Кенты</div>
         <div id="cmpSw"></div>
-        <div class="dus tbd">Кенты — выдуманные персонажи, их фразы записаны заранее. Это не настоящие люди.</div>
+        <div class="dus tbd">Кенты — персонажи, их фразы записаны заранее. Они не слышат вас и не отвечают.</div>
         <div class="dsub2 tbh">Как часто говорят</div>
         <div class="tbseg" id="sgFreq2"></div>
         <div class="dus tbd" id="sgFreqN">Как часто они сами что-нибудь говорят</div>
         <div class="volrow"><input type="range" id="sgVol" min="0" max="150" step="1"><span class="volv" id="sgVolV">100%</span></div>
         <div class="dus">Громкость голосов кентов — отдельно от остальных звуков. Можно сделать громче обычного, если тихо слышно во время звонков</div>
         <button class="unote" id="sgSay2">Пусть кент скажет что-нибудь сейчас</button>
+      </div>
+      <div class="dpage" id="dRadio">
+        <div class="dhead"><div class="dht"><div class="dsub">Голос Пустоши</div><div class="dus">7.62 FM · ведёт Серёга</div></div></div>
+        <div class="rnow" id="rNow">Радио выключено</div>
+        <button class="unote" id="rToggle">Включить радио</button>
+        <button class="unote" id="rSkip">Следующий трек</button>
+        <div class="volrow"><input type="range" id="rVol" min="0" max="100" step="1"><span class="volv" id="rVolV">80%</span></div>
+        <div class="dus">Громкость музыки. Кенты реагируют на треки, а Серёга объявляет их и шутит между песнями.</div>
+        <div class="dus" id="rInfo"></div>
+        <div class="dus">Голос Серёги на радио синтезирован.</div>
       </div>
       <div class="dpage" id="dTbp">
         <button class="drow dsw on" id="tbSwUse"><span class="swt"><b>Использовать Touch Bar</b><em id="tbSwUseV"></em></span><i class="sw"></i></button>
@@ -1208,7 +1220,9 @@ html[data-theme=light] .chbtn .nd{box-shadow:0 0 0 2.5px #f2f0f8}
 <script src="profile-fx.js"></script>
 <script src="serega-voice-data.js"></script>
 <script src="bogdan-voice-data.js"></script>
-<script src="kama-voice-data.js"></script>
+<script src="valera-voice-data.js"></script>
+<script src="pena-voice-data.js"></script>
+<script src="radio-tracks.js"></script>
 <script src="account-config.js"></script>
 <script>
 (function(){
@@ -1469,7 +1483,7 @@ html[data-theme=light] .chbtn .nd{box-shadow:0 0 0 2.5px #f2f0f8}
       raf=requestAnimationFrame(frame);
     }
     /* на Touch Bar (если он включён в настройках) в это же время на всю панель выходит красная мигающая плашка с бегущей строкой */
-    return {start:function(){start();post('tbalert',{on:1})},stop:function(){stop();post('tbalert',{on:0})}};
+    return {start:function(){start();try{VX.duck(true)}catch(e){}post('tbalert',{on:1})},stop:function(){stop();try{VX.duck(false)}catch(e){}post('tbalert',{on:0})}};
   })();
   document.addEventListener('pointerdown',function(){Siren.unlock()},true);
   /* ───── короткие звуки кнопки: mp3 лежат файлами spit-data.js («Сплюнуть») и inject-data.js («Вкинуть») ───── */
@@ -1897,8 +1911,8 @@ html[data-theme=light] .chbtn .nd{box-shadow:0 0 0 2.5px #f2f0f8}
   /* ───── Серёга: плавная анимация без склеек и настроения для Touch Bar ───── */
   /* ───── Кенты: кто включён, у кого выключен звук, кто говорит сейчас. Говорит один: друг друга перебивать нельзя ───── */
   var Comp=(function(){
-    var LIST=[{id:'serega',n:'Серёга',s:'Серёга',live:true},{id:'bogdan',n:'Богдан',s:'Богдан',live:true},{id:'kama',n:'Кама Пуля',s:'Кама',live:true}],E={},
-        KON='lupik.comp.on',KMU='lupik.comp.mute',on={serega:true,bogdan:false,kama:false},mu={serega:false,bogdan:false,kama:false},spk='',cbs=[];
+    var LIST=[{id:'bogdan',n:'Богдан',s:'Богдан',live:true},{id:'valera',n:'Валера',s:'Валера',live:true},{id:'pena',n:'Пена',s:'Пена',live:true}],E={},
+        KON='lupik.comp.on',KMU='lupik.comp.mute',on={bogdan:true,valera:true,pena:true},mu={bogdan:false,valera:false,pena:false},spk='',cbs=[];
     function ld(k,o){try{var j=JSON.parse(LS.getItem(k)||'null');if(j&&typeof j==='object')LIST.forEach(function(c){if(typeof j[c.id]==='boolean')o[c.id]=j[c.id]})}catch(e){}}
     ld(KON,on);ld(KMU,mu);
     function sv(){try{LS.setItem(KON,JSON.stringify(on));LS.setItem(KMU,JSON.stringify(mu))}catch(e){}}
@@ -1921,7 +1935,7 @@ html[data-theme=light] .chbtn .nd{box-shadow:0 0 0 2.5px #f2f0f8}
 
   /* ───── общее у всех голосов: один звуковой движок, одна громкость, одна частота и один планировщик (сам говорит кто-то один из включённых) ───── */
   var VX=(function(){
-    var ctx=null,freq='mid',vol=1,KEY='lupik.sgf',VKEY='lupik.sgvol',tm=0,cb=null,hasTB=true,engs=[],FQ={off:0,low:[8,15],mid:[3,6],high:[1,2.5]};
+    var ctx=null,freq='mid',vol=1,KEY='lupik.sgf',VKEY='lupik.sgvol',tm=0,cb=null,hasTB=true,master=null,duckOn=false,duckCbs=[],endCbs=[],engs=[],FQ={off:0,low:[4,8],mid:[1.5,3.5],high:[.6,1.5]};
     try{var q=LS.getItem(KEY);if(q==='off'||q==='low'||q==='mid'||q==='high')freq=q}catch(e){}
     try{var qv=parseFloat(LS.getItem(VKEY));if(!isNaN(qv))vol=Math.max(0,Math.min(1.5,qv))}catch(e){}
     function actx(){
@@ -1930,6 +1944,20 @@ html[data-theme=light] .chbtn .nd{box-shadow:0 0 0 2.5px #f2f0f8}
         if(ctx.state==='suspended'&&ctx.resume)ctx.resume();
         return ctx;
       }catch(e){return null}
+    }
+    /* общий выход всех голосов: ограничитель, чтобы громкие записи не хрипели, и приглушение на время тревоги */
+    function out(){
+      var c=actx();if(!c)return null;
+      if(!master){
+        try{var cp=c.createDynamicsCompressor();cp.threshold.value=-14;cp.knee.value=10;cp.ratio.value=8;cp.attack.value=.004;cp.release.value=.2;
+          master=c.createGain();master.gain.value=duckOn?.3:1;master.connect(cp);cp.connect(c.destination)}catch(e){master=null;return null}
+      }
+      return master;
+    }
+    function duck(on){
+      on=!!on;if(duckOn===on)return;duckOn=on;
+      try{if(master){var t=ctx.currentTime;master.gain.cancelScheduledValues(t);master.gain.setTargetAtTime(on?.3:1,t,.08)}}catch(e){}
+      duckCbs.forEach(function(f){try{f(on)}catch(e){}});
     }
     function gateOn(){var g=$('gate');return !!(g&&g.classList.contains('on'))}
     function shuffle(a){var i,j,t;for(i=a.length-1;i>0;i--){j=Math.floor(Math.random()*(i+1));t=a[i];a[i]=a[j];a[j]=t}return a}
@@ -1945,7 +1973,8 @@ html[data-theme=light] .chbtn .nd{box-shadow:0 0 0 2.5px #f2f0f8}
       var ms=(f[0]+Math.random()*(f[1]-f[0]))*60000;
       tm=setTimeout(function(){if(!document.hidden)sayAny();sched()},ms);
     }
-    return {actx:actx,gateOn:gateOn,sayAny:sayAny,sched:sched,
+    return {actx:actx,gateOn:gateOn,sayAny:sayAny,sched:sched,out:out,duck:duck,ducked:function(){return duckOn},onDuck:function(f){duckCbs.push(f)},
+      onEnd:function(f){endCbs.push(f)},ended:function(ev){endCbs.forEach(function(f){try{f(ev)}catch(e){}})},
       reg:function(e){engs.push(e);Comp.reg(e.id,e)},
       ctx:function(){return ctx},
       freq:function(){return freq},
@@ -2009,7 +2038,7 @@ html[data-theme=light] .chbtn .nd{box-shadow:0 0 0 2.5px #f2f0f8}
     }
     /* ───── голос: фразы лежат в файле *-voice-data.js (звук mp3 и огибающая громкости для дорожки) ───── */
     var V=window[C.data]||{items:[],snd:{}},ITEMS=Array.isArray(V.items)?V.items:[],ENV={},CTX=null,BUF={},BUFK=[],lastId='';
-    var WT=C.wt||{},MOODOF={},SANS='"On",-apple-system,"Helvetica Neue",Arial,sans-serif',vc1=null,vc2=null;
+    var WT=C.wt||{},TM=C.tagmap||{},G=C.gain||1,MOODOF={},SANS='"On",-apple-system,"Helvetica Neue",Arial,sans-serif',vc1=null,vc2=null;
     CATS.forEach(function(c){MOODOF[c[0]]=c[2]});
     function nm(){var c=Comp.by(C.id);return (c&&(c.s||c.n))||C.n}
     /* глушит ли его: весь ЛУПИК выключен или он сам */
@@ -2020,8 +2049,12 @@ html[data-theme=light] .chbtn .nd{box-shadow:0 0 0 2.5px #f2f0f8}
       }
       return ENV[it.id];
     }
+    function has(x,cat){return x.cat===cat||(x.tags&&x.tags.indexOf(cat)>=0)||(TM[cat]&&TM[cat].indexOf(x.cat)>=0)}
+    /* cat: название настроения или ситуации (like, dislike, laugh…), либо {id:'…'} для конкретной фразы */
     function pick(cat){
-      var list=ITEMS.filter(function(x){return !cat||x.cat===cat}),tot=0,i,r,it;
+      var list,tot=0,i,r,it;
+      if(cat&&typeof cat==='object'){list=ITEMS.filter(function(x){return x.id===cat.id});cat=''}
+      else{if(!cat&&C.idle)cat=C.idle;list=ITEMS.filter(function(x){return !cat||has(x,cat)})}
       if(!list.length)return null;
       /* звук выключен: длинные рассказы ни к чему, берём короткие (если короткие есть) */
       if(mt()){var sh=list.filter(function(x){return x.d<=15});if(sh.length)list=sh}
@@ -2060,11 +2093,11 @@ html[data-theme=light] .chbtn .nd{box-shadow:0 0 0 2.5px #f2f0f8}
       buf(it,function(b){
         if(!b||!st||st.id!==my||st.node||mt())return;
         var o=(performance.now()-st.t0)/1000;if(o>=b.duration-.05)return;
-        try{var c=CTX,s=c.createBufferSource(),g=c.createGain(),t=c.currentTime;s.buffer=b;g.gain.setValueAtTime(.0001,t);g.gain.linearRampToValueAtTime(.95*VX.vol(),t+.06);s.connect(g);g.connect(c.destination);s.start(t,o);st.node={s:s,g:g}}catch(e){}
+        try{var c=CTX,s=c.createBufferSource(),g=c.createGain(),t=c.currentTime;s.buffer=b;g.gain.setValueAtTime(.0001,t);g.gain.linearRampToValueAtTime(.95*VX.vol()*G,t+.06);s.connect(g);g.connect(VX.out()||c.destination);s.start(t,o);st.node={s:s,g:g}}catch(e){}
       });
     }
     function applyVol(){
-      if(st&&st.node){try{var t=CTX.currentTime;st.node.g.gain.cancelScheduledValues(t);st.node.g.gain.setValueAtTime(.95*VX.vol(),t)}catch(e){}}
+      if(st&&st.node){try{var t=CTX.currentTime;st.node.g.gain.cancelScheduledValues(t);st.node.g.gain.setValueAtTime(.95*VX.vol()*G,t)}catch(e){}}
     }
     /* громкость в данный момент (0..1); ago — сколько миллисекунд назад */
     function level(ago){
@@ -2172,9 +2205,12 @@ html[data-theme=light] .chbtn .nd{box-shadow:0 0 0 2.5px #f2f0f8}
     function finish(my){
       if(!st||st.id!==my)return;
       clearTimeout(chT);
+      var op=st.opts||{},ev={id:C.id,vid:st.vid,cat:st.cat,tags:st.tags||[],rep:!!op.rep};
       stopSnd();st=null;SH=null;liveStop();
       try{Comp.free(C.id)}catch(e){}
       try{[C.id,'cgroup','comp'].forEach(function(k){Plates.reset(k)})}catch(e){}
+      if(op.cb)try{op.cb(ev)}catch(e){}
+      try{VX.ended(ev)}catch(e){}
     }
     /* длинная фраза: каждые ~6 секунд на панель уходит новый кусок ленты (старый ещё доигрывает) */
     function nextChunk(my){
@@ -2186,14 +2222,14 @@ html[data-theme=light] .chbtn .nd{box-shadow:0 0 0 2.5px #f2f0f8}
         nextChunk(my);
       },6200);
     }
-    function say(cat){
+    function say(cat,opts){
       if(st)return true;
       if(VX.gateOn())return false;   /* пока не вошли (экран входа открыт), кенты молчат */
-      try{if(!Comp.isOn(C.id)||Comp.busy(C.id))return false}catch(e){}
+      try{if((!C.host&&!Comp.isOn(C.id))||Comp.busy(C.id))return false}catch(e){}
       var p=pick(cat);if(!p)return false;
       try{Comp.take(C.id)}catch(e){}
       seq++;var my=seq,done=false;
-      st={id:my,mood:p.mood,cat:p.cat,vid:p.it.id,dur:p.it.d*1000,t0:0,env:envOf(p.it),node:null};
+      st={id:my,mood:p.mood,cat:p.cat,vid:p.it.id,tags:p.it.tags||[],opts:opts||{},dur:p.it.d*1000,t0:0,env:envOf(p.it),node:null};
       var go=function(b){
         if(done||!st||st.id!==my)return;done=true;
         var began=false;
@@ -2201,7 +2237,7 @@ html[data-theme=light] .chbtn .nd{box-shadow:0 0 0 2.5px #f2f0f8}
           if(began||!st||st.id!==my)return;began=true;
           st.t0=performance.now();
           if(b&&!mt()){
-            try{var c=CTX,s=c.createBufferSource(),g=c.createGain(),t=c.currentTime;s.buffer=b;g.gain.value=.95*VX.vol();s.connect(g);g.connect(c.destination);s.start(t);st.node={s:s,g:g}}catch(e){}
+            try{var c=CTX,s=c.createBufferSource(),g=c.createGain(),t=c.currentTime;s.buffer=b;g.gain.value=.95*VX.vol()*G;s.connect(g);g.connect(VX.out()||c.destination);s.start(t);st.node={s:s,g:g}}catch(e){}
           }
           liveStart();
           setTimeout(function(){finish(my)},st.dur+400);
@@ -2218,15 +2254,166 @@ html[data-theme=light] .chbtn .nd{box-shadow:0 0 0 2.5px #f2f0f8}
     var api={id:C.id,loopMs:LOOPMS,ringMs:RINGMS,play:play,face:face,say:say,plate:plate,ready:function(){return !!(SPR.complete&&SPR.naturalWidth)},state:function(){return st},cats:CATS,moodName:function(m){return MN[m]||''},
       veil:veil,vany:vany,level:level,prep:prepSheet,drawAt:drawAt,withClock:withClock,withLoop:withLoop,ptime:ptime,uiFace:uiFace,uiTrack:uiTrack,sheet:function(){return SH},sheetSeq:sheetSeq,sheetEpoch:sheetEpoch,pending:function(){return !!st&&!st.t0},speaking:function(){return !!st},
       onMute:function(on){if(on){stopSnd();if(st&&st.dur>15000)finish(st.id)}else resumeSnd()},applyVol:applyVol,
-      count:function(){return ITEMS.length}};
+      count:function(){return ITEMS.length},pick:pick};
     VX.reg(api);
     return api;
   }
-  var SG=makeVoice({id:'serega',n:'Серёга',spr:'serega-typing.jpg',still:'serega.jpg',data:'SEREGA_VOICE',anim:'pp',wt:{shutka:.3},
+  var SG=makeVoice({id:'serega',n:'Серёга',spr:'serega-typing.jpg',still:'serega.jpg',data:'SEREGA_VOICE',anim:'pp',host:true,wt:{shutka:.3},
     cats:[['obychno','Обычное','talk'],['smeh','Смех','laugh'],['zlost','Злость','angry'],['udiv','Удивление','surprise'],['obida','Грусть и обида','sad'],['podkol','Подкол','smug'],['dumaet','Раздумье','think'],['shutka','Шутки и байки','talk']],
     mn:{talk:'говорит',laugh:'смеётся',angry:'злится',surprise:'удивлён',sad:'обиделся',smug:'подкалывает',think:'думает',idle:'на связи'}});
-  var BG=makeVoice({id:'bogdan',n:'Богдан',spr:'bogdan-typing.jpg',still:'bogdan.jpg',data:'BOGDAN_VOICE',anim:'loop',wt:{story:.12}});
-  var KM=makeVoice({id:'kama',n:'Кама Пуля',spr:'kama-typing.jpg',still:'kama.jpg',data:'KAMA_VOICE',anim:'loop',wt:{mid:.5,long:.2}});
+  var BG=makeVoice({id:'bogdan',n:'Богдан',spr:'bogdan-typing.jpg',still:'bogdan.jpg',data:'BOGDAN_VOICE',anim:'loop',gain:1.35,wt:{story:.12},
+    tagmap:{like:['laugh'],dislike:['sound'],meh:['short'],support:['laugh','short'],condemn:['sound'],laugh:['laugh'],bored:['short'],idle:['short']}});
+  var VL=makeVoice({id:'valera',n:'Валера',spr:'valera-typing.jpg',still:'valera.jpg',data:'VALERA_VOICE',anim:'loop',idle:'idle'});
+  var PN=makeVoice({id:'pena',n:'Пена',spr:'pena-typing.jpg',still:'pena.jpg',data:'PENA_VOICE',anim:'loop',idle:'idle'});
+  /* ───── кенты отвечают друг другу: после некоторых фраз следующий отвечает сам (не чаще раза в 25 секунд) ───── */
+  var REP=[
+    {w:'pena',t:'laugh',to:'valera',tag:'reply_pena',p:.5},
+    {w:'bogdan',t:'idiot',to:'valera',tag:'reply_idiot',p:.7},
+    {w:'valera',t:'insult',to:'pena',tag:'laugh',p:.45},
+    {w:'pena',t:'laugh',to:'bogdan',tag:'laugh',p:.25},
+    {w:'bogdan',t:'laugh',to:'pena',tag:'laugh',p:.25}],lastRep=0;
+  VX.onEnd(function(ev){
+    if(ev.rep||ev.id==='serega'||Date.now()-lastRep<25000)return;
+    var i,r;
+    for(i=0;i<REP.length;i++){
+      r=REP[i];
+      if(r.w===ev.id&&(ev.tags.indexOf(r.t)>=0||ev.cat===r.t)&&Math.random()<r.p){
+        (function(r){setTimeout(function(){
+          var e=Comp.eng(r.to);
+          if(!e||!Comp.isOn(r.to)||Comp.speaker())return;
+          if(e.say(r.tag,{rep:true}))lastRep=Date.now();
+        },900+Math.random()*900)})(r);
+        return;
+      }
+    }
+  });
+
+  /* ───── радио «Голос Пустоши»: ведёт Серёга, музыка лежит в папке «Музыка → Golos Pustoshi», кенты реагируют на каждый трек ───── */
+  var Radio=(function(){
+    var TR=Array.isArray(window.RADIO_TRACKS)?window.RADIO_TRACKS:[],VK='lupik.radiovol',dir='tracks/',files={},on=false,aud=null,cur=null,gen=0,tmr=0,rt=0,bag=[],sinceBig=0,cbs=[],vol=.8,ph='idle';
+    TR.forEach(function(t){files[t.f]=1});
+    try{var qv=parseFloat(LS.getItem(VK));if(!isNaN(qv))vol=Math.max(0,Math.min(1,qv))}catch(e){}
+    function fire(){cbs.forEach(function(f){try{f()}catch(e){}});upd()}
+    function avail(){return TR.filter(function(t){return files[t.f]})}
+    function rnd(n){return Math.floor(Math.random()*n)}
+    function shuf(a){var i,j,t;for(i=a.length-1;i>0;i--){j=rnd(i+1);t=a[i];a[i]=a[j];a[j]=t}return a}
+    function pickTrack(){
+      var t;
+      if(!bag.length)bag=shuf(avail());
+      while(bag.length){
+        t=bag.pop();
+        if(!files[t.f])continue;
+        if(cur&&t.f===cur.f&&bag.length){bag.unshift(t);continue}
+        return t;
+      }
+      return null;
+    }
+    function target(){
+      try{if(Mute.on())return 0}catch(e){}
+      return vol*(VX.ducked()?.25:1)*(Comp.speaker()?.5:1);
+    }
+    function tick(){
+      rt=0;if(!aud||ph!=='play')return;
+      var g=target(),v=aud.volume;
+      try{aud.volume=Math.max(0,Math.min(1,v+(g-v)*.3))}catch(e){}
+      rt=setTimeout(tick,150);
+    }
+    function fadeStop(a){
+      var n=0;
+      (function f(){try{a.volume=Math.max(0,a.volume*.6)}catch(e){}n++;if(n<6)setTimeout(f,60);else try{a.pause()}catch(e){}})();
+    }
+    /* Серёга говорит одну запись; если сейчас говорит кто-то из кентов, ждём, пока закончит */
+    function host(spec,my,cb){
+      var tries=0;
+      (function go(){
+        if(!on||my!==gen)return;
+        if(Comp.speaker()||VX.gateOn()){if(++tries<80)tmr=setTimeout(go,400);else cb();return}
+        var ok=false;try{ok=SG.say(spec,{cb:function(){cb()}})}catch(e){ok=false}
+        if(!ok)cb();
+      })();
+    }
+    function run(q,my,done){
+      if(!on||my!==gen)return;
+      if(!q.length){done();return}
+      host(q.shift(),my,function(){if(on&&my===gen)tmr=setTimeout(function(){run(q,my,done)},300)});
+    }
+    function plan(first){
+      var my=++gen,t=pickTrack(),q=[];
+      clearTimeout(tmr);
+      if(!t){stop();return}
+      if(first)q.push('r_open');
+      else{
+        if(Math.random()<.75)q.push('r_post');
+        sinceBig++;
+        if(sinceBig>=2&&Math.random()<.7){q.push(['r_joke','r_news','r_jingle'][rnd(3)]);sinceBig=0}
+      }
+      q.push({id:'ann_'+t.f.slice(0,3)+'_'+'abc'.charAt(rnd(3))});
+      ph='host';cur=null;fire();
+      run(q,my,function(){playTrack(t,my)});
+    }
+    function playTrack(t,my){
+      if(!on||my!==gen)return;
+      var a=new Audio(),pr;
+      aud=a;cur=t;ph='play';a.volume=0;a.src=dir+encodeURIComponent(t.f);
+      a.onended=function(){if(on&&my===gen&&aud===a){ph='gap';plan(false)}};
+      a.onerror=function(){
+        if(my!==gen||aud!==a)return;
+        delete files[t.f];
+        if(avail().length){ph='gap';plan(false)}else{toast('Треки не открываются');stop()}
+      };
+      pr=a.play();
+      if(pr&&pr.catch)pr.catch(function(){if(my===gen&&aud===a){toast('Не получилось включить трек');stop()}});
+      fire();clearTimeout(rt);tick();reactions(t,my);
+    }
+    /* кенты реагируют на трек: чей он любимый, тот радуется, остальные чаще ругаются или пожимают плечами */
+    function reactions(t,my){
+      var ids=shuf(['bogdan','valera','pena'].filter(function(i){var e=Comp.eng(i);return Comp.isOn(i)&&e&&e.count()>0})),n=ids.length?(Math.random()<.6?1:2):0;
+      function one(k,wait){
+        if(k>=n)return;
+        setTimeout(function(){
+          if(!on||my!==gen||!aud)return;
+          var id=ids[k],e=Comp.eng(id),tag=t.who===id?'like':(Math.random()<.7?'dislike':'meh');
+          if(Comp.speaker()||!e.say(tag,{cb:function(){one(k+1,2500)}}))one(k+1,2500);
+        },wait);
+      }
+      one(0,6000+rnd(6000));
+    }
+    function start(){
+      if(on)return true;
+      if(!avail().length){toast('Треки радио недоступны');return false}
+      on=true;bag=[];sinceBig=0;try{VX.actx()}catch(e){}
+      plan(true);fire();return true;
+    }
+    function stop(){
+      on=false;gen++;clearTimeout(tmr);clearTimeout(rt);
+      var a=aud;aud=null;cur=null;ph='idle';
+      if(a)fadeStop(a);
+      fire();
+    }
+    function skip(){if(!on)return;var a=aud;aud=null;if(a)fadeStop(a);plan(false)}
+    function scan(){}
+    function got(){}
+    function upd(){
+      var n=avail().length,b;
+      b=$('rToggle');if(!b)return;
+      b.textContent=on?'Выключить радио':'Включить радио';
+      $('rNow').textContent=cur?cur.t:(on?(ph==='host'?'Серёга в эфире':'Сейчас начнётся'):'Радио выключено');
+      $('rInfo').textContent=n?('Треков в эфире: '+n):'Треки не открылись. Переустановите программу.';
+      $('rVol').value=Math.round(vol*100);$('rVolV').textContent=Math.round(vol*100)+'%';
+      $('drRadV').textContent=on?'в эфире':'';
+    }
+    function setVol(v){vol=Math.max(0,Math.min(1,v));try{LS.setItem(VK,String(vol))}catch(e){}upd()}
+    var tg=$('rToggle');
+    if(tg){
+      tg.addEventListener('click',function(){if(on)stop();else start()});
+      $('rSkip').addEventListener('click',function(){skip()});
+      $('rVol').addEventListener('input',function(){setVol((parseFloat(this.value)||0)/100)});
+    }
+    VX.onDuck(function(){tick()});
+    return {on:function(){return on},start:start,stop:stop,skip:skip,toggle:function(){if(on){stop();return false}return start()},got:got,scan:scan,ui:upd,vol:function(){return vol},setVol:setVol,
+      state:function(){return {on:on,ph:ph,cur:cur,have:avail().length,total:TR.length}},onChange:function(f){cbs.push(f)}};
+  })();
+
   VX.sched();
 
   /* страница «Звук»: как часто Серёга говорит сам (нужна и тем, у кого нет Touch Bar) */
@@ -2433,7 +2620,7 @@ html[data-theme=light] .chbtn .nd{box-shadow:0 0 0 2.5px #f2f0f8}
       PLACEHOLDER='<svg class="phold" viewBox="0 0 48 48" aria-hidden="true"><rect width="48" height="48" fill="#3a3e4c"/><circle cx="24" cy="19" r="8.5" fill="#14161c"/><path d="M7 49c0-11 7.7-18 17-18s17 7 17 18z" fill="#14161c"/></svg>',
       MICSVG='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><path d="M12 19v3"/></svg>',
       PLUS='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="M12 5v14"/></svg>',
-      ROSTER=[{id:'wade',n:'Вейд'},{id:'serega',n:'Серёга'},{id:'bogdan',n:'Богдан'},{id:'kama',n:'Кама Пуля'}],
+      ROSTER=[{id:'wade',n:'Вейд'},{id:'serega',n:'Серёга'},{id:'bogdan',n:'Богдан'},{id:'valera',n:'Валера'},{id:'pena',n:'Пена'}],
       AV='<span class="dri wade">'+WADE+'</span>';
     var HELLO='Здравствуйте! Вас приветствует поддержка ЛУПИК. Чем могу помочь?',REPLY='Я тупой танкист, я ниче не знаю',HOOD='Открыл капот. Журнал уже скопирован: вставь его туда, куда нужно. Вот самые свежие строчки:';
     function isHood(t){return String(t).toLowerCase().replace(/ё/g,'е').indexOf('открой капот')>=0}
@@ -2847,10 +3034,10 @@ html[data-theme=light] .chbtn .nd{box-shadow:0 0 0 2.5px #f2f0f8}
   })();
   Acc.boot();
   if(LS.mode==='guest')Acc.openGate();
-  var PT={dMenu:'Меню',dPs5:'Настройка PS5',dEx:'Обмен значков',dSnd:'Звук',dIcon:'Оформление',dTbp:'Панель Touch Bar',dProf:'Профиль',dAcc:'Аккаунт'},mT=0,accBack='';
+  var PT={dMenu:'Меню',dPs5:'Настройка PS5',dEx:'Обмен значков',dSnd:'Звук',dIcon:'Оформление',dTbp:'Панель Touch Bar',dProf:'Профиль',dAcc:'Аккаунт',dRadio:'Радио'},mT=0,accBack='';
   function syncOpen(){app.classList.toggle('sopen',app.classList.contains('dopen'))}
   function drawerPage(p){
-    ['dMenu','dPs5','dEx','dSnd','dIcon','dTbp','dProf','dAcc'].forEach(function(id){$(id).classList.toggle('on',id===p)});
+    ['dMenu','dPs5','dEx','dSnd','dIcon','dTbp','dProf','dAcc','dRadio'].forEach(function(id){$(id).classList.toggle('on',id===p)});
     $('msheet').setAttribute('data-page',p);$('mTitle').textContent=PT[p]||'Меню';
     if(p!=='dProf')try{Pro.stop()}catch(e){}
     if(p==='dProf')Fac.render();
@@ -2858,6 +3045,7 @@ html[data-theme=light] .chbtn .nd{box-shadow:0 0 0 2.5px #f2f0f8}
     if(p==='dEx'&&typeof Ex==='object'&&Ex)Ex.render();
     if(p==='dIcon')AppIcon.render();
     if(p==='dTbp')try{TBL.render()}catch(e){}
+    if(p==='dRadio')try{Radio.scan(false);Radio.ui()}catch(e){}
   }
   function mexpSet(on){var s=$('msheet'),b=$('mExp');s.classList.toggle('xl',!!on);if(b){b.setAttribute('aria-label',on?'Свернуть меню':'Развернуть меню');b.title=on?'Свернуть меню':'Развернуть меню'}}
   $('mExp').addEventListener('click',function(e){e.stopPropagation();mexpSet(!$('msheet').classList.contains('xl'))});
@@ -2879,6 +3067,7 @@ html[data-theme=light] .chbtn .nd{box-shadow:0 0 0 2.5px #f2f0f8}
   });
   $('drPs5').addEventListener('click',function(){drawerPage('dPs5')});
   $('drSnd').addEventListener('click',function(){drawerPage('dSnd')});
+  $('drRadio').addEventListener('click',function(){drawerPage('dRadio')});
   $('drIco').addEventListener('click',function(){drawerPage('dIcon')});
   $('drTb').addEventListener('click',function(){drawerPage('dTbp')});
   $('drTheme').addEventListener('click',function(){Theme.set(Theme.eff()==='dark'?'light':'dark');drawerFill()});
@@ -3603,7 +3792,7 @@ html[data-theme=light] .chbtn .nd{box-shadow:0 0 0 2.5px #f2f0f8}
   Ex.check(false);
 
   /* ───── обновление программы ───── */
-  var U={cur:'2.32',build:0,configured:true,st:'idle',ver:'',msg:'',silent:false};
+  var U={cur:'2.34',build:0,configured:true,st:'idle',ver:'',msg:'',silent:false};
   function gatewayOn(){return ui==='starting'||ui==='running'||ui==='warn'||ui==='stopping'}
   function updRender(){
     var t=$('updT'),s=$('updS'),g=$('updGo');
@@ -4160,7 +4349,7 @@ html[data-theme=light] .chbtn .nd{box-shadow:0 0 0 2.5px #f2f0f8}
   })();
   /* ───── плашки Touch Bar: всё рисуется здесь и уходит в программу картинками ───── */
   var Plates=(function(){
-    var KEY='lupik.tbw',IDS=['profile','exch','country','level','serega','bogdan','kama','cgroup','comp','sound','notif','support'],Wd={profile:0,exch:0,country:0,level:0,serega:0,bogdan:0,kama:0,cgroup:0,comp:0,slider:0,sound:0,notif:0,support:0},USE=null,TH=60,NF=30,lastKey={},SANS='"On",-apple-system,"Helvetica Neue",Arial,sans-serif';
+    var KEY='lupik.tbw',IDS=['profile','exch','country','level','serega','bogdan','valera','pena','cgroup','comp','sound','notif','support'],Wd={profile:0,exch:0,country:0,level:0,serega:0,bogdan:0,valera:0,pena:0,cgroup:0,comp:0,slider:0,sound:0,notif:0,support:0},USE=null,TH=60,NF=30,lastKey={},SANS='"On",-apple-system,"Helvetica Neue",Arial,sans-serif';
     var EMF='"Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif';
     try{var j=JSON.parse(LS.getItem(KEY)||'null');if(j)Object.keys(Wd).forEach(function(k){if(typeof j[k]==='number'&&j[k]>=0&&j[k]<=260)Wd[k]=j[k]})}catch(e){}
     function save(){try{LS.setItem(KEY,JSON.stringify(Wd))}catch(e){}}
@@ -4296,9 +4485,9 @@ html[data-theme=light] .chbtn .nd{box-shadow:0 0 0 2.5px #f2f0f8}
 
     /* ----- Серёга: говорит сам, голос и дорожка лежат в serega-voice-data.js ----- */
     /* кенты: у каждого одиночная плашка с дорожкой (лента кадров на всю фразу); группа и компактный вид показывают говорящего бесшовным роликом */
-    ['serega','bogdan','kama'].forEach(function(cid){
+    ['serega','bogdan','valera','pena'].forEach(function(cid){
       function E(){return Comp.eng(cid)}
-      D[cid]={n:Comp.by(cid).n,auto:function(){return 128},
+      D[cid]={n:(Comp.by(cid)||{n:'Серёга'}).n,auto:function(){return 128},
         prep:function(){E().prep()},
         anim:function(){return !!E().sheet()},
         frames:function(){var h=E().sheet();return h?h.n:1},
@@ -4354,9 +4543,9 @@ html[data-theme=light] .chbtn .nd{box-shadow:0 0 0 2.5px #f2f0f8}
     }
     function iconPlate(c,W,H,o){var a=acc();chrome(c,W,H,a);glyph(c,W,H,o);frame(c,W,H,a)}
     /* текущее положение «перечёркивания» 0..1 у кнопок звука и уведомлений; пока идёт анимация, оно между 0 и 1 */
-    var MS={sound:0,notif:0,c_serega:0,c_bogdan:0,c_kama:0},MT={};
+    var MS={sound:0,notif:0,c_serega:0,c_bogdan:0,c_valera:0,c_pena:0},MT={};
     function tgt(id){try{if(id.indexOf('c_')===0)return Comp.eff(id.slice(2))?1:0;return (id==='sound'?Mute.on():NMute.on())?1:0}catch(e){return 0}}
-    try{MS.sound=Mute.on()?1:0;MS.notif=LS.getItem('lupik.nmute')==='1'?1:0;MS.c_serega=tgt('c_serega');MS.c_bogdan=tgt('c_bogdan');MS.c_kama=tgt('c_kama')}catch(e){}
+    try{MS.sound=Mute.on()?1:0;MS.notif=LS.getItem('lupik.nmute')==='1'?1:0;MS.c_serega=tgt('c_serega');MS.c_bogdan=tgt('c_bogdan');MS.c_valera=tgt('c_valera');MS.c_pena=tgt('c_pena')}catch(e){}
     function mp(id){return MT[id]?MS[id]:tgt(id)}
     function pOf(m,id){return m&&typeof m.p==='number'?m.p:mp(id)}
     D.sound={n:'Звук приложения',fixed:38,auto:function(){return 38},anim:function(){return false},key:function(){return Mute.on()?'off':'on'},
@@ -4409,15 +4598,15 @@ html[data-theme=light] .chbtn .nd{box-shadow:0 0 0 2.5px #f2f0f8}
     function busyM(id){
       if(MT[id])return true;
       if(id==='serega')return !!MT.c_serega;
-      if(id==='bogdan'||id==='kama')return !!MT['c_'+id];
-      if(id==='cgroup'||id==='comp')return !!(MT.c_serega||MT.c_bogdan||MT.c_kama);
+      if(id==='bogdan'||id==='valera'||id==='pena')return !!MT['c_'+id];
+      if(id==='cgroup'||id==='comp')return !!(MT.c_bogdan||MT.c_valera||MT.c_pena);
       return false;
     }
     function tick(force){
       IDS.forEach(function(id){
         var d=D[id];if(!d)return;if(USE&&USE.indexOf(id)<0)return;
         if(busyM(id))return;   /* идёт плавная смена: кадры шлёт она */
-        if((id==='serega'||id==='bogdan'||id==='kama'||id==='cgroup'||id==='comp')&&Comp.pending())return;   /* фраза ещё не началась: ленту кадров пошлёт её старт */
+        if((id==='serega'||id==='bogdan'||id==='valera'||id==='pena'||id==='cgroup'||id==='comp')&&Comp.pending())return;   /* фраза ещё не началась: ленту кадров пошлёт её старт */
         var k=id+'|'+Wd[id]+'|'+acc()+'|'+d.key()+'|'+(d.extra?d.extra():'');
         if(!force&&lastKey[id]===k)return;lastKey[id]=k;
         render(id,function(o){post('tbPlate',o)});
@@ -4502,9 +4691,10 @@ html[data-theme=light] .chbtn .nd{box-shadow:0 0 0 2.5px #f2f0f8}
       {id:'country',n:'Страна VPN',s:'Страна',d:'Флаг и название страны, где вы «вышли»',pl:1},
       {id:'level',n:'Фракция и уровень',s:'Уровень',d:'Значок фракции и ваш уровень',pl:1},
       {id:'profile',n:'Профиль',s:'Профиль',d:'Аватарка, ник и полоска уровня',pl:1},
-      {id:'serega',n:'Серёга',s:'Серёга',d:'Болтает сам по себе, как напарник',pl:1},
+      {id:'serega',n:'Серёга',s:'Серёга',d:'Ведущий радио «Голос Пустоши». Нажмите на плашку: включится или выключится радио',pl:1},
       {id:'bogdan',n:'Богдан',s:'Богдан',d:'Болтает сам по себе, как и остальные кенты',pl:1},
-      {id:'kama',n:'Кама Пуля',s:'Кама',d:'Болтает сам по себе, как и остальные кенты',pl:1},
+      {id:'valera',n:'Валера',s:'Валера',d:'Болтает сам по себе, как и остальные кенты',pl:1},
+      {id:'pena',n:'Пена',s:'Пена',d:'Болтает сам по себе, как и остальные кенты',pl:1},
       {id:'comp',n:'Кенты (компактно)',s:'Кенты',d:'Только головы всех включённых кентов, без имён. Говорящий подсвечивается',pl:1},
       {id:'sound',n:'Звук приложения',s:'',d:'Значок динамика: глушит только ЛУПИК, а не весь компьютер',w:38},
       {id:'notif',n:'Уведомления',s:'',d:'Значок колокольчика: без всплывающих окошек от ЛУПИКа',w:38},
@@ -4523,7 +4713,7 @@ html[data-theme=light] .chbtn .nd{box-shadow:0 0 0 2.5px #f2f0f8}
     try{use=LS.getItem('lupik.tbuse')!=='0'}catch(e){}
     function ld(k){try{return JSON.parse(LS.getItem(k)||'null')}catch(e){return null}}
     function clean(a){var o=[];(Array.isArray(a)?a:[]).forEach(function(x){if(BY[x]&&o.indexOf(x)<0)o.push(x)});if(o.indexOf('slider')<0)o.unshift('slider');return o}
-    function cw(m){var o={};if(m&&typeof m==='object')['slider','profile','exch','country','level','serega','bogdan','kama','comp'].forEach(function(k){if(typeof m[k]==='number'&&m[k]>0&&m[k]<=260)o[k]=Math.round(m[k])});return o}
+    function cw(m){var o={};if(m&&typeof m==='object')['slider','profile','exch','country','level','serega','bogdan','valera','pena','comp'].forEach(function(k){if(typeof m[k]==='number'&&m[k]>0&&m[k]<=260)o[k]=Math.round(m[k])});return o}
     (function(){
       var u=ld(UK);if(Array.isArray(u))u.forEach(function(p){if(p&&typeof p.n==='string'&&p.id)custom.push({id:String(p.id),n:p.n.slice(0,18),ids:clean(p.ids),w:cw(p.w),u:1})});
       var s=ld(KEY);ids=clean(s&&s.ids?s.ids:BUILT[0].ids);cur=s&&typeof s.cur==='string'?s.cur:'std';
@@ -4554,11 +4744,12 @@ html[data-theme=light] .chbtn .nd{box-shadow:0 0 0 2.5px #f2f0f8}
     }
     function total(){var t=0;ids.forEach(function(i){t+=est(i)});return t+Math.max(0,ids.length-1)*GAP}
     /* что реально уйдёт на панель: выключенные кенты пропадают, каждый включённый остаётся своим полным виджетом */
-    function members(){return ids.filter(function(i){return (i==='serega'||i==='bogdan'||i==='kama')&&Comp.isOn(i)})}
+    function members(){return ids.filter(function(i){return (i==='bogdan'||i==='valera'||i==='pena')&&Comp.isOn(i)})}
     function effIds(){
       var out=[];
       ids.forEach(function(i){
-        if(i==='serega'||i==='bogdan'||i==='kama'){
+        if(i==='serega')out.push(i);
+        else if(i==='bogdan'||i==='valera'||i==='pena'){
           if(!Comp.isOn(i))return;
           out.push(i);
         }else if(i==='comp'){if(Comp.active().length)out.push(i)}
@@ -4784,7 +4975,7 @@ html[data-theme=light] .chbtn .nd{box-shadow:0 0 0 2.5px #f2f0f8}
     requestAnimationFrame(loop);
     return {draw:draw};
   })();
-  try{if(/[#&]dbg\b/.test(location.hash))window.__dbg={SG:SG,BG:BG,KM:KM,VX:VX,TBL:TBL,Mute:Mute,Plates:Plates,NMute:NMute,Chat:Chat,Ex:Ex,Comp:Comp,CmpUI:CmpUI,CH:CH}}catch(e){}
+  try{if(/[#&]dbg\b/.test(location.hash))window.__dbg={SG:SG,BG:BG,VL:VL,PN:PN,Radio:Radio,VX:VX,TBL:TBL,Mute:Mute,Plates:Plates,NMute:NMute,Chat:Chat,Ex:Ex,Comp:Comp,CmpUI:CmpUI,CH:CH}}catch(e){}
   window.__tbReady=true;
   var api=window.lupik={
     onLog:function(j){try{Chat.log(j&&j.text)}catch(e){}},
@@ -4852,7 +5043,10 @@ html[data-theme=light] .chbtn .nd{box-shadow:0 0 0 2.5px #f2f0f8}
       try{
         if(id==='profile'||id==='level')api.openProfile();
         else if(id==='exch')openDrawer('dEx');
-        else if(id==='serega'||id==='bogdan'||id==='kama'){
+        else if(id==='serega'){
+          var rs=Radio.toggle();toast(rs?'Радио «Голос Пустоши» включено':(Radio.state().have?'Радио выключено':'Радио не включилось'));
+        }
+        else if(id==='bogdan'||id==='valera'||id==='pena'){
           var en=Comp.eng(id);
           if(Comp.busy(id))toast('Сейчас говорит '+(Comp.by(Comp.speaker())||{n:'другой кент'}).n);
           else if(!Comp.isOn(id))toast('Этот кент выключен. Включить: меню, «Звук»');
@@ -4923,7 +5117,7 @@ html[data-theme=light] .chbtn .nd{box-shadow:0 0 0 2.5px #f2f0f8}
   if(hfac&&FACBY(hfac)){Fac.preview(hfac,parseInt(hlv||'0',10))}
   else if(!Fac.has()&&!/demo=|nopick/.test(location.hash)){openPick()}
   else{Fac.render()}
-  if(/[#&]ex(&|$)/.test(location.hash))openDrawer('dEx');else if(/ps5/.test(location.hash))openDrawer('dPs5');else if(/snd/.test(location.hash))openDrawer('dSnd');else if(/icon/.test(location.hash))openDrawer('dIcon');else if(/tbp/.test(location.hash))openDrawer('dTbp');else if(/prof/.test(location.hash))openDrawer('dProf');else if(/menu/.test(location.hash))openDrawer('dMenu');
+  if(/[#&]ex(&|$)/.test(location.hash))openDrawer('dEx');else if(/ps5/.test(location.hash))openDrawer('dPs5');else if(/snd/.test(location.hash))openDrawer('dSnd');else if(/radio/.test(location.hash))openDrawer('dRadio');else if(/icon/.test(location.hash))openDrawer('dIcon');else if(/tbp/.test(location.hash))openDrawer('dTbp');else if(/prof/.test(location.hash))openDrawer('dProf');else if(/menu/.test(location.hash))openDrawer('dMenu');
 
   if(/[#&]chat/.test(location.hash))Chat.open();
 
@@ -4957,7 +5151,7 @@ html[data-theme=light] .chbtn .nd{box-shadow:0 0 0 2.5px #f2f0f8}
       setTimeout(step,900);setInterval(step,10500);
     }
     else if(demo.indexOf('upd')===0){
-      U.cur='2.32';U.ver='2.33';U.configured=(demo!=='updunconf');
+      U.cur='2.34';U.ver='2.35';U.configured=(demo!=='updunconf');
       if(demo==='updavailon'){ui='starting';api.onStatus(base)}
       if(demo==='updnone'){U.st='none'}
       else if(demo==='updavail'||demo==='updavailon'){U.st='avail'}
