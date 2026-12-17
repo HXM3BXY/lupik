@@ -85,6 +85,11 @@ REMOTE="${LUPIK_REMOTE:-https://x-access-token:${GITHUB_TOKEN:-}@github.com/${GI
 R="$OUT/relrepo"; rm -rf "$R"; mkdir -p "$R"
 git archive HEAD | tar -x -C "$R"
 rm -rf "$R/.github"
+# Исходники в ветке нужны только для проверки файлов; программа берётся из готовой сборки dist/Lupik-app.zip.
+# Тяжёлое (голоса, картинки, треки) в копию не кладём: иначе скачиваемый архив получается вдвое больше.
+if [ -d "$R/ui" ]; then
+  find "$R/ui" -mindepth 1 -maxdepth 1 ! -name index.html -exec rm -rf {} +
+fi
 sed -i.bak "s/^BRANCH=.*/BRANCH=$CHANNEL/" "$R/update.conf" && rm -f "$R/update.conf.bak"
 mkdir -p "$R/dist"; cp dist/Lupik-app.zip "$R/dist/Lupik-app.zip"
 (

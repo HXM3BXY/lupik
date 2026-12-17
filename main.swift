@@ -2147,7 +2147,7 @@ final class LupikApp: NSObject, NSApplicationDelegate, NSWindowDelegate, WKScrip
                 }
                 if problem == nil {
                     let size = ((try? fm.attributesOfItem(atPath: zipPath))?[.size] as? NSNumber)?.intValue ?? 0
-                    if size < 10_000 || size > 60_000_000 {
+                    if size < 10_000 || size > 400_000_000 {
                         problem = "Скачанный архив выглядит неправильно"
                     }
                 }
