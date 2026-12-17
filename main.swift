@@ -1781,6 +1781,8 @@ final class LupikApp: NSObject, NSApplicationDelegate, NSWindowDelegate, WKScrip
             tbSetLayout(body)
         } else if cmd == "tbalert" {
             tbSetAlert(((body["on"] as? NSNumber)?.intValue ?? 0) != 0)
+        } else if cmd == "radiotrack" {
+            radioTrack(name: (body["f"] as? String) ?? "")
         } else if cmd == "nmute" {
             notifMuted = ((body["on"] as? NSNumber)?.intValue ?? 0) == 1
             logNotify(notifMuted ? "уведомления выключены" : "уведомления включены")
@@ -2259,7 +2261,27 @@ final class LupikApp: NSObject, NSApplicationDelegate, NSWindowDelegate, WKScrip
         web.evaluateJavaScript(code, completionHandler: nil)
     }
 
-    // радио «Голос Пустоши»: треки лежат в папке «Музыка/Golos Pustoshi», страница играет их по адресу file://
+    // Радио «Голос Пустоши»: треки лежат внутри программы (ui/tracks). Страница просит файл, мы читаем его и отдаём
+    // содержимое строкой base64; играет страница сама через Web Audio, поэтому macOS не показывает плеер на Touch Bar.
+    private func radioTrack(name: String) {
+        let okName = name.range(of: "^[A-Za-z0-9._-]{1,40}$", options: .regularExpression) != nil
+        guard okName, let res = Bundle.main.resourceURL else {
+            sendJSON("onRadio", ["f": name, "err": 1])
+            return
+        }
+        let url = res.appendingPathComponent("ui").appendingPathComponent("tracks").appendingPathComponent(name)
+        DispatchQueue.global(qos: .userInitiated).async {
+            let data = try? Data(contentsOf: url)
+            DispatchQueue.main.async {
+                if let d = data, d.count > 0 {
+                    self.sendJSON("onRadio", ["f": name, "b64": d.base64EncodedString()])
+                } else {
+                    self.sendJSON("onRadio", ["f": name, "err": 1])
+                }
+            }
+        }
+    }
+
     // MARK: уведомления устройства
 
     // Короткая запись в /tmp/lupik-notify.log: если пуш не пришёл, по ней видно, почему
