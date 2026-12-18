@@ -1499,7 +1499,23 @@ final class LupikApp: NSObject, NSApplicationDelegate, NSWindowDelegate, WKScrip
     private var window: NSWindow!
     private var web: WKWebView!
     private var timer: Timer?
-    private var coreActive = false
+    private var coreActive = false {
+        didSet { if coreActive != oldValue { updateAwake() } }
+    }
+    // Пока ЛУПИК включён, устройство не засыпает от простоя (закрытая крышка по-прежнему усыпляет, как у любого ноутбука)
+    private var awakeActivity: NSObjectProtocol?
+    private func updateAwake() {
+        if coreActive {
+            if awakeActivity == nil {
+                awakeActivity = ProcessInfo.processInfo.beginActivity(
+                    options: ProcessInfo.ActivityOptions.userInitiated,
+                    reason: "ЛУПИК включён: шлюз для PS5 должен работать")
+            }
+        } else if let a = awakeActivity {
+            ProcessInfo.processInfo.endActivity(a)
+            awakeActivity = nil
+        }
+    }
     private var starting = false
     private var engine: Process?
     private var updating = false
