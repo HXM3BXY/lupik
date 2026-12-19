@@ -50,6 +50,26 @@ if [ -f index.html ] && [ -d ui ]; then
   fi
 fi
 
+# Проверка перед сборкой: интерфейс должен быть той же версии, что и version.txt, а все файлы,
+# которые он подключает (голоса, картинки, треки), должны лежать в ui. Иначе сборка останавливается
+# с ошибкой и НИЧЕГО не публикуется: ни тебе, ни Руслану уйти кривая версия не может.
+IV=$(ver_of ui/index.html)
+if [ "$IV" != "$VER" ]; then
+  echo "::error::в ui/index.html версия $IV, а в version.txt $VER: файлы интерфейса не загрузились или лежат не в своей папке. Сборка остановлена, ничего не опубликовано."
+  exit 1
+fi
+MISS=""
+for f in $(grep -o '<script[^>]*src="[^"]*"' ui/index.html | sed 's/.*src="//;s/"$//'); do [ -f "ui/$f" ] || MISS="$MISS $f"; done
+for f in $(grep -o "[A-Za-z0-9_-][A-Za-z0-9_-]*\.\(jpg\|png\)" ui/index.html | sort -u); do [ -f "ui/$f" ] || MISS="$MISS $f"; done
+if [ -f ui/radio-tracks.js ]; then
+  for f in $(grep -o '"f":"[^"]*"' ui/radio-tracks.js | sed 's/"f":"//;s/"$//'); do [ -f "ui/tracks/$f" ] || MISS="$MISS tracks/$f"; done
+fi
+if [ -n "$MISS" ]; then
+  echo "::error::в ui не хватает файлов:$MISS. Сборка остановлена, ничего не опубликовано."
+  exit 1
+fi
+echo "== файлы интерфейса на месте, версия ui $IV"
+
 rm -rf "$OUT" dist; mkdir -p "$OUT" dist
 
 # 1) Компиляция сразу для Intel и Apple Silicon
