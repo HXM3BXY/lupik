@@ -37,6 +37,19 @@ if [ "$VER" != "$PL_VER" ] || [ "$BN" != "$PL_BN" ]; then
 fi
 echo "== ЛУПИК v$VER (сборка $BN), канал $CHANNEL"
 
+# Подстраховка: если при загрузке файлы из папки ui случайно легли в корень репозитория,
+# а не в ui, и они новее (по номеру версии в index.html) — берём их оттуда, как будто они лежат в ui.
+IDX_FILES="index.html bogdan-voice-data.js gena-voice-data.js danilkin-voice-data.js gena.jpg gena-typing.jpg danilkin.jpg danilkin-typing.jpg"
+ver_of() { local v; v=$(grep -o "U={cur:'[0-9.]*'" "$1" 2>/dev/null | head -1 | tr -cd '0-9.') || true; echo "${v:-0.0}"; }
+newer() { awk -v a="$1" -v b="$2" 'BEGIN{split(a,x,".");split(b,y,".");exit !((x[1]*1000+x[2])>(y[1]*1000+y[2]))}'; }
+if [ -f index.html ] && [ -d ui ]; then
+  RV=$(ver_of index.html); UV=$(ver_of ui/index.html)
+  if newer "$RV" "$UV"; then
+    echo "== файлы интерфейса из корня новее (v$RV, а в ui v$UV): кладу их в ui"
+    for f in $IDX_FILES; do [ -f "$f" ] && cp -f "$f" "ui/$f"; done
+  fi
+fi
+
 rm -rf "$OUT" dist; mkdir -p "$OUT" dist
 
 # 1) Компиляция сразу для Intel и Apple Silicon
@@ -90,6 +103,9 @@ rm -rf "$R/.github"
 if [ -d "$R/ui" ]; then
   find "$R/ui" -mindepth 1 -maxdepth 1 ! -name index.html -exec rm -rf {} +
 fi
+# случайно попавшие в корень файлы интерфейса в копию ветки не нужны; index.html в ui берём уже исправленный
+for f in $IDX_FILES; do rm -f "$R/$f"; done
+[ -d "$R/ui" ] && cp -f ui/index.html "$R/ui/index.html"
 sed -i.bak "s/^BRANCH=.*/BRANCH=$CHANNEL/" "$R/update.conf" && rm -f "$R/update.conf.bak"
 mkdir -p "$R/dist"; cp dist/Lupik-app.zip "$R/dist/Lupik-app.zip"
 (
