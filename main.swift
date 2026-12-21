@@ -383,19 +383,28 @@ final class TBChipView: NSView {
     }
 }
 
-// Тревога на Touch Bar: пропал VPN, и на всю панель поверх всех кнопок мигает красная плашка.
-// Текст длинный: если он не влезает, он едет бегущей строкой по кругу без остановок. Всё рисует сама программа.
+// Тревога на Touch Bar: пропал VPN, и на всю панель поверх всех кнопок идёт плашка в стиле выбранной сирены:
+// 1 — красная мигающая надпись; 2 — бегущая строка и «звуковая дорожка» (столбики); 3 — дикий монтаж со вспышками.
+// Всё рисует сама программа.
 final class TBAlertView: NSView {
     var onTap: (() -> Void)?
     let widthPt: CGFloat = 670
 
-    private let message = "ВАС ЗАДУДОСИЛ   •   ТОНИ ГОВНЯНО   •   ПЕРЕПОДКЛЮЧИТЕ VPN"
+    private let messageLong = "ВАС ЗАДУДОСИЛ   •   ТОНИ ГОВНЯНО   •   ПЕРЕПОДКЛЮЧИТЕ VPN"
+    private let messageShort = "ВАС ЗАДУДОСИЛ"
+    private let wildWords = ["ВАС", "ЗА", "ДУ", "ДО", "СИЛ", "ТОНИ", "ГОВ", "НЯ", "НО", "ПЕРЕ", "ПОД", "КЛЮ", "ЧИ", "ТЕ", "VPN", "ВАС ЗАДУДОСИЛ", "ТОНИ ГОВНЯНО"]
+    private let wildBG: [(CGFloat, CGFloat, CGFloat)] = [(0.0, 0.0, 0.0), (1.0, 1.0, 1.0), (0.83, 0.16, 0.11), (0.04, 0.18, 0.35), (0.17, 0.10, 0.54), (0.30, 0.30, 0.30)]
     private let glow = CALayer()
+    private let bars = CALayer()
     private let strip = CALayer()
     private let textA = CATextLayer()
     private let textB = CATextLayer()
+    private var barLayers: [CALayer] = []
     private var lastTap = Date.distantPast
     private var builtW: CGFloat = -1
+    private var style = 1
+    private var wildTimer: Timer?
+    private var wildTick = 0
 
     override init(frame frameRect: NSRect) {
         super.init(frame: frameRect)
@@ -407,6 +416,7 @@ final class TBAlertView: NSView {
         layer?.borderColor = NSColor(calibratedRed: 1.0, green: 0.35, blue: 0.3, alpha: 1.0).cgColor
         glow.backgroundColor = NSColor(calibratedRed: 1.0, green: 0.2, blue: 0.17, alpha: 1.0).cgColor
         layer?.addSublayer(glow)
+        layer?.addSublayer(bars)
         let sc = NSScreen.main?.backingScaleFactor ?? 2.0
         textA.contentsScale = sc
         textB.contentsScale = sc
@@ -430,6 +440,14 @@ final class TBAlertView: NSView {
         return NSSize(width: widthPt, height: 30)
     }
 
+    // Какая сирена выбрана: 1, 2 или 3
+    func setStyle(_ s: Int) {
+        let n = (s == 2 || s == 3) ? s : 1
+        if n == style && builtW >= 0 { return }
+        style = n
+        rebuild()
+    }
+
     override func layout() {
         super.layout()
         if abs(builtW - bounds.width) > 0.4 { rebuild() }
@@ -437,30 +455,71 @@ final class TBAlertView: NSView {
 
     override func viewDidMoveToWindow() {
         super.viewDidMoveToWindow()
-        if window != nil { rebuild() }
+        if window != nil { rebuild() } else { stopWild() }
     }
 
-    // Раскладываем текст и запускаем мигание фона; если текст шире панели, запускаем бегущую строку
+    private func stopWild() {
+        wildTimer?.invalidate()
+        wildTimer = nil
+    }
+
+    // Один «кадр» дикого монтажа: новый цвет фона, новое слово, новый размер и сдвиг
+    private func wildStep() {
+        wildTick += 1
+        let k = wildTick
+        let bg = wildBG[(k * 5 + k / 3) % wildBG.count]
+        let word = wildWords[(k * 7 + k / 5) % wildWords.count]
+        let dark = (bg.0 + bg.1 + bg.2) < 1.2
+        let fg = dark ? NSColor.white : NSColor.black
+        let size = CGFloat(18 + (k % 4) * 4)
+        let attrs: [NSAttributedString.Key: Any] = [
+            .font: NSFont.systemFont(ofSize: size, weight: .heavy),
+            .foregroundColor: fg
+        ]
+        let attr = NSAttributedString(string: word, attributes: attrs)
+        let tw = ceil(attr.size().width)
+        let th = ceil(attr.size().height)
+        let jx = CGFloat((k * 31) % 17) - 8
+        let jy = CGFloat((k * 17) % 5) - 2
+        let x = max(2, min(bounds.width - tw - 2, (bounds.width - tw) / 2 + jx * 8))
+        CATransaction.begin()
+        CATransaction.setDisableActions(true)
+        glow.backgroundColor = NSColor(calibratedRed: bg.0, green: bg.1, blue: bg.2, alpha: 1.0).cgColor
+        textA.string = attr
+        textA.frame = CGRect(x: x, y: floor((30 - th) / 2) + jy, width: tw, height: th)
+        CATransaction.commit()
+    }
+
+    // Раскладываем всё заново под выбранную сирену
     private func rebuild() {
         let avail = bounds.width
         if avail < 40 { return }
         builtW = avail
+        stopWild()
+        strip.removeAllAnimations()
+        glow.removeAllAnimations()
+        for l in barLayers { l.removeFromSuperlayer() }
+        barLayers.removeAll()
+        let msg = (style == 1) ? messageShort : messageLong
         let attrs: [NSAttributedString.Key: Any] = [
             .font: NSFont.systemFont(ofSize: 19, weight: .heavy),
             .foregroundColor: NSColor.white
         ]
-        let attr = NSAttributedString(string: message, attributes: attrs)
+        let attr = NSAttributedString(string: msg, attributes: attrs)
         let tw = ceil(attr.size().width)
         let th = ceil(attr.size().height)
         let ty = floor((30 - th) / 2)
+        let fits = (style == 3) || (tw + 28 <= avail)
         CATransaction.begin()
         CATransaction.setDisableActions(true)
         glow.frame = bounds
+        glow.backgroundColor = NSColor(calibratedRed: 1.0, green: 0.2, blue: 0.17, alpha: 1.0).cgColor
+        glow.opacity = (style == 2) ? 0.3 : 1.0
+        bars.frame = bounds
+        bars.isHidden = (style != 2)
         textA.string = attr
         textB.string = attr
-        strip.removeAllAnimations()
-        glow.removeAllAnimations()
-        if tw + 28 <= avail {
+        if fits {
             // влезает: стоит по центру
             strip.frame = CGRect(x: 0, y: 0, width: avail, height: 30)
             textA.frame = CGRect(x: (avail - tw) / 2, y: ty, width: tw, height: th)
@@ -474,7 +533,7 @@ final class TBAlertView: NSView {
             textB.isHidden = false
         }
         CATransaction.commit()
-        if tw + 28 > avail {
+        if !fits {
             let gap: CGFloat = 70
             let dist = Double(tw + gap)
             let a = CABasicAnimation(keyPath: "transform.translation.x")
@@ -486,15 +545,49 @@ final class TBAlertView: NSView {
             a.isRemovedOnCompletion = false
             strip.add(a, forKey: "marquee")
         }
-        let blink = CABasicAnimation(keyPath: "opacity")
-        blink.fromValue = NSNumber(value: 1.0)
-        blink.toValue = NSNumber(value: 0.2)
-        blink.duration = 0.45
-        blink.autoreverses = true
-        blink.timingFunction = CAMediaTimingFunction(name: .easeInEaseOut)
-        blink.repeatCount = Float.infinity
-        blink.isRemovedOnCompletion = false
-        glow.add(blink, forKey: "blink")
+        if style == 1 {
+            // красная плашка мигает
+            let blink = CABasicAnimation(keyPath: "opacity")
+            blink.fromValue = NSNumber(value: 1.0)
+            blink.toValue = NSNumber(value: 0.2)
+            blink.duration = 0.45
+            blink.autoreverses = true
+            blink.timingFunction = CAMediaTimingFunction(name: .easeInEaseOut)
+            blink.repeatCount = Float.infinity
+            blink.isRemovedOnCompletion = false
+            glow.add(blink, forKey: "blink")
+        } else if style == 2 {
+            // «звуковая дорожка»: столбики разной высоты бегают вверх-вниз под бегущей строкой
+            let n = max(8, Int(avail / 9))
+            let step = avail / CGFloat(n)
+            for i in 0..<n {
+                let b = CALayer()
+                b.backgroundColor = NSColor(calibratedRed: 1.0, green: 0.55, blue: 0.5, alpha: 0.55).cgColor
+                b.anchorPoint = CGPoint(x: 0.5, y: 0.0)
+                b.bounds = CGRect(x: 0, y: 0, width: 5, height: 26)
+                b.position = CGPoint(x: step * (CGFloat(i) + 0.5), y: 2)
+                bars.addSublayer(b)
+                barLayers.append(b)
+                let h = CABasicAnimation(keyPath: "transform.scale.y")
+                h.fromValue = NSNumber(value: 0.12)
+                h.toValue = NSNumber(value: 1.0)
+                h.duration = 0.18 + Double((i * 37) % 11) * 0.045
+                h.autoreverses = true
+                h.timingFunction = CAMediaTimingFunction(name: .easeInEaseOut)
+                h.repeatCount = Float.infinity
+                h.isRemovedOnCompletion = false
+                b.add(h, forKey: "eq")
+            }
+        } else {
+            // дикий монтаж: быстрая смена цветов и слов (если в системе включено «уменьшить движение» — заметно реже)
+            let slow = NSWorkspace.shared.accessibilityDisplayShouldReduceMotion
+            let t = Timer(timeInterval: slow ? 0.6 : 0.09, repeats: true) { [weak self] tm in
+                if let me = self { me.wildStep() } else { tm.invalidate() }
+            }
+            RunLoop.main.add(t, forMode: .common)
+            wildTimer = t
+            wildStep()
+        }
     }
 
     private func fireTap() {
@@ -1499,23 +1592,8 @@ final class LupikApp: NSObject, NSApplicationDelegate, NSWindowDelegate, WKScrip
     private var window: NSWindow!
     private var web: WKWebView!
     private var timer: Timer?
-    private var coreActive = false {
-        didSet { if coreActive != oldValue { updateAwake() } }
-    }
-    // Пока ЛУПИК включён, устройство не засыпает от простоя (закрытая крышка по-прежнему усыпляет, как у любого ноутбука)
-    private var awakeActivity: NSObjectProtocol?
-    private func updateAwake() {
-        if coreActive {
-            if awakeActivity == nil {
-                awakeActivity = ProcessInfo.processInfo.beginActivity(
-                    options: ProcessInfo.ActivityOptions.userInitiated,
-                    reason: "ЛУПИК включён: шлюз для PS5 должен работать")
-            }
-        } else if let a = awakeActivity {
-            ProcessInfo.processInfo.endActivity(a)
-            awakeActivity = nil
-        }
-    }
+    private var coreActive = false
+    // Не-засыпание, пока ЛУПИК включён, держит сам движок (caffeinate в core.sh); закрытая крышка по-прежнему усыпляет, как у любого ноутбука
     private var starting = false
     private var engine: Process?
     private var updating = false
@@ -1533,6 +1611,8 @@ final class LupikApp: NSObject, NSApplicationDelegate, NSWindowDelegate, WKScrip
     private var tbPlateData: [String: [String: Any]] = [:]
     private var tbLayoutIds: [String] = ["slider", "exch", "country", "profile"]
     private var tbUse = true
+    private var tbAlertStyle = 1   // какая сирена выбрана (1, 2, 3): от неё зависит вид тревоги на панели
+    private let tbAlertViews = NSHashTable<TBAlertView>.weakObjects()
     private var tbAlertOn = false    // пропал VPN: на панели одна красная мигающая плашка на всю ширину
     private var tbSliderW: CGFloat = 190
     private var tbMuted = false          // звук самого ЛУПИК выключен (приходит из окна)
@@ -1564,6 +1644,7 @@ final class LupikApp: NSObject, NSApplicationDelegate, NSWindowDelegate, WKScrip
     private var pollTicks = 0
     private var lastAutoCheck = Date.distantPast
     private var updTimer: Timer?
+    private var dlTimer: Timer?
     private var checkTimer: Timer?
     private var updStarted = Date()
     private var quitForUpdate = false
@@ -1678,6 +1759,12 @@ final class LupikApp: NSObject, NSApplicationDelegate, NSWindowDelegate, WKScrip
 
     func applicationShouldTerminateAfterLastWindowClosed(_ sender: NSApplication) -> Bool {
         return false
+    }
+
+    // Окно видно или нет (свёрнуто, скрыто, закрыто другими окнами): страница по этому ставит анимации на паузу
+    func windowDidChangeOcclusionState(_ notification: Notification) {
+        let vis = window.occlusionState.contains(.visible)
+        js("window.lupik && window.lupik.onVis && window.lupik.onVis(" + (vis ? "true" : "false") + ")")
     }
 
     // Красный крестик не закрывает ЛУПИК, а просто прячет окно, как в других программах
@@ -1796,7 +1883,7 @@ final class LupikApp: NSObject, NSApplicationDelegate, NSWindowDelegate, WKScrip
         } else if cmd == "tbLayout" {
             tbSetLayout(body)
         } else if cmd == "tbalert" {
-            tbSetAlert(((body["on"] as? NSNumber)?.intValue ?? 0) != 0)
+            tbSetAlert(((body["on"] as? NSNumber)?.intValue ?? 0) != 0, style: (body["s"] as? NSNumber)?.intValue ?? 1)
         } else if cmd == "radiotrack" {
             radioTrack(name: (body["f"] as? String) ?? "")
         } else if cmd == "nmute" {
@@ -1806,6 +1893,16 @@ final class LupikApp: NSObject, NSApplicationDelegate, NSWindowDelegate, WKScrip
             autoUpdate = ((body["on"] as? NSNumber)?.intValue ?? 0) == 1
         } else if cmd == "copyLog" {
             copyLog()
+        } else if cmd == "copyText" {
+            // короткий текст в буфер обмена (например, код друга)
+            if let t = body["t"] as? String, t.count <= 64 {
+                let pb = NSPasteboard.general
+                pb.clearContents()
+                pb.setString(t, forType: .string)
+            }
+        } else if cmd == "uilog" {
+            // короткая запись из окна (например, что сделала сирена): попадает в тот же журнал, что и уведомления
+            if let t = body["t"] as? String { logNotify("[окно] " + String(t.prefix(300))) }
         } else if cmd == "camCheck" {
             camCheck()
         } else if cmd == "camReset" {
@@ -2125,6 +2222,8 @@ final class LupikApp: NSObject, NSApplicationDelegate, NSWindowDelegate, WKScrip
         updating = false
         updTimer?.invalidate()
         updTimer = nil
+        dlTimer?.invalidate()
+        dlTimer = nil
         sendUpdateError(msg)
     }
 
@@ -2141,11 +2240,12 @@ final class LupikApp: NSObject, NSApplicationDelegate, NSWindowDelegate, WKScrip
         }
         guard let url = URL(string: "https://codeload.github.com/" + src.repo + "/zip/refs/heads/" + src.branch) else { return }
         updating = true
-        sendJSON("onUpdate", ["kind": "progress", "text": "Скачиваю обновление…"])
+        sendJSON("onUpdate", ["kind": "progress", "phase": "dl", "text": "Скачиваю обновление…", "got": 0, "total": 0, "est": 0, "sec": 0])
         let currentBuild = appBuild
+        let lastZip = UserDefaults.standard.integer(forKey: "lupik.lastZip")
         var req = URLRequest(url: url, cachePolicy: .reloadIgnoringLocalAndRemoteCacheData, timeoutInterval: 30)
         req.setValue("Lupik/" + appVersion, forHTTPHeaderField: "User-Agent")
-        URLSession.shared.downloadTask(with: req) { tmp, resp, err in
+        let dlTask = URLSession.shared.downloadTask(with: req) { tmp, resp, err in
             let fm = FileManager.default
             var problem: String? = nil
             var root = ""
@@ -2167,6 +2267,9 @@ final class LupikApp: NSObject, NSApplicationDelegate, NSWindowDelegate, WKScrip
                     let size = ((try? fm.attributesOfItem(atPath: zipPath))?[.size] as? NSNumber)?.intValue ?? 0
                     if size < 10_000 || size > 400_000_000 {
                         problem = "Скачанный архив выглядит неправильно"
+                    } else {
+                        // запоминаем размер: в следующий раз по нему покажем, сколько осталось качать
+                        UserDefaults.standard.set(size, forKey: "lupik.lastZip")
                     }
                 }
                 if problem == nil && self.runQuiet("/usr/bin/ditto", ["-x", "-k", zipPath, work + "/src"]) != 0 {
@@ -2211,7 +2314,20 @@ final class LupikApp: NSObject, NSApplicationDelegate, NSWindowDelegate, WKScrip
                 }
                 self.runUpdateScript(root: finalRoot, work: finalWork)
             }
-        }.resume()
+        }
+        dlTask.resume()
+        // ход загрузки: раз в 0,4 с говорим окну, сколько байт пришло (размер архива GitHub часто не сообщает)
+        let dlStart = Date()
+        dlTimer?.invalidate()
+        dlTimer = Timer.scheduledTimer(withTimeInterval: 0.4, repeats: true) { [weak self, weak dlTask] tm in
+            guard let self = self, let task = dlTask, task.state == .running else {
+                tm.invalidate()
+                return
+            }
+            let got = Int(task.countOfBytesReceived)
+            let total = Int(max(0, task.countOfBytesExpectedToReceive))
+            self.sendJSON("onUpdate", ["kind": "progress", "phase": "dl", "text": "Скачиваю обновление…", "got": got, "total": total, "est": lastZip, "sec": Date().timeIntervalSince(dlStart)])
+        }
     }
 
     // Запускаем скрипт отдельно от приложения: он переживёт закрытие окна
@@ -2232,7 +2348,7 @@ final class LupikApp: NSObject, NSApplicationDelegate, NSWindowDelegate, WKScrip
             return
         }
         updStarted = Date()
-        sendJSON("onUpdate", ["kind": "progress", "text": "Собираю новую версию. Это около минуты…"])
+        sendJSON("onUpdate", ["kind": "progress", "phase": "build", "text": "Собираю новую версию. Это около минуты…"])
         updTimer = Timer.scheduledTimer(timeInterval: 1.0, target: self, selector: #selector(pollUpdate),
                                         userInfo: nil, repeats: true)
     }
@@ -2250,7 +2366,7 @@ final class LupikApp: NSObject, NSApplicationDelegate, NSWindowDelegate, WKScrip
             failUpdate(String(line.dropFirst(5)))
         } else if line == "install" && !quitForUpdate {
             quitForUpdate = true
-            sendJSON("onUpdate", ["kind": "progress", "text": "Ставлю новую версию. Окно сейчас перезапустится…"])
+            sendJSON("onUpdate", ["kind": "progress", "phase": "install", "text": "Ставлю новую версию. Окно сейчас перезапустится…"])
             DispatchQueue.main.asyncAfter(deadline: .now() + 0.6) { NSApp.terminate(nil) }
         }
     }
@@ -2574,6 +2690,8 @@ final class LupikApp: NSObject, NSApplicationDelegate, NSWindowDelegate, WKScrip
     func touchBar(_ touchBar: NSTouchBar, makeItemForIdentifier identifier: NSTouchBarItem.Identifier) -> NSTouchBarItem? {
         if identifier == tbAlertId {
             let v = TBAlertView(frame: NSRect(x: 0, y: 0, width: 670, height: 30))
+            v.setStyle(tbAlertStyle)
+            tbAlertViews.add(v)
             v.onTap = { [weak self] in
                 self?.showMainWindow()
                 NSApp.activate(ignoringOtherApps: true)
@@ -2601,7 +2719,7 @@ final class LupikApp: NSObject, NSApplicationDelegate, NSWindowDelegate, WKScrip
             return tbPlateItem(identifier, plate: "exch", title: "Обмен значков", activate: true)
         }
         if identifier == tbCountryId {
-            return tbPlateItem(identifier, plate: "country", title: "Страна VPN", activate: true)
+            return tbPlateItem(identifier, plate: "country", title: "Шлюз", activate: true)
         }
         if identifier == tbLevelId {
             return tbPlateItem(identifier, plate: "level", title: "Фракция и уровень", activate: true)
@@ -2654,8 +2772,17 @@ final class LupikApp: NSObject, NSApplicationDelegate, NSWindowDelegate, WKScrip
     }
 
     // Окно сообщает: оповещение «пропал VPN» включилось или выключилось
-    private func tbSetAlert(_ on: Bool) {
-        if on == tbAlertOn { return }
+    private func tbSetAlert(_ on: Bool, style: Int) {
+        let st = (style == 2 || style == 3) ? style : 1
+        if on == tbAlertOn {
+            // тревога уже идёт, но сирену сменили: перерисовываем плашку на лету
+            if on && st != tbAlertStyle {
+                tbAlertStyle = st
+                for v in tbAlertViews.allObjects { v.setStyle(st) }
+            }
+            return
+        }
+        tbAlertStyle = st
         tbAlertOn = on
         tbRebuild()
     }
@@ -2705,7 +2832,7 @@ final class LupikApp: NSObject, NSApplicationDelegate, NSWindowDelegate, WKScrip
         var text = "ЛУПИК " + appVersion + " (сборка " + String(appBuild) + ")\n"
         text += "macOS " + ProcessInfo.processInfo.operatingSystemVersionString + "\n\n"
         text += "== журнал движка ==\n" + tail("/tmp/lupik.log", 200) + "\n\n"
-        text += "== журнал уведомлений ==\n" + tail("/tmp/lupik-notify.log", 20) + "\n"
+        text += "== журнал уведомлений и окна ==\n" + tail("/tmp/lupik-notify.log", 40) + "\n"
         let pb = NSPasteboard.general
         pb.clearContents()
         pb.setString(text, forType: .string)
