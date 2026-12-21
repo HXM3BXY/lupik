@@ -1,4 +1,5 @@
 -- ЛУПИК: друзья и пати (Supabase). Это ВТОРОЙ скрипт, он идёт после Supabase-Setup.sql (тот уже выполнен).
+-- В версии 2.49 добавлено: лидер может исключить игрока из пати (функция kick_from_party).
 -- В версии 2.47 обновлён: лидерство переходит к тому, кто в сети; пати без живых игроков распускается; в списке пати видно, кто в сети.
 -- Если ты уже запускал его раньше, запусти этот ещё раз целиком: ничего не сломается, обновятся только нужные части.
 --
@@ -356,6 +357,28 @@ grant execute on function public.invite_to_party(uuid) to authenticated;
 grant execute on function public.join_party(uuid) to authenticated;
 grant execute on function public.my_party() to authenticated;
 grant execute on function public.my_party_invites() to authenticated;
+
+-- исключить игрока из пати (может только лидер этой пати)
+create or replace function public.kick_from_party(p_user uuid)
+returns void
+language plpgsql
+security definer
+set search_path = public
+as $$
+declare pid uuid;
+begin
+  if auth.uid() is null then raise exception 'not_signed_in'; end if;
+  select p.id into pid from public.parties p
+    join public.party_members m on m.party_id = p.id
+    where m.user_id = auth.uid() and p.leader = auth.uid();
+  if pid is null then raise exception 'only_leader_can_kick'; end if;
+  if p_user = auth.uid() then raise exception 'kick_target_missing'; end if;
+  delete from public.party_members where party_id = pid and user_id = p_user;
+  if not found then raise exception 'kick_target_missing'; end if;
+  delete from public.party_invites where party_id = pid and to_user = p_user;
+end;
+$$;
+grant execute on function public.kick_from_party(uuid) to authenticated;
 
 -- ───────────── закрытый канал пати для живой связи (радио и кенты) ─────────────
 -- В канал «party:<номер пати>» могут писать и читать только участники этой пати.

@@ -397,8 +397,19 @@ html:not(.kbnav) .rdbtn:not(:hover) .rdmq i,html.kbnav .rdbtn:not(:hover):not(:f
 .stb b{font-size:11px;line-height:13px;font-weight:600;text-align:center;color:var(--txt)}
 .stb em{font-style:normal;font-size:10px;line-height:12px;color:var(--dim)}
 .stb.on{border-color:var(--cha);box-shadow:0 0 0 1px var(--cha)}
-.cmpcol{position:absolute;left:8px;top:90px;z-index:11;display:flex;flex-direction:column;gap:8px;transition:opacity .2s}
-#app.sopen .cmpcol,#app.chopen .cmpcol{opacity:0;pointer-events:none}
+.cmpgrp{position:absolute;left:2px;top:90px;z-index:11;display:none;flex-direction:column;align-items:center;gap:8px;padding:6px;border-radius:calc(var(--r-md) + 6px);background:var(--btn-bg);border:1px solid var(--btn-line);transition:opacity .2s}
+.cmpgrp.has{display:flex}
+#app.sopen .cmpgrp,#app.chopen .cmpgrp{opacity:0;pointer-events:none}
+.cmpcol{display:flex;flex-direction:column;gap:8px}
+.cmpcol:empty{display:none}
+.cmpcall{display:none;flex:none;width:44px;height:26px;border-radius:13px;border:0;padding:0;background:#34c759;color:#fff;align-items:center;justify-content:center;cursor:pointer;outline:0;transition:filter .15s}
+.cmpcall:hover{filter:brightness(1.1)}
+.cmpcall svg{width:14px;height:14px;display:block}
+.cmpcall .i-m{display:none}
+.cmpgrp.incall .cmpcall{display:flex}
+.cmpgrp.cmute .cmpcall{background:#8d8b98}
+.cmpgrp.cmute .cmpcall .i-p{display:none}
+.cmpgrp.cmute .cmpcall .i-m{display:block}
 /* чат: разделы «Кенты», «Люди», «Отряд» */
 .chmain{position:relative}
 .chmsgs.sec{display:block;padding:12px 12px 16px}
@@ -438,7 +449,7 @@ html:not(.kbnav) .rdbtn:not(:hover) .rdmq i,html.kbnav .rdbtn:not(:hover):not(:f
 .sqcm{display:flex;align-items:center;gap:12px;padding:4px 6px 4px 14px;margin-top:2px}
 .sqcm .sqk{flex:none}
 .sqcm b{flex:1;min-width:0;font-size:19px;font-weight:700;letter-spacing:4px;font-variant-numeric:tabular-nums}
-.sqadd{display:flex;gap:8px;margin-top:2px}
+.sqadd{display:flex;gap:8px;margin-top:8px}
 .sqadd input{flex:1;min-width:0;box-sizing:border-box;height:40px;padding:0 12px;border-radius:var(--r-md);border:1px solid var(--line);background:var(--s2);color:var(--txt);font:inherit;font-size:15px;font-weight:600;letter-spacing:3px;text-transform:uppercase;outline:0}
 .sqadd input::placeholder{letter-spacing:0;font-weight:400;text-transform:none;color:var(--dim2)}
 .sqadd input:focus{border-color:var(--cha)}
@@ -466,6 +477,8 @@ html:not(.kbnav) .rdbtn:not(:hover) .rdmq i,html.kbnav .rdbtn:not(:hover):not(:f
 .sqpop .sqcard.lst .sqb.wide{margin-top:10px}
 .sqi.crn{color:var(--txt);pointer-events:none}
 .sqi:disabled{opacity:.45;cursor:default}.sqi.on:disabled{opacity:1}
+.sqi.ph{visibility:hidden;pointer-events:none}.sqi.mu{color:var(--red)}.sqi.kick:hover{color:var(--red)}
+.sqpop .sqcard.lst .sqh{margin:12px 2px 6px}
 .sqi.mic.off{opacity:.4}.sqi.mic.no{color:var(--red)}.sqi.mic.live{opacity:.7}
 .sqcall.col{flex-direction:column;gap:8px}
 .sqcall.col .sqb{flex:none;width:100%;height:44px;padding:0 18px;font-size:14px;gap:8px}
@@ -517,7 +530,7 @@ html[data-notb] #drTb{display:none}
 .excard .exi .rl{position:absolute;left:0;top:0;width:100%}
 .excard .rg{display:flex;align-items:center;justify-content:center;width:32px;height:32px}
 .excard .rv{display:block;height:19px;line-height:19px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.excard .rv .st{width:13px;height:13px;margin-left:5px;vertical-align:-1px;color:var(--txt)}
+.excard .rv .st{width:13px;height:13px;margin-left:5px;vertical-align:-1px;color:var(--amber)}
 .excard .rv .st+.st{margin-left:2px}
 .excard .exl{flex:none;display:flex;flex-direction:column;align-items:flex-end;line-height:1.15;padding-left:10px;border-left:1px solid var(--line);min-width:50px}
 .excard .exl b{font-size:14px;font-weight:700;color:var(--txt);white-space:nowrap}.excard .exl i{font-style:normal;font-size:11px;letter-spacing:.4px;color:var(--dim);white-space:nowrap}
@@ -552,7 +565,7 @@ span.qi>span.tip .st{color:#ffffff}
 .mtg[aria-checked=true] .sw{background:var(--cha)}
 .mtg[aria-checked=true] .sw::after{transform:translateX(18px);background:var(--chi)}
 .xr.best{background:var(--s2);font-weight:600}
-.xr .st{display:inline-block;width:14px;height:14px;margin-left:7px;vertical-align:-2px;color:var(--txt)}
+.xr .st{display:inline-block;width:14px;height:14px;margin-left:7px;vertical-align:-2px;color:var(--amber)}
 .xr .st+.st{margin-left:2px}
 .xr .xn{display:flex;align-items:center;min-width:0}
 .rsi{display:inline-flex;align-items:center;justify-content:center;flex:none;border-radius:var(--r-sm);color:var(--txt);background:var(--hover-soft)}
@@ -742,14 +755,6 @@ span.qi>span.tip .st{color:#ffffff}
 .chbtn .nd{position:absolute;right:-3px;top:-3px;width:13px;height:13px;border-radius:50%;background:#ff3b30;box-shadow:0 0 0 2.5px var(--bg);display:none}
 html[data-theme=light] .chbtn .nd{box-shadow:0 0 0 2.5px #f2f0f8}
 .chw.unread:not(.open) .chbtn .nd{display:block}
-.chbtn .cb{position:absolute;right:-5px;bottom:-5px;width:19px;height:19px;border-radius:50%;background:#34c759;color:#fff;box-shadow:0 0 0 2.5px var(--bg);display:none;align-items:center;justify-content:center}
-html[data-theme=light] .chbtn .cb{box-shadow:0 0 0 2.5px #f2f0f8}
-.chbtn .cb svg{position:static;width:11px;height:11px}
-.chbtn .cb .i-m{display:none}
-.chw.incall .chbtn .cb{display:flex}
-.chw.cmute .chbtn .cb{background:#8d8b98}
-.chw.cmute .chbtn .cb .i-p{display:none}
-.chw.cmute .chbtn .cb .i-m{display:block}
 .sqr.spk .sqa{box-shadow:0 0 0 2px var(--cha)}
 .chw.unread:not(.open) .chbtn{color:var(--acc);border-color:var(--acc)}
 .chp{position:absolute;left:22px;top:52px;width:380px;height:430px;display:flex;flex-direction:row;overflow:hidden;border-radius:var(--r-lg);background:var(--card);border:1px solid var(--card-line);box-shadow:0 18px 50px var(--sh-a);opacity:0;transform:translateY(-14px) scale(.92);transform-origin:0 0;visibility:hidden;pointer-events:none;transition:opacity .22s,transform .28s cubic-bezier(.2,.85,.2,1),visibility 0s .28s}
@@ -1203,7 +1208,7 @@ html[data-theme=light] .chbtn .cb{box-shadow:0 0 0 2.5px #f2f0f8}
   <button class="updbtn" id="updBtn" aria-label="Обновление программы"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.268 21a2 2 0 0 0 3.464 0"/><path d="M3.262 15.326A1 1 0 0 0 4 17h16a1 1 0 0 0 .74-1.673C19.41 13.956 18 12.499 18 8A6 6 0 0 0 6 8c0 4.499-1.411 5.956-2.738 7.326"/></svg><i class="nd"></i></button>
   <div class="updcard" id="updCard"><div class="ut" id="updT"></div><div class="us" id="updS"></div><div class="upbar hide" id="updBar"><i id="updBarI"></i></div><button class="ugo" id="updGo"></button><button type="button" class="updauto" id="updAutoRow" role="switch" aria-checked="false"><span class="t">Автоматическое обновление</span><span class="sw"></span></button><div class="nhead"><span>Уведомления</span><button class="nclr" id="nClr">Очистить</button></div><div class="nlist" id="nList"></div><button class="unote" id="updNote">Проверить уведомление</button></div>
   <button class="prbtn" id="prBtn" aria-label="Профиль"><canvas id="prPlate" width="468" height="70"></canvas></button>
-  <div class="cmpcol" id="cmpCol"></div>
+  <div class="cmpgrp" id="cmpGrp"><button type="button" class="cmpcall" id="cmpCall" aria-label="Вы в звонке"><svg class="i-p" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M13.832 16.568a1 1 0 0 0 1.213-.303l.355-.465A2 2 0 0 1 17 15h3a2 2 0 0 1 2 2v3a2 2 0 0 1-2 2A18 18 0 0 1 2 4a2 2 0 0 1 2-2h3a2 2 0 0 1 2 2v3a2 2 0 0 1-.8 1.6l-.468.351a1 1 0 0 0-.292 1.233 14 14 0 0 0 6.392 6.384"/></svg><svg class="i-m" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19v3"/><path d="M15 9.34V5a3 3 0 0 0-5.68-1.33"/><path d="M16.95 16.95A7 7 0 0 1 5 12v-2"/><path d="M18.89 13.23A7 7 0 0 0 19 12v-2"/><path d="m2 2 20 20"/><path d="M9 9v3a3 3 0 0 0 5.12 2.12"/></svg></button><div class="cmpcol" id="cmpCol"></div></div>
   <div class="rdveil" id="rdVeil"></div>
   <div class="rdbtn" id="rdBtn" role="button" tabindex="0" title="Включить радио" aria-label="Включить радио"><span class="rdv" id="rdV"><svg viewBox="0 0 48 48" aria-hidden="true"><defs><clipPath id="rdLgClip"><circle cx="24" cy="24" r="23.4"/></clipPath><radialGradient id="rdVg" cx="50%" cy="50%" r="50%"><stop offset="60%" stop-color="#000" stop-opacity="0"/><stop offset="100%" stop-color="#000" stop-opacity=".45"/></radialGradient></defs><circle cx="24" cy="24" r="23.4" fill="#1c1c25"/><g clip-path="url(#rdLgClip)"><image id="rdLg" x="0.6" y="0.6" width="46.8" height="46.8" preserveAspectRatio="xMidYMid slice"/><circle cx="24" cy="24" r="23.4" fill="url(#rdVg)"/><circle cx="24" cy="24" r="20.6" fill="none" stroke="#000" stroke-opacity=".34" stroke-width="1"/><circle cx="24" cy="24" r="17.6" fill="none" stroke="#000" stroke-opacity=".34" stroke-width="1"/><circle cx="24" cy="24" r="14.6" fill="none" stroke="#000" stroke-opacity=".34" stroke-width="1"/><circle cx="24" cy="24" r="11.6" fill="none" stroke="#000" stroke-opacity=".34" stroke-width="1"/><path d="M24 24 36.4 6.4A23.2 23.2 0 0 1 46.6 16.8Z" fill="#fff" fill-opacity=".17"/><path d="M24 24 11.6 41.6A23.2 23.2 0 0 1 1.4 31.2Z" fill="#fff" fill-opacity=".17"/></g><circle cx="24" cy="24" r="23" fill="none" stroke="#fff" stroke-opacity=".3" stroke-width="1"/><circle cx="24" cy="24" r="4.2" fill="#0b0b10" stroke="#fff" stroke-opacity=".35" stroke-width=".8"/><circle cx="24" cy="24" r="1.5" fill="#000"/></svg></span><span class="rdt">Радио</span><canvas class="rdw" id="rdWave" width="56" height="32"></canvas><span class="rdh" id="rdHost"></span><span class="rdx"><span class="rdst" id="rdSt"></span><span class="rdmq" id="rdMq"><i id="rdMqT"></i></span><span class="rdsb" id="rdSub"></span></span><canvas class="rdw2" id="rdWave2" width="272" height="24"></canvas><button class="rdpv" id="rdPrev" type="button" aria-label="Предыдущая станция" title="Предыдущая станция"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17.971 4.285A2 2 0 0 1 21 6v12a2 2 0 0 1-3.029 1.715l-9.997-5.998a2 2 0 0 1-.003-3.432z"/><path d="M3 20V4"/></svg></button><button class="rdnx" id="rdNext" type="button" aria-label="Следующая станция" title="Следующая станция"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 4v16"/><path d="M6.029 4.285A2 2 0 0 0 3 6v12a2 2 0 0 0 3.029 1.715l9.997-5.998a2 2 0 0 0 .003-3.432z"/></svg></button><button class="rdoff" id="rdOff" type="button" aria-label="Выключить радио" title="Выключить радио"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2v10"/><path d="M18.4 6.6a9 9 0 1 1-12.77.04"/></svg></button></div>
   <div class="chw" id="chW">
@@ -1217,7 +1222,7 @@ html[data-theme=light] .chbtn .cb{box-shadow:0 0 0 2.5px #f2f0f8}
         <div class="compspeak" id="chSpeak" style="display:none"><button id="chSpeakBtn" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><path d="M12 19v3"/></svg><span>Пусть скажет</span></button></div>
       </div>
     </div>
-    <button class="chbtn" id="chBtn" aria-label="Чат поддержки"><svg class="i-c" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 17a2 2 0 0 1-2 2H6.828a2 2 0 0 0-1.414.586l-2.202 2.202A.71.71 0 0 1 2 21.286V5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2z"/></svg><svg class="i-x" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg><i class="nd" id="chNd"></i><i class="cb" id="chCall" title="Вы в звонке"><svg class="i-p" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M13.832 16.568a1 1 0 0 0 1.213-.303l.355-.465A2 2 0 0 1 17 15h3a2 2 0 0 1 2 2v3a2 2 0 0 1-2 2A18 18 0 0 1 2 4a2 2 0 0 1 2-2h3a2 2 0 0 1 2 2v3a2 2 0 0 1-.8 1.6l-.468.351a1 1 0 0 0-.292 1.233 14 14 0 0 0 6.392 6.384"/></svg><svg class="i-m" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19v3"/><path d="M15 9.34V5a3 3 0 0 0-5.68-1.33"/><path d="M16.95 16.95A7 7 0 0 1 5 12v-2"/><path d="M18.89 13.23A7 7 0 0 0 19 12v-2"/><path d="m2 2 20 20"/><path d="M9 9v3a3 3 0 0 0 5.12 2.12"/></svg></i></button>
+    <button class="chbtn" id="chBtn" aria-label="Чат поддержки"><svg class="i-c" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 17a2 2 0 0 1-2 2H6.828a2 2 0 0 0-1.414.586l-2.202 2.202A.71.71 0 0 1 2 21.286V5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2z"/></svg><svg class="i-x" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg><i class="nd" id="chNd"></i></button>
   </div>
 
   <div class="stage">
@@ -1291,7 +1296,7 @@ html[data-theme=light] .chbtn .cb{box-shadow:0 0 0 2.5px #f2f0f8}
         <button class="drow" id="drRadio"><span class="dri"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4.9 19.1C1 15.2 1 8.8 4.9 4.9"/><path d="M7.8 16.2c-2.3-2.3-2.3-6.1 0-8.5"/><circle cx="12" cy="12" r="2"/><path d="M16.2 7.8c2.3 2.3 2.3 6.1 0 8.5"/><path d="M19.1 4.9C23 8.8 23 15.1 19.1 19"/></svg></span><span class="drt"><b>Радио</b><em id="drRadV"></em></span><i class="chv"></i></button>
         <button class="drow" id="drIco"><span class="dri"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22a1 1 0 0 1 0-20 10 9 0 0 1 10 9 5 5 0 0 1-5 5h-2.25a1.75 1.75 0 0 0-1.4 2.8l.3.4a1.75 1.75 0 0 1-1.4 2.8z"/><circle cx="13.5" cy="6.5" r=".5" fill="currentColor"/><circle cx="17.5" cy="10.5" r=".5" fill="currentColor"/><circle cx="6.5" cy="12.5" r=".5" fill="currentColor"/><circle cx="8.5" cy="7.5" r=".5" fill="currentColor"/></svg></span><span class="drt"><b>Оформление</b><em id="drIcoV"></em></span><i class="chv"></i></button>
         <button class="drow" id="drTb"><span class="dri"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="8" width="19" height="8" rx="2.5"/><path d="M6.5 12h4M14 12h.01M17.5 12h.01"/></svg></span><span class="drt"><b>Панель Touch Bar</b><em>Расставить кнопки по-своему</em></span><i class="chv"></i></button>
-        <div class="mver" id="ver">v2.48</div>
+        <div class="mver" id="ver">v2.49</div>
       </div>
       <div class="dpage ps5" id="dPs5">
       <div class="seg">
@@ -3504,6 +3509,7 @@ var STN=/*STN*/[
         h+='<div class="cmpw sqm" data-u="'+Soc.esc(m.id)+'"><button type="button" class="cmpa" aria-label="'+Soc.esc(m.nick)+'" title="'+Soc.esc(m.nick)+'"><span class="cmpf"'+Soc.avStyle(m.id)+'>'+(Soc.avSrc(m.id)?'':Soc.esc(String(m.nick||'?').charAt(0).toUpperCase()))+'</span><i class="cmpd"></i></button></div>';
       });
       col.innerHTML=h;col.style.setProperty('--ring',acc());
+      (function(){var g=$('cmpGrp');if(g)g.classList.toggle('has',!!col.children.length||g.classList.contains('incall'))})();
       sync();paint();
       Object.keys(talking).forEach(function(k){if(talking[k]){var w=wEl(k);if(w)w.classList.add('talk')}});
     }
@@ -4091,7 +4097,10 @@ var STN=/*STN*/[
       micoff:ic('<path d="M12 19v3"/><path d="M15 9.34V5a3 3 0 0 0-5.68-1.33"/><path d="M16.95 16.95A7 7 0 0 1 5 12v-2"/><path d="M18.89 13.23A7 7 0 0 0 19 12v-2"/><path d="m2 2 20 20"/><path d="M9 9v3a3 3 0 0 0 5.12 2.12"/>'),
       phoff:ic('<path d="M10.1 13.9a14 14 0 0 0 3.732 2.668 1 1 0 0 0 1.213-.303l.355-.465A2 2 0 0 1 17 15h3a2 2 0 0 1 2 2v3a2 2 0 0 1-2 2 18 18 0 0 1-12.728-5.272"/><path d="M22 2 2 22"/><path d="M4.76 13.582A18 18 0 0 1 2 4a2 2 0 0 1 2-2h3a2 2 0 0 1 2 2v3a2 2 0 0 1-.8 1.6l-.468.351a1 1 0 0 0-.292 1.233 14 14 0 0 0 .244.473"/>'),
       out:ic('<path d="m16 17 5-5-5-5"/><path d="M21 12H9"/><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/>'),
-      chk:ic('<path d="m16 11 2 2 4-4"/><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/>')
+      chk:ic('<path d="m16 11 2 2 4-4"/><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/>'),
+      kick:ic('<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><line x1="17" x2="22" y1="8" y2="13"/><line x1="22" x2="17" y1="8" y2="13"/>'),
+      vol:ic('<path d="M11 4.702a.705.705 0 0 0-1.203-.498L6.413 7.587A1.4 1.4 0 0 1 5.416 8H3a1 1 0 0 0-1 1v6a1 1 0 0 0 1 1h2.416a1.4 1.4 0 0 1 .997.413l3.383 3.384A.705.705 0 0 0 11 19.298z"/><path d="M16 9a5 5 0 0 1 0 6"/><path d="M19.364 18.364a9 9 0 0 0 0-12.728"/>'),
+      volx:ic('<path d="M11 4.702a.7.7 0 0 0-1.203-.498L6.413 7.587A1.4 1.4 0 0 1 5.416 8H3a1 1 0 0 0-1 1v6a1 1 0 0 0 1 1h2.416a1.4 1.4 0 0 1 .997.413l3.383 3.384A.7.7 0 0 0 11 19.298z"/><path d="m16.5 14.5 5-5"/><path d="m16.5 9.5 5 5"/>')
     };
     /* аватарки людей: своя уходит на сервер маленькой картинкой, чужие подтягиваются списком */
     var AVC={},avAt=0,pushedSig='';
@@ -4142,6 +4151,8 @@ var STN=/*STN*/[
       if(/friend_not_found/.test(m))return 'Такого кода нет. Проверьте буквы и цифры.';
       if(/friend_self/.test(m))return 'Это ваш собственный код.';
       if(/not_friends/.test(m))return 'Позвать в отряд можно только друга.';
+      if(/only_leader_can_kick/.test(m))return 'Исключать из отряда может только лидер.';
+      if(/kick_target_missing/.test(m))return 'Этого игрока уже нет в отряде.';
       if(/not_leader/.test(m))return 'Звать в отряд может только его лидер.';
       if(/invite_not_found/.test(m))return 'Приглашение уже не действует.';
       if(/request_not_found/.test(m))return 'Заявка уже не действует.';
@@ -4278,9 +4289,9 @@ var STN=/*STN*/[
     function people(){
       if(!me())return gate();
       var h=state(),i,x;
+      h+='<div class="sqc sqcm"><span class="sqk">Ваш код</span><b>'+esc(D.code||'······')+'</b><button class="sqi" type="button" data-a="copy" title="Скопировать" aria-label="Скопировать код">'+I.copy+'</button></div>';
       h+='<form class="sqadd" data-a="add"><input id="sqIn" type="text" maxlength="12" placeholder="Код друга" autocomplete="off" autocapitalize="characters" spellcheck="false" aria-label="Код друга"><button type="submit" class="sqb">Добавить</button></form>';
       h+='<div class="sqmsg'+(msg.ok?' ok':'')+'">'+esc(msg.t)+'</div>';
-      h+='<div class="sqc sqcm"><span class="sqk">Ваш код</span><b>'+esc(D.code||'······')+'</b><button class="sqi" type="button" data-a="copy" title="Скопировать" aria-label="Скопировать код">'+I.copy+'</button></div>';
       if(D.inReq.length){
         h+='<div class="sqh">Заявки · '+D.inReq.length+'</div>';
         D.inReq.forEach(function(r){h+='<div class="sqr"><span class="sqa"'+avStyle(r.id)+'>'+av(r.id,r.nick)+'</span><span class="sqn"><b>'+esc(r.nick)+'</b><em>хочет дружить</em></span><button class="sqi ok" type="button" data-a="yes" data-r="'+esc(r.rid)+'" aria-label="Принять">'+I.ok+'</button><button class="sqi no" type="button" data-a="nope" data-r="'+esc(r.rid)+'" aria-label="Отклонить">'+I.no+'</button></div>'});
@@ -4316,17 +4327,26 @@ var STN=/*STN*/[
       pt.members.forEach(function(m){(m.leader?lead:rest).push(m)});
       tot=pt.members.length+ks.length;
       h+='<div class="sqh">Отряд · '+tot+'</div>';
+      var CRN='<span class="sqi crn" title="Лидер" aria-label="Лидер">'+I.crown+'</span>',PH='<span class="sqi ph" aria-hidden="true"></span>';
       lead.concat(rest).forEach(function(m){
-        var self=m.id===me(),fo=null,i,spk=false,x,mic='';
+        var self=m.id===me(),fo=null,i,spk=false,x,s1='',s2='',pm=false;
         for(i=0;i<D.friends.length;i++)if(D.friends[i].id===m.id)fo=D.friends[i];
         if(nv&&nv.on)for(i=0;i<nv.people.length;i++){x=nv.people[i];if(x.id===m.id)spk=!!x.speak}
         if(self){
-          mic='<button class="sqi mic'+(nv&&nv.on?(nv.mute?' no':''):' off')+'" type="button" data-a="cmic" aria-pressed="'+(nv&&nv.mute?'true':'false')+'" aria-label="'+(nv&&nv.mute?'Включить микрофон':'Выключить микрофон')+'" title="'+(nv&&nv.on?(nv.mute?'Микрофон выключен. Нажмите, чтобы включить':'Вас слышно. Нажмите, чтобы выключить'):'Микрофон пока не включён')+'">'+(nv&&nv.on&&!nv.mute?I.mic:I.micoff)+'</button>';
-        }else if(inCall(m.id))mic='<span class="sqi mic live" aria-label="В звонке" style="pointer-events:none">'+I.mic+'</span>';
-        h+='<div class="sqr'+(spk?' spk':'')+'"><span class="sqa"'+avStyle(m.id)+'>'+av(m.id,m.nick)+'<i class="sqdot'+((self||m.online===true||(m.online===undefined&&fo&&fo.online))?' on':'')+'"></i></span><span class="sqn"><b>'+esc(m.nick)+(self?' (вы)':'')+'</b><em>Игрок</em></span>'+(m.leader?'<span class="sqi crn" title="Лидер" aria-label="Лидер">'+I.crown+'</span>':'')+mic+'</div>';
+          s1='<button class="sqi mic'+(nv&&nv.on?(nv.mute?' no':''):' off')+'" type="button" data-a="cmic" aria-pressed="'+(nv&&nv.mute?'true':'false')+'" aria-label="'+(nv&&nv.mute?'Включить микрофон':'Выключить микрофон')+'" title="'+(nv&&nv.on?(nv.mute?'Микрофон выключен. Нажмите, чтобы включить':'Вас слышно. Нажмите, чтобы выключить'):'Микрофон пока не включён')+'">'+(nv&&nv.on&&!nv.mute?I.mic:I.micoff)+'</button>';
+          s2=m.leader?CRN:PH;
+        }else{
+          try{pm=Net.peerMuted(m.id)}catch(e){}
+          s1='<button class="sqi vol'+(pm?' mu':'')+'" type="button" data-a="pmute" data-u="'+esc(m.id)+'" aria-pressed="'+(pm?'true':'false')+'" aria-label="'+(pm?'Включить звук игрока':'Выключить звук игрока')+'" title="'+(pm?'Звук выключен. Нажмите, чтобы включить':'Выключить звук этого игрока')+'">'+(pm?I.volx:I.vol)+'</button>';
+          s2=m.leader?CRN:(iLead()?'<button class="sqi kick" type="button" data-a="kick" data-u="'+esc(m.id)+'" aria-label="Исключить из отряда" title="Исключить из отряда">'+I.kick+'</button>':PH);
+        }
+        h+='<div class="sqr'+(spk?' spk':'')+'"><span class="sqa"'+avStyle(m.id)+'>'+av(m.id,m.nick)+'<i class="sqdot'+((self||m.online===true||(m.online===undefined&&fo&&fo.online))?' on':'')+'"></i></span><span class="sqn"><b>'+esc(m.nick)+(self?' (вы)':'')+'</b><em>Игрок</em></span>'+s1+s2+'</div>';
       });
       ks.forEach(function(c){
-        h+='<div class="sqr"><span class="sqa" style="background-image:url('+c.id+'.jpg)"><i class="sqdot on"></i></span><span class="sqn"><b>'+esc(c.n)+'</b><em>Кент</em></span></div>';
+        var km=Comp.own(c.id);
+        h+='<div class="sqr"><span class="sqa" style="background-image:url('+c.id+'.jpg)"><i class="sqdot on"></i></span><span class="sqn"><b>'+esc(c.n)+'</b><em>Кент</em></span>'
+          +'<button class="sqi vol'+(km?' mu':'')+'" type="button" data-a="kmute" data-c="'+c.id+'" aria-pressed="'+(km?'true':'false')+'" aria-label="'+(km?'Включить звук кента':'Выключить звук кента')+'" title="'+(km?'Звук выключен. Нажмите, чтобы включить':'Выключить звук этого кента')+'">'+(km?I.volx:I.vol)+'</button>'
+          +(iLead()?'<button class="sqi kick" type="button" data-a="kout" data-c="'+c.id+'" aria-label="Убрать из отряда" title="Убрать из отряда">'+I.kick+'</button>':PH)+'</div>';
       });
       h+=callMsg(nv);
       h+='<div class="sqcall col sqfoot"><button class="sqb" type="button" data-a="invp">'+I.add+'Пригласить в отряд</button><button class="sqb ghost" type="button" data-a="leave">'+I.out+'Выйти из отряда</button></div>';
@@ -4349,11 +4369,17 @@ var STN=/*STN*/[
     function popShow(h,k){var e=$('sqPop');popKind=k||'';e.innerHTML='<div class="sqcard'+(k==='inv'?' lst':'')+'">'+h+'</div>';e.classList.add('on')}
     function popHide(){var e=$('sqPop');popKind='';if(e){e.classList.remove('on');e.innerHTML=''}}
     function invPop(){
-      var free=D.friends.filter(function(f){return !inParty(f.id)}),h='<b>Пригласить в отряд</b>';
-      if(!free.length)h+='<p>'+(D.friends.length?'Все ваши друзья уже в отряде.':'Друзей пока нет. Добавьте их во вкладке «Люди».')+'</p>';
+      var free=D.friends.filter(function(f){return !inParty(f.id)}),ks=Comp.list.filter(function(c){return !Comp.isOn(c.id)}),h='<b>Пригласить в отряд</b>';
+      h+='<div class="sqh">Друзья</div>';
+      if(!free.length)h+='<div class="sqnote">'+(D.friends.length?'Все ваши друзья уже в отряде.':'Друзей пока нет. Добавьте их во вкладке «Люди».')+'</div>';
       free.forEach(function(f){
         var sd=sent[f.id]&&Date.now()-sent[f.id]<60000;
         h+='<div class="sqr"><span class="sqa"'+avStyle(f.id)+'>'+av(f.id,f.nick)+'<i class="sqdot'+(f.online?' on':'')+'"></i></span><span class="sqn"><b>'+esc(f.nick)+'</b><em>'+(sd?'Позвали':(f.online?'в сети':'не в сети'))+'</em></span>'+(sd?'<button class="sqi" type="button" disabled aria-label="Позвали">'+I.chk+'</button>':'<button class="sqi" type="button" data-a="inv" data-u="'+esc(f.id)+'" title="Позвать в отряд" aria-label="Позвать в отряд">'+I.add+'</button>')+'</div>';
+      });
+      h+='<div class="sqh">Кенты</div>';
+      if(!ks.length)h+='<div class="sqnote">Все кенты уже в отряде.</div>';
+      ks.forEach(function(c){
+        h+='<div class="sqr"><span class="sqa" style="background-image:url('+c.id+'.jpg)"><i class="sqdot'+(c.live?' on':'')+'"></i></span><span class="sqn"><b>'+esc(c.n)+'</b><em>'+(c.live?'в сети':'пока не в сети')+'</em></span><button class="sqi" type="button" data-a="kadd" data-c="'+c.id+'" title="Позвать в отряд" aria-label="Позвать в отряд">'+I.add+'</button></div>';
       });
       h+='<button class="sqb wide ghost" type="button" data-a="pclose">Закрыть</button>';
       popShow(h,'inv');
@@ -4375,6 +4401,11 @@ var STN=/*STN*/[
       else if(a==='cset')Net.micSettings();
       else if(a==='kgo'){var id=t.getAttribute('data-c'),on=!Comp.isOn(id);Comp.setOn(id,on);popHide();toast((Comp.by(id)||{}).n+(on?' в отряде':' вышел из отряда'),1800);fire()}
       else if(a==='pclose')popHide();
+      else if(a==='pmute'){var pu=t.getAttribute('data-u');try{Net.peerMute(pu,!Net.peerMuted(pu))}catch(e){}fire()}
+      else if(a==='kmute'){var km=t.getAttribute('data-c');Comp.setMute(km,!Comp.own(km));fire()}
+      else if(a==='kout'){var ko=t.getAttribute('data-c');if(isFol()){toast('Кентов зовёт и убирает лидер отряда',2400);return}Comp.setOn(ko,false);toast(((Comp.by(ko)||{}).n||'Кент')+' вышел из отряда',1800);fire()}
+      else if(a==='kadd'){var ka=t.getAttribute('data-c');if(isFol()){toast('Кентов зовёт и убирает лидер отряда',2400);return}Comp.setOn(ka,true);toast(((Comp.by(ka)||{}).n||'Кент')+' в отряде',1800);fire();if(popKind==='inv')invPop()}
+      else if(a==='kick'){var ku=t.getAttribute('data-u');if(!iLead()){toast('Исключать из отряда может только лидер',2400);return}rpc('kick_from_party',{p_user:ku}).then(function(r){if(r&&r.ok){poll()}else toast(errText(r),3600)})}
       else if(a==='copy')copyCode();
       else if(a==='yes'||a==='nope'){rpc('answer_friend_request',{p_id:t.getAttribute('data-r'),p_accept:a==='yes'}).then(function(r){after(r,a==='yes'?'Теперь вы друзья.':'')})}
       else if(a==='rm'){var rid=t.getAttribute('data-r');if(t.getAttribute('data-nc')||confirmArm('rm'+rid))removeFr(rid)}
@@ -4408,7 +4439,7 @@ var STN=/*STN*/[
   /* ───── связь отряда: общий эфир (радио и кенты) и голосовой звонок. Всё идёт через закрытый канал Supabase Realtime: party:<номер отряда> ───── */
   var Net=(function(){
     var CFG=Acc.cfg||{},ws=null,sess=0,pid='',lead=false,joined=false,status='off',why='',ref=0,hbT=0,rcT=0,tkT=0,lastRx=0,tries=0,lat=0,rtts=[],lastK=null,gotSt=false,sendT=0,cbs=[],leaderId='',cnt=0,stSeq=0,
-        calling={},pend={},retr={},call={on:false,starting:false,mute:false,stream:null,peers:{},err:'',fix:false},micWait=false,vkey='';
+        calling={},pend={},retr={},pmute={},call={on:false,starting:false,mute:false,stream:null,peers:{},err:'',fix:false},micWait=false,vkey='';
     var ICE={iceServers:[{urls:'stun:stun.l.google.com:19302'},{urls:'stun:stun1.l.google.com:19302'}]};
     function me(){return Acc.uid()}
     function fire(){cbs.forEach(function(f){try{f()}catch(e){}})}
@@ -4522,7 +4553,7 @@ var STN=/*STN*/[
       pc.onicecandidate=function(e){if(e.candidate)bc({t:'ic',to:id,c:e.candidate.toJSON?e.candidate.toJSON():e.candidate})};
       pc.ontrack=function(e){
         var a=P.audio||(P.audio=new Audio()),pr;
-        a.autoplay=true;a.srcObject=(e.streams&&e.streams[0])||new MediaStream([e.track]);
+        a.autoplay=true;a.muted=!!pmute[id];a.srcObject=(e.streams&&e.streams[0])||new MediaStream([e.track]);
         try{pr=a.play();if(pr&&pr.catch)pr.catch(function(){})}catch(x){}
       };
       pc.onconnectionstatechange=function(){
@@ -4697,7 +4728,7 @@ var STN=/*STN*/[
       said:function(id,vid){if(lead&&joined)bc({t:'say',id:id,vid:vid})},
       lat:function(){return lat},ask:function(){if(!lead)bc({t:'rq'})},
       view:view,inCall:function(id){return id===me()?call.on:!!calling[id]},calling:function(){return call.on},
-      callJoin:callJoin,callLeave:function(){callLeave(false)},micToggle:micToggle,micStatus:micStatus,
+      callJoin:callJoin,callLeave:function(){callLeave(false)},micToggle:micToggle,peerMute:function(id,v){pmute[id]=!!v;var P=call.peers[id];if(P&&P.audio)P.audio.muted=!!v},peerMuted:function(id){return !!pmute[id]},micStatus:micStatus,
       micReset:function(){micWait=true;call.starting=true;call.err='';call.fix=false;fire();if(!post('micReset')){micWait=false;call.starting=false;fire()}},
       micSettings:function(){post('micSettings')},
       state:function(){return {pid:pid,lead:lead,joined:joined,status:status,why:why,lat:lat,gotSt:gotSt,call:{on:call.on,mute:call.mute,peers:Object.keys(call.peers).map(function(i){var P=call.peers[i];return {id:i,st:P.st,rtt:P.rtt}})},calling:Object.keys(calling)}}};
@@ -4708,8 +4739,12 @@ var STN=/*STN*/[
       try{v=Net.view()}catch(e){}
       if(!w||!v)return;
       w.classList.toggle('incall',!!v.on);w.classList.toggle('cmute',!!(v.on&&v.mute));
+      var g=$('cmpGrp'),cc=$('cmpCall');
+      if(g){g.classList.toggle('incall',!!v.on);g.classList.toggle('cmute',!!(v.on&&v.mute));g.classList.toggle('has',!!(v.on||$('cmpCol').children.length))}
+      if(cc){var tt=v.on&&v.mute?'Микрофон выключен. Нажмите, чтобы включить':'Вы в звонке. Нажмите, чтобы выключить микрофон';cc.title=tt;cc.setAttribute('aria-label',tt)}
     }
     Net.onChange(function(){try{Chat.refresh()}catch(e){}badge()});
+    (function(){var cc=$('cmpCall');if(cc)cc.addEventListener('click',function(){try{Net.micToggle()}catch(e){}})})();
   })();
   (function(){
     var mk='';
@@ -5506,7 +5541,7 @@ var STN=/*STN*/[
   Ex.check(false);
 
   /* ───── обновление программы ───── */
-  var U={cur:'2.48',build:0,configured:true,st:'idle',ver:'',msg:'',silent:false,ph:'dl',t0:0,got:0,tot:0,est:0};
+  var U={cur:'2.49',build:0,configured:true,st:'idle',ver:'',msg:'',silent:false,ph:'dl',t0:0,got:0,tot:0,est:0};
   /* полоса хода обновления: скачивание 0–40 %, сборка 40–95 %, установка 100 % */
   function mb(n){var v=n/1e6;return (v>=10?String(Math.round(v)):v.toFixed(1)).replace('.',',')}
   function secTxt(n){n=Math.max(1,Math.round(n));return n>=90?('около '+Math.round(n/60)+' мин'):('около '+n+' сек')}
@@ -6189,7 +6224,7 @@ var STN=/*STN*/[
           c.font=MF(H);c.fillStyle='#ffffff';c.textAlign='left';c.textBaseline='alphabetic';
           var ft=exFit(H,row,mw,isz);
           c.font=ft.nf;c.fillText(ft.nm,tx,base+off);
-          if(row[3]&3){var ss=Math.round(H*.24);exFlDraw(c,row[3],tx+PL.mw(ft.nm,ft.nf)+6,base+off-ss*.95,ss,'#ffffff')}
+          if(row[3]&3){var ss=Math.round(H*.24);exFlDraw(c,row[3],tx+PL.mw(ft.nm,ft.nf)+6,base+off-ss*.95,ss,'#ffb224')}
           c.font=ft.qf;c.fillStyle='#e9eaee';c.textAlign='right';c.fillText(ft.qs,rx-isz-5,base+off);c.textAlign='left';
           Ex.badge(c,rx-isz,base+off-isz*.86,isz);
           if(!r.t)break;
@@ -6929,7 +6964,7 @@ var STN=/*STN*/[
       setTimeout(step,900);setInterval(step,10500);
     }
     else if(demo.indexOf('upd')===0){
-      U.cur='2.47';U.ver='2.48';U.configured=(demo!=='updunconf');
+      U.cur='2.48';U.ver='2.49';U.configured=(demo!=='updunconf');
       if(demo==='updavailon'){ui='starting';api.onStatus(base)}
       if(demo==='updnone'){U.st='none'}
       else if(demo==='updavail'||demo==='updavailon'){U.st='avail'}
