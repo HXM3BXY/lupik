@@ -176,7 +176,7 @@ country_vote() {
   trio="ipinfo=$a ifconfig=$b cloudflare=$c"
   if [ "$trio" != "$CC_TRIO" ] || [ $((now - CC_LOGAT)) -ge 600 ]; then
     CC_TRIO="$trio"; CC_LOGAT=$now
-    log "страна выхода, ответы сайтов: $trio → выбрано $cand (согласны: $n из 3; сейчас показана ${COUNTRY:-?})"
+    log "страна выхода, ответы сайтов: $trio → выбрано $cand (согласны: $n из 3; до этого показана ${COUNTRY:-?})"
   fi
   if [ -z "$COUNTRY" ] || [ "$COUNTRY" = "?" ]; then COUNTRY="$cand"; CC_CAND=""; CC_N=0; return; fi
   if [ "$cand" = "$COUNTRY" ]; then CC_CAND=""; CC_N=0; return; fi

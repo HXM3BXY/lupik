@@ -13,10 +13,17 @@ import UserNotifications
 // Прозрачная полоса сверху окна: за неё можно таскать окно
 // (сама веб-страница перетаскивать окно не умеет).
 final class DragStrip: NSView {
+    var holeA: CGFloat = 0
+    var holeB: CGFloat = 0
     // Правый край (колокольчик, кнопки темы, звука и профиля) не перехватываем: пусть кнопки получают щелчки
     override func hitTest(_ point: NSPoint) -> NSView? {
         let free = 170.0 * frame.width / 440.0
         if point.x > frame.maxX - free { return nil }
+        // Слева лежат кнопки окна, которые рисует страница: тоже не перехватываем
+        let left = 66.0 * frame.width / 440.0
+        if point.x < frame.minX + left { return nil }
+        // Радио-остров лежит под полосой: страница сообщает, какой кусок сейчас занят им (доли ширины окна)
+        if holeB > holeA && point.x >= frame.minX + holeA * frame.width && point.x <= frame.minX + holeB * frame.width { return nil }
         return super.hitTest(point)
     }
     override var mouseDownCanMoveWindow: Bool { return true }
@@ -1590,6 +1597,7 @@ final class TBSliderView: NSView {
 final class LupikApp: NSObject, NSApplicationDelegate, NSWindowDelegate, WKScriptMessageHandler, WKUIDelegate, UNUserNotificationCenterDelegate, NSTouchBarDelegate {
 
     private var window: NSWindow!
+    private var dragStrip: DragStrip?
     private var web: WKWebView!
     private var timer: Timer?
     private var coreActive = false
@@ -1716,6 +1724,7 @@ final class LupikApp: NSObject, NSApplicationDelegate, NSWindowDelegate, WKScrip
         let strip = DragStrip(frame: NSRect(x: 0, y: 720 - 24, width: 440, height: 24))   // только полоска над шапкой: ниже лежат плашка профиля и кнопки
         strip.autoresizingMask = [.width, .minYMargin]
         container.addSubview(strip)
+        dragStrip = strip
 
         window = NSWindow(contentRect: NSRect(x: 0, y: 0, width: 440, height: 720),
                           styleMask: [.titled, .closable, .miniaturizable, .resizable, .fullSizeContentView],
@@ -1727,6 +1736,8 @@ final class LupikApp: NSObject, NSApplicationDelegate, NSWindowDelegate, WKScrip
         window.backgroundColor = NSColor(calibratedRed: 0.035, green: 0.031, blue: 0.051, alpha: 1.0)
         window.contentView = container
         window.delegate = self
+        window.collectionBehavior.insert(.fullScreenPrimary)
+        hideStdButtons()
 
         // Размер можно менять, но пропорции окна сохраняются: страница сама подгоняет масштаб
         let size = window.frame.size
@@ -1765,6 +1776,21 @@ final class LupikApp: NSObject, NSApplicationDelegate, NSWindowDelegate, WKScrip
     func windowDidChangeOcclusionState(_ notification: Notification) {
         let vis = window.occlusionState.contains(.visible)
         js("window.lupik && window.lupik.onVis && window.lupik.onVis(" + (vis ? "true" : "false") + ")")
+    }
+
+    // Системные кнопки окна спрятаны: вместо них приглушённые кнопки на самой странице (цветные при наведении)
+    private func hideStdButtons() {
+        for t in [NSWindow.ButtonType.closeButton, NSWindow.ButtonType.miniaturizeButton, NSWindow.ButtonType.zoomButton] {
+            window.standardWindowButton(t)?.isHidden = true
+        }
+    }
+
+    func windowDidBecomeKey(_ notification: Notification) {
+        hideStdButtons()
+    }
+
+    func windowDidExitFullScreen(_ notification: Notification) {
+        hideStdButtons()
     }
 
     // Красный крестик не закрывает ЛУПИК, а просто прячет окно, как в других программах
@@ -1893,6 +1919,25 @@ final class LupikApp: NSObject, NSApplicationDelegate, NSWindowDelegate, WKScrip
             autoUpdate = ((body["on"] as? NSNumber)?.intValue ?? 0) == 1
         } else if cmd == "copyLog" {
             copyLog()
+        } else if cmd == "win" {
+            // кнопки окна со страницы: закрыть (спрятать), свернуть, во весь экран
+            let a = (body["a"] as? String) ?? ""
+            if a == "close" {
+                window.orderOut(nil)
+            } else if a == "min" {
+                window.miniaturize(nil)
+            } else if a == "zoom" {
+                window.toggleFullScreen(nil)
+            }
+        } else if cmd == "dragHole" {
+            let a = CGFloat((body["a"] as? NSNumber)?.doubleValue ?? 0)
+            let b = CGFloat((body["b"] as? NSNumber)?.doubleValue ?? 0)
+            dragStrip?.holeA = max(0, min(1, a))
+            dragStrip?.holeB = max(0, min(1, b))
+        } else if cmd == "micCheck" {
+            micCheck()
+        } else if cmd == "micReset" {
+            micReset()
         } else if cmd == "copyText" {
             // короткий текст в буфер обмена (например, код друга)
             if let t = body["t"] as? String, t.count <= 64 {
@@ -1909,6 +1954,10 @@ final class LupikApp: NSObject, NSApplicationDelegate, NSWindowDelegate, WKScrip
             camReset()
         } else if cmd == "camSettings" {
             if let u = URL(string: "x-apple.systempreferences:com.apple.preference.security?Privacy_Camera") {
+                NSWorkspace.shared.open(u)
+            }
+        } else if cmd == "micSettings" {
+            if let u = URL(string: "x-apple.systempreferences:com.apple.preference.security?Privacy_Microphone") {
                 NSWorkspace.shared.open(u)
             }
         } else if cmd == "testNotify" {
@@ -2127,6 +2176,42 @@ final class LupikApp: NSObject, NSApplicationDelegate, NSWindowDelegate, WKScrip
             } catch {
             }
             DispatchQueue.main.async { self.camCheck() }
+        }
+    }
+
+    // Микрофон для звонка в отряде: то же, что с камерой. Сначала смотрим, пускает ли система, потом включаем в окне
+    private func micCheck() {
+        let st = AVCaptureDevice.authorizationStatus(for: .audio)
+        if st == .authorized {
+            sendJSON("onMic", ["status": "ok"])
+        } else if st == .notDetermined {
+            AVCaptureDevice.requestAccess(for: .audio) { granted in
+                DispatchQueue.main.async {
+                    self.sendJSON("onMic", ["status": granted ? "ok" : "denied"])
+                }
+            }
+        } else if st == .restricted {
+            sendJSON("onMic", ["status": "restricted"])
+        } else {
+            sendJSON("onMic", ["status": "denied"])
+        }
+    }
+
+    // После обновления подпись программы новая, и старое разрешение на микрофон не подходит: стираем и спрашиваем заново
+    private func micReset() {
+        let bid = Bundle.main.bundleIdentifier ?? "local.lupik.gateway"
+        DispatchQueue.global().async {
+            let p = Process()
+            p.executableURL = URL(fileURLWithPath: "/usr/bin/tccutil")
+            p.arguments = ["reset", "Microphone", bid]
+            p.standardOutput = Pipe()
+            p.standardError = Pipe()
+            do {
+                try p.run()
+                p.waitUntilExit()
+            } catch {
+            }
+            DispatchQueue.main.async { self.micCheck() }
         }
     }
 

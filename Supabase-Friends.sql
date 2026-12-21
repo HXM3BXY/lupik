@@ -1,4 +1,6 @@
 -- ЛУПИК: друзья и пати (Supabase). Это ВТОРОЙ скрипт, он идёт после Supabase-Setup.sql (тот уже выполнен).
+-- В версии 2.47 обновлён: лидерство переходит к тому, кто в сети; пати без живых игроков распускается; в списке пати видно, кто в сети.
+-- Если ты уже запускал его раньше, запусти этот ещё раз целиком: ничего не сломается, обновятся только нужные части.
 --
 -- ЧТО ДЕЛАТЬ (один раз, повторный запуск ничего не ломает):
 --   1. Открой свой проект «lupik» на supabase.com.
@@ -196,7 +198,8 @@ drop policy if exists party_invites_delete on public.party_invites;
 create policy party_invites_delete on public.party_invites
   for delete to authenticated using (to_user = auth.uid() or from_user = auth.uid());
 
--- выйти из пати (если вышел лидер, лидером становится тот, кто вступил раньше всех; пустая пати исчезает)
+-- выйти из пати. Если вышел лидер, лидером становится следующий, кто сейчас в сети (из них — кто вступил раньше).
+-- Если живых игроков не осталось, пати сама распускается.
 create or replace function public.leave_party()
 returns void
 language plpgsql
@@ -210,7 +213,12 @@ begin
   if pid is null then return; end if;
   delete from public.party_members where user_id = auth.uid();
   select p.leader into ld from public.parties p where p.id = pid;
-  select m.user_id into nxt from public.party_members m where m.party_id = pid order by m.joined_at limit 1;
+  select m.user_id into nxt
+    from public.party_members m
+    join public.profiles pr on pr.id = m.user_id
+    where m.party_id = pid and pr.last_seen is not null and pr.last_seen > now() - interval '3 minutes'
+    order by m.joined_at
+    limit 1;
   if nxt is null then
     delete from public.parties where id = pid;
   elsif ld = auth.uid() then
@@ -291,15 +299,17 @@ begin
 end;
 $$;
 
--- моя пати: кто в ней и кто лидер (пусто, если я ни в какой)
+-- моя пати: кто в ней, кто лидер и кто сейчас в сети (пусто, если я ни в какой)
+drop function if exists public.my_party();
 create or replace function public.my_party()
-returns table (party_id uuid, leader uuid, user_id uuid, nick text, is_leader boolean)
+returns table (party_id uuid, leader uuid, user_id uuid, nick text, is_leader boolean, online boolean)
 language sql
 stable
 security definer
 set search_path = public
 as $$
-  select m.party_id, p.leader, m.user_id, pr.nick, (m.user_id = p.leader)
+  select m.party_id, p.leader, m.user_id, pr.nick, (m.user_id = p.leader),
+         (pr.last_seen is not null and pr.last_seen > now() - interval '2 minutes')
   from public.party_members me
   join public.parties p on p.id = me.party_id
   join public.party_members m on m.party_id = me.party_id
