@@ -39,7 +39,7 @@ echo "== ЛУПИК v$VER (сборка $BN), канал $CHANNEL"
 
 # Подстраховка: если при загрузке файлы из папки ui случайно легли в корень репозитория,
 # а не в ui, и они новее (по номеру версии в index.html) — берём их оттуда, как будто они лежат в ui.
-IDX_FILES="index.html bogdan-voice-data.js gena-voice-data.js danilkin-voice-data.js gena.jpg gena-typing.jpg danilkin.jpg danilkin-typing.jpg"
+IDX_FILES="index.html radio-tracks.js bogdan-voice-data.js gena-voice-data.js danilkin-voice-data.js gena.jpg gena-typing.jpg danilkin.jpg danilkin-typing.jpg"
 ver_of() { local v; v=$(grep -o "U={cur:'[0-9.]*'" "$1" 2>/dev/null | head -1 | tr -cd '0-9.') || true; echo "${v:-0.0}"; }
 newer() { awk -v a="$1" -v b="$2" 'BEGIN{split(a,x,".");split(b,y,".");exit !((x[1]*1000+x[2])>(y[1]*1000+y[2]))}'; }
 if [ -f index.html ] && [ -d ui ]; then
