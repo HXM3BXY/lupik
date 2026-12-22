@@ -1,4 +1,6 @@
 -- ЛУПИК: друзья и пати (Supabase). Это ВТОРОЙ скрипт, он идёт после Supabase-Setup.sql (тот уже выполнен).
+-- В версии 2.50 добавлено: закрытая таблица relay_config и функция get_ice_servers (запасной канал для звонков через VPN; ключи в неё вносишь сам отдельной командой, в файле их нет).
+-- В версии 2.50 добавлено: поиск людей по ID или нику и заявка в друзья по номеру человека (функции search_people и send_friend_request_to).
 -- В версии 2.49 добавлено: лидер может исключить игрока из пати (функция kick_from_party).
 -- В версии 2.47 обновлён: лидерство переходит к тому, кто в сети; пати без живых игроков распускается; в списке пати видно, кто в сети.
 -- Если ты уже запускал его раньше, запусти этот ещё раз целиком: ничего не сломается, обновятся только нужные части.
@@ -379,6 +381,98 @@ begin
 end;
 $$;
 grant execute on function public.kick_from_party(uuid) to authenticated;
+
+-- ───────────── поиск людей по ID или нику (версия 2.50) ─────────────
+-- Ищет по точному ID (код из 6 символов) и по части ника. Чужие ID не отдаёт: возвращает только номер человека, ник
+-- и то, что между вами уже есть (friend: друзья, sent: вы отправили заявку, incoming: заявка пришла вам, none: ничего).
+-- Не меньше двух символов, не больше 20 результатов.
+create or replace function public.search_people(p_q text)
+returns table (user_id uuid, nick text, rel text)
+language plpgsql
+stable
+security definer
+set search_path = public
+as $$
+declare
+  q text; c text; pat text;
+begin
+  if auth.uid() is null then raise exception 'not_signed_in'; end if;
+  q := btrim(coalesce(p_q, ''));
+  if char_length(q) < 2 or char_length(q) > 32 then return; end if;
+  c := upper(regexp_replace(q, '[^A-Za-z0-9]', '', 'g'));
+  pat := '%' || replace(replace(replace(q, chr(92), chr(92) || chr(92)), '%', chr(92) || '%'), '_', chr(92) || '_') || '%';
+  return query
+    select p.id, p.nick,
+           coalesce((select case when f.status = 'accepted' then 'friend'
+                                 when f.a = auth.uid() then 'sent'
+                                 else 'incoming' end
+                       from public.friendships f
+                      where least(f.a, f.b) = least(auth.uid(), p.id)
+                        and greatest(f.a, f.b) = greatest(auth.uid(), p.id)), 'none')
+      from public.profiles p
+     where p.id <> auth.uid()
+       and p.nick is not null
+       and ( (char_length(c) = 6 and exists (select 1 from public.friend_codes fc where fc.user_id = p.id and fc.code = c))
+             or p.nick ilike pat )
+     order by (char_length(c) = 6 and exists (select 1 from public.friend_codes fc where fc.user_id = p.id and fc.code = c)) desc,
+              p.nick
+     limit 20;
+end;
+$$;
+
+-- заявка в друзья по номеру человека (тот же результат, что у send_friend_request: sent / accepted / already / waiting)
+create or replace function public.send_friend_request_to(p_user uuid)
+returns json
+language plpgsql
+security definer
+set search_path = public
+as $$
+declare
+  nk text; f public.friendships;
+begin
+  if auth.uid() is null then raise exception 'not_signed_in'; end if;
+  if p_user is null then raise exception 'friend_not_found'; end if;
+  if p_user = auth.uid() then raise exception 'friend_self'; end if;
+  select p.nick into nk from public.profiles p where p.id = p_user;
+  if not found then raise exception 'friend_not_found'; end if;
+  select * into f from public.friendships x
+    where least(x.a, x.b) = least(auth.uid(), p_user) and greatest(x.a, x.b) = greatest(auth.uid(), p_user);
+  if found then
+    if f.status = 'accepted' then return json_build_object('result', 'already', 'nick', nk); end if;
+    if f.b = auth.uid() then
+      update public.friendships set status = 'accepted' where id = f.id;
+      return json_build_object('result', 'accepted', 'nick', nk);
+    end if;
+    return json_build_object('result', 'waiting', 'nick', nk);
+  end if;
+  insert into public.friendships (a, b) values (auth.uid(), p_user);
+  return json_build_object('result', 'sent', 'nick', nk);
+end;
+$$;
+revoke all on function public.search_people(text) from public, anon;
+revoke all on function public.send_friend_request_to(uuid) from public, anon;
+grant execute on function public.search_people(text) to authenticated;
+grant execute on function public.send_friend_request_to(uuid) to authenticated;
+
+-- ───────────── запасной канал для звонков (версия 2.50) ─────────────
+-- Если VPN не пропускает прямую связь между игроками, звонок идёт через промежуточный сервер (TURN).
+-- Адрес и ключи этого сервера лежат ТОЛЬКО здесь, в закрытой таблице. В программе и в GitHub их нет.
+-- Таблицу напрямую никто не читает: только вошедшие в аккаунт, и только через функцию get_ice_servers.
+create table if not exists public.relay_config (
+  id int primary key default 1 check (id = 1),
+  servers jsonb not null default '[]'::jsonb,
+  updated_at timestamptz not null default now()
+);
+alter table public.relay_config enable row level security;
+revoke all on public.relay_config from anon, authenticated;
+insert into public.relay_config (id, servers) values (1, '[]'::jsonb) on conflict (id) do nothing;
+
+create or replace function public.get_ice_servers() returns json
+language sql security definer set search_path = public stable as $$
+  select coalesce((select servers::json from public.relay_config where id = 1 and auth.uid() is not null), '[]'::json)
+$$;
+revoke all on function public.get_ice_servers() from public, anon;
+grant execute on function public.get_ice_servers() to authenticated;
 
 -- ───────────── закрытый канал пати для живой связи (радио и кенты) ─────────────
 -- В канал «party:<номер пати>» могут писать и читать только участники этой пати.

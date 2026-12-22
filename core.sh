@@ -44,6 +44,7 @@ DIAG_FILE="/tmp/lupik-${APP_PID}.diag"
 POKE_AT=0; NOCONN_AT=0
 CC_CAND=""; CC_N=0; CC_TRIO=""; CC_LOGAT=0     # выбор страны выхода (только для надёжности флага)
 VPN_NAME=""; VPN_NAME_AT=0                    # название VPN-провайдера
+FLAP_T=""; FLAPS=0; FLAP_WARN=0               # смены адреса выхода за последние 10 минут (для предупреждения «адрес нестабилен»)
 PROBE_FILE="/tmp/lupik-${APP_PID}.probe"
 PROBE_EVERY="${LUPIK_PROBE_EVERY:-3}"   # как часто проверять интернет через VPN, секунд
 CC_EVERY=60                             # как часто уточнять страну выхода, секунд
@@ -52,14 +53,31 @@ NOCONN_AT=$START
 
 log() { printf '%s %s\n' "$(date '+%F %T')" "$*" >> "$LOG"; chmod 644 "$LOG" 2>/dev/null; }
 
+# Сколько раз за последние 10 минут менялся внешний адрес выхода. Больше двух = адрес нестабилен
+# (VPN раздаёт новые соединения с разных адресов, игровой сервер может выкинуть из боя).
+flaps_count() {
+  local now t keep="" n=0
+  now=$(date +%s)
+  for t in $FLAP_T; do
+    if [ $((now - t)) -le 600 ]; then keep="$keep $t"; n=$((n + 1)); fi
+  done
+  FLAP_T="${keep# }"; FLAPS=$n
+  if [ "$n" -gt 2 ] && [ "$FLAP_WARN" = 0 ]; then
+    FLAP_WARN=1; log "ВНИМАНИЕ: адрес выхода нестабилен: $n смен за 10 минут (показываю предупреждение)"
+  elif [ "$n" -le 2 ] && [ "$FLAP_WARN" = 1 ]; then
+    FLAP_WARN=0; log "адрес выхода снова стабилен (смен за 10 минут: $n)"
+  fi
+}
+
 # state: starting | running | error | stopped
 write_status() {
   local state="$1" msg="$2" up vpn_json net_json
   up=$(( $(date +%s) - START ))
+  flaps_count
   if [ "$VPN" = 1 ]; then vpn_json=true; else vpn_json=false; fi
   if [ "$NET" = 1 ]; then net_json=true; else net_json=false; fi
-  printf '{"state":"%s","msg":"%s","alert":"%s","macIp":"%s","ps5Ip":"%s","mask":"%s","dns1":"%s","dns2":"%s","mtu":%s,"exitIf":"%s","vpn":%s,"net":%s,"country":"%s","vpnName":"%s","conns":%s,"uptime":%s,"ts":%s}\n' \
-    "$state" "$msg" "$ALERT" "$MAC_IP" "$PS5_IP" "$MASK" "$PS5_DNS1" "$PS5_DNS2" "$PS5_MTU" "$EXIT_IF" "$vpn_json" "$net_json" "$COUNTRY" "$VPN_NAME" "$CONNS" "$up" "$(date +%s)" \
+  printf '{"state":"%s","msg":"%s","alert":"%s","macIp":"%s","ps5Ip":"%s","mask":"%s","dns1":"%s","dns2":"%s","mtu":%s,"exitIf":"%s","vpn":%s,"net":%s,"country":"%s","vpnName":"%s","conns":%s,"flaps":%s,"uptime":%s,"ts":%s}\n' \
+    "$state" "$msg" "$ALERT" "$MAC_IP" "$PS5_IP" "$MASK" "$PS5_DNS1" "$PS5_DNS2" "$PS5_MTU" "$EXIT_IF" "$vpn_json" "$net_json" "$COUNTRY" "$VPN_NAME" "$CONNS" "$FLAPS" "$up" "$(date +%s)" \
     > "$STATUS.tmp" 2>/dev/null && chmod 644 "$STATUS.tmp" && mv -f "$STATUS.tmp" "$STATUS"
 }
 
@@ -213,6 +231,7 @@ probe_collect() {
   if [ -n "$iph" ] && [ "$iph" != "-" ]; then
     if [ "$ipchg" = 1 ]; then
       log "ВНИМАНИЕ: внешний адрес выхода сменился: $EXT_SHOW (метка $EXT_TAG) → $ipm (метка $iph), страна ${COUNTRY:-?}"
+      FLAP_T="$FLAP_T $(date +%s)"; FLAP_T="${FLAP_T# }"
     fi
     EXT_TAG="$iph"; EXT_SHOW="$ipm"
   fi
