@@ -61,6 +61,10 @@ if [ "$IV" != "$VER" ]; then
   echo "::error::в ui/index.html версия $IV, а в version.txt $VER: файлы интерфейса не загрузились или лежат не в своей папке. Сборка остановлена, ничего не опубликовано."
   exit 1
 fi
+# Если нужный файл не нашёлся в ui, но лежит в корне репозитория (так бывает, когда его когда-то загрузили не в ту папку), берём его оттуда.
+for f in $(grep -o '<script[^>]*src="[^"]*"' ui/index.html | sed 's/.*src="//;s/"$//') $(grep -o "[A-Za-z0-9_-][A-Za-z0-9_-]*\.\(jpg\|png\)" ui/index.html | sort -u); do
+  if [ ! -f "ui/$f" ] && [ -f "$f" ]; then cp -f "$f" "ui/$f" && echo "== файла ui/$f не было, взял из корня"; fi
+done
 MISS=""
 for f in $(grep -o '<script[^>]*src="[^"]*"' ui/index.html | sed 's/.*src="//;s/"$//'); do [ -f "ui/$f" ] || MISS="$MISS $f"; done
 for f in $(grep -o "[A-Za-z0-9_-][A-Za-z0-9_-]*\.\(jpg\|png\)" ui/index.html | sort -u); do [ -f "ui/$f" ] || MISS="$MISS $f"; done
