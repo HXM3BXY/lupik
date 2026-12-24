@@ -9,8 +9,8 @@
   <key>CFBundleIconFile</key><string>LupikIcon</string>
   <key>CFBundlePackageType</key><string>APPL</string>
   <key>CFBundleInfoDictionaryVersion</key><string>6.0</string>
-  <key>CFBundleShortVersionString</key><string>2.50</string>
-  <key>CFBundleVersion</key><string>61</string>
+  <key>CFBundleShortVersionString</key><string>2.52</string>
+  <key>CFBundleVersion</key><string>63</string>
   <key>NSMicrophoneUsageDescription</key><string>Микрофон нужен для голосового звонка с друзьями в отряде и для проверки микрофона. Он включается только когда Вы сами вошли в звонок или нажали проверку. Если в отряде только кенты, микрофон измеряет громкость, чтобы кенты реагировали на звонок: звук не записывается и никуда не отправляется.</string>
   <key>NSCameraUsageDescription</key><string>Камера нужна, чтобы сфотографироваться для аватарки или баннера профиля.</string>
   <key>NSLocalNetworkUsageDescription</key><string>ЛУПИК должен видеть приставку PS5 в вашей домашней сети, чтобы показать, что она подключена.</string>
