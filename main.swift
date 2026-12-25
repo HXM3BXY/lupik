@@ -761,6 +761,8 @@ final class TBAlertView: NSView {
 // Всё рисует окно приложения (так плашка выглядит так же, как в профиле), а сюда приходит лента кадров одной картинкой.
 final class TBPlateView: NSView {
     var onTap: (() -> Void)?
+    // Если задано, плашка сообщает, в какой её части нажали (доля ширины от 0 до 1): так у плашки радио есть кнопки
+    var onTapAt: ((CGFloat) -> Void)?
     var plateId: String = ""
     var placeholder: String = "" { didSet { ph.string = placeholder } }
     var widthPt: CGFloat = 130 {
@@ -953,15 +955,20 @@ final class TBPlateView: NSView {
         textL.add(a, forKey: "scroll")
     }
 
-    private func fireTap() {
-        if onTap == nil { return }
-        if Date().timeIntervalSince(lastTap) < 0.4 { return }
+    private func fireTap(_ fx: CGFloat) {
+        if onTap == nil && onTapAt == nil { return }
+        if Date().timeIntervalSince(lastTap) < 0.3 { return }
         lastTap = Date()
-        onTap?()
+        if let f = onTapAt {
+            f(max(0, min(1, fx)))
+        } else {
+            onTap?()
+        }
     }
 
     @objc private func clicked(_ g: NSClickGestureRecognizer) {
-        fireTap()
+        let p = g.location(in: self)
+        fireTap(p.x / max(1, bounds.width))
     }
 
     override func mouseDown(with event: NSEvent) {
@@ -973,7 +980,8 @@ final class TBPlateView: NSView {
         if pressed {
             pressed = false
             alphaValue = 1.0
-            fireTap()
+            let p = convert(event.locationInWindow, from: nil)
+            fireTap(p.x / max(1, bounds.width))
         }
     }
 }
@@ -2863,8 +2871,14 @@ final class LupikApp: NSObject, NSApplicationDelegate, NSWindowDelegate, WKScrip
         v.widthPt = width
         v.plateId = plate
         v.placeholder = showTitle ? title : ""
-        v.onTap = { [weak self] in
-            self?.tbTap(plate, activate: activate)
+        if plate == "radio" {
+            v.onTapAt = { [weak self] fx in
+                self?.tbTap(plate, activate: activate, fx: fx)
+            }
+        } else {
+            v.onTap = { [weak self] in
+                self?.tbTap(plate, activate: activate)
+            }
         }
         if let d = tbPlateData[plate] { v.apply(d) }
         tbPlates.add(v)
@@ -2918,13 +2932,16 @@ final class LupikApp: NSObject, NSApplicationDelegate, NSWindowDelegate, WKScrip
     }
 
     // Нажали на плашку или кнопку: окно само решает, что открыть (профиль, обмен, чат, звук…)
-    private func tbTap(_ id: String, activate: Bool) {
+    private func tbTap(_ id: String, activate: Bool, fx: CGFloat? = nil) {
+        // Было ли окно уже на переднем плане: если да, повторное нажатие на плашку закрывает то, что она открыла
+        let wasFront = NSApp.isActive && window.isVisible && !window.isMiniaturized && window.isKeyWindow
         if activate {
             if window.isMiniaturized { window.deminiaturize(nil) }
             window.makeKeyAndOrderFront(nil)
             NSApp.activate(ignoringOtherApps: true)
         }
-        js("window.lupik && window.lupik.tbTap && window.lupik.tbTap('" + id + "')")
+        let fxs = fx.map { String(format: "%.4f", Double($0)) } ?? "null"
+        js("window.lupik && window.lupik.tbTap && window.lupik.tbTap('" + id + "', " + (wasFront ? "true" : "false") + ", " + fxs + ")")
     }
 
     func touchBar(_ touchBar: NSTouchBar, makeItemForIdentifier identifier: NSTouchBarItem.Identifier) -> NSTouchBarItem? {

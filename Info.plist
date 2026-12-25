@@ -9,8 +9,8 @@
   <key>CFBundleIconFile</key><string>LupikIcon</string>
   <key>CFBundlePackageType</key><string>APPL</string>
   <key>CFBundleInfoDictionaryVersion</key><string>6.0</string>
-  <key>CFBundleShortVersionString</key><string>2.54</string>
-  <key>CFBundleVersion</key><string>65</string>
+  <key>CFBundleShortVersionString</key><string>2.55</string>
+  <key>CFBundleVersion</key><string>66</string>
   <key>NSMicrophoneUsageDescription</key><string>Микрофон нужен для голосового звонка с друзьями в отряде и для проверки микрофона. Он включается только когда Вы сами вошли в звонок или нажали проверку. Если в отряде только кенты, микрофон измеряет громкость, чтобы кенты реагировали на звонок: звук не записывается и никуда не отправляется.</string>
   <key>NSSpeechRecognitionUsageDescription</key><string>Распознавание речи нужно, чтобы кенты понимали слова, когда Вы говорите в звонке отряда. Оно работает только на самом устройстве, без интернета: звук не записывается и никуда не отправляется, программа получает только текст.</string>
   <key>NSCameraUsageDescription</key><string>Камера нужна, чтобы сфотографироваться для аватарки или баннера профиля и показывать вас в видеозвонке. В звонке она включается только вашей кнопкой.</string>
