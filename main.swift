@@ -8,6 +8,7 @@
 import Cocoa
 import WebKit
 import AVFoundation
+import Speech
 import UserNotifications
 
 // Прозрачная полоса сверху окна: за неё можно таскать окно
@@ -53,6 +54,149 @@ func deviceHasTouchBar() -> Bool {
         if id.hasPrefix("com.apple.touchbar") || id == "com.apple.controlstrip" { return true }
     }
     return false
+}
+
+// Слух кентов: распознаёт речь только на самом устройстве, без интернета. Звук не записывается в файл и никуда не отправляется,
+// страница получает лишь готовые слова. Работает, пока страница просит (в звонке отряда с кентами и включённом микрофоне).
+final class SpeechEar: NSObject {
+    var onEvent: (([String: Any]) -> Void)?
+    private var recognizer: SFSpeechRecognizer?
+    private var request: SFSpeechAudioBufferRecognitionRequest?
+    private var task: SFSpeechRecognitionTask?
+    private let engine = AVAudioEngine()
+    private var wanted = false
+    private var running = false
+    private var gen = 0
+    private var restartWork: DispatchWorkItem?
+
+    func setOn(_ on: Bool) {
+        if on {
+            if wanted { return }
+            wanted = true
+            begin()
+        } else {
+            if !wanted && !running { return }
+            wanted = false
+            teardown()
+            emit(["state": "off"])
+        }
+    }
+
+    private func emit(_ o: [String: Any]) {
+        DispatchQueue.main.async { self.onEvent?(o) }
+    }
+
+    private func begin() {
+        if running { return }
+        let sp = SFSpeechRecognizer.authorizationStatus()
+        if sp == .notDetermined {
+            SFSpeechRecognizer.requestAuthorization { _ in
+                DispatchQueue.main.async { if self.wanted { self.begin() } }
+            }
+            return
+        }
+        if sp != .authorized {
+            wanted = false
+            emit(["state": "denied"])
+            return
+        }
+        let mic = AVCaptureDevice.authorizationStatus(for: .audio)
+        if mic == .notDetermined {
+            AVCaptureDevice.requestAccess(for: .audio) { _ in
+                DispatchQueue.main.async { if self.wanted { self.begin() } }
+            }
+            return
+        }
+        if mic != .authorized {
+            wanted = false
+            emit(["state": "nomic"])
+            return
+        }
+        guard let rec = SFSpeechRecognizer(locale: Locale(identifier: "ru-RU")), rec.isAvailable else {
+            wanted = false
+            emit(["state": "unavailable"])
+            return
+        }
+        // только на устройстве: если системе нечем распознать русский без интернета, функцию не включаем
+        if !rec.supportsOnDeviceRecognition {
+            wanted = false
+            emit(["state": "nodevice"])
+            return
+        }
+        recognizer = rec
+        startTask()
+    }
+
+    private func startTask() {
+        guard wanted, let rec = recognizer else { return }
+        gen += 1
+        let myGen = gen
+        let req = SFSpeechAudioBufferRecognitionRequest()
+        req.shouldReportPartialResults = true
+        req.requiresOnDeviceRecognition = true
+        request = req
+        let input = engine.inputNode
+        let fmt = input.outputFormat(forBus: 0)
+        if fmt.sampleRate == 0 {
+            wanted = false
+            request = nil
+            emit(["state": "nomic"])
+            return
+        }
+        input.removeTap(onBus: 0)
+        input.installTap(onBus: 0, bufferSize: 2048, format: fmt) { buffer, _ in
+            req.append(buffer)
+        }
+        engine.prepare()
+        do {
+            try engine.start()
+        } catch {
+            input.removeTap(onBus: 0)
+            request = nil
+            wanted = false
+            emit(["state": "error"])
+            return
+        }
+        running = true
+        emit(["state": "on"])
+        task = rec.recognitionTask(with: req) { [weak self] result, error in
+            guard let self = self, self.gen == myGen else { return }
+            if let r = result {
+                self.emit(["text": r.bestTranscription.formattedString, "final": r.isFinal])
+            }
+            if error != nil || (result?.isFinal ?? false) {
+                DispatchQueue.main.async { self.recycle(myGen) }
+            }
+        }
+        // система сама обрывает слишком долгое распознавание: начинаем заново раз в 50 секунд
+        restartWork?.cancel()
+        let w = DispatchWorkItem { [weak self] in self?.recycle(myGen) }
+        restartWork = w
+        DispatchQueue.main.asyncAfter(deadline: .now() + 50, execute: w)
+    }
+
+    private func recycle(_ g: Int) {
+        if g != gen { return }
+        teardown()
+        if wanted {
+            DispatchQueue.main.asyncAfter(deadline: .now() + 0.4) {
+                if self.wanted && !self.running { self.startTask() }
+            }
+        }
+    }
+
+    private func teardown() {
+        gen += 1
+        restartWork?.cancel()
+        restartWork = nil
+        task?.cancel()
+        task = nil
+        request?.endAudio()
+        request = nil
+        if engine.isRunning { engine.stop() }
+        engine.inputNode.removeTap(onBus: 0)
+        running = false
+    }
 }
 
 // Значок в Dock с красным кружком и цифрой. Рисуем сами: системная наклейка у некоторых устройств не появляется.
@@ -1598,6 +1742,11 @@ final class LupikApp: NSObject, NSApplicationDelegate, NSWindowDelegate, WKScrip
 
     private var window: NSWindow!
     private var dragStrip: DragStrip?
+    private lazy var speechEar: SpeechEar = {
+        let e = SpeechEar()
+        e.onEvent = { [weak self] o in self?.sendJSON("onHear", o) }
+        return e
+    }()
     private var web: WKWebView!
     private var timer: Timer?
     private var coreActive = false
@@ -1638,10 +1787,12 @@ final class LupikApp: NSObject, NSApplicationDelegate, NSWindowDelegate, WKScrip
     private let tbCountryId = NSTouchBarItem.Identifier("ru.lupik.country")
     private let tbLevelId = NSTouchBarItem.Identifier("ru.lupik.level")
     private let tbProfileId = NSTouchBarItem.Identifier("ru.lupik.profile")
-    private let tbSeregaId = NSTouchBarItem.Identifier("ru.lupik.serega")
+    private let tbRadioId = NSTouchBarItem.Identifier("ru.lupik.radio")
     private let tbBogdanId = NSTouchBarItem.Identifier("ru.lupik.bogdan")
     private let tbValeraId = NSTouchBarItem.Identifier("ru.lupik.valera")
     private let tbPenaId = NSTouchBarItem.Identifier("ru.lupik.pena")
+    private let tbGenaId = NSTouchBarItem.Identifier("ru.lupik.gena")
+    private let tbDanilkinId = NSTouchBarItem.Identifier("ru.lupik.danilkin")
     private let tbCgroupId = NSTouchBarItem.Identifier("ru.lupik.cgroup")
     private let tbCompId = NSTouchBarItem.Identifier("ru.lupik.comp")
     private let tbSoundId = NSTouchBarItem.Identifier("ru.lupik.sound")
@@ -1934,6 +2085,8 @@ final class LupikApp: NSObject, NSApplicationDelegate, NSWindowDelegate, WKScrip
             let b = CGFloat((body["b"] as? NSNumber)?.doubleValue ?? 0)
             dragStrip?.holeA = max(0, min(1, a))
             dragStrip?.holeB = max(0, min(1, b))
+        } else if cmd == "hear" {
+            speechEar.setOn((body["on"] as? Bool) ?? false)
         } else if cmd == "micCheck" {
             micCheck()
         } else if cmd == "micReset" {
@@ -2650,10 +2803,12 @@ final class LupikApp: NSObject, NSApplicationDelegate, NSWindowDelegate, WKScrip
         case "country": return tbCountryId
         case "level": return tbLevelId
         case "profile": return tbProfileId
-        case "serega": return tbSeregaId
+        case "radio": return tbRadioId
         case "bogdan": return tbBogdanId
         case "valera": return tbValeraId
         case "pena": return tbPenaId
+        case "gena": return tbGenaId
+        case "danilkin": return tbDanilkinId
         case "cgroup": return tbCgroupId
         case "comp": return tbCompId
         case "sound": return tbSoundId
@@ -2812,8 +2967,8 @@ final class LupikApp: NSObject, NSApplicationDelegate, NSWindowDelegate, WKScrip
         if identifier == tbProfileId {
             return tbPlateItem(identifier, plate: "profile", title: "Профиль", activate: true)
         }
-        if identifier == tbSeregaId {
-            return tbPlateItem(identifier, plate: "serega", title: "Серёга", activate: false)
+        if identifier == tbRadioId {
+            return tbPlateItem(identifier, plate: "radio", title: "Радио", activate: false)
         }
         if identifier == tbBogdanId {
             return tbPlateItem(identifier, plate: "bogdan", title: "Богдан", activate: false)
@@ -2823,6 +2978,12 @@ final class LupikApp: NSObject, NSApplicationDelegate, NSWindowDelegate, WKScrip
         }
         if identifier == tbPenaId {
             return tbPlateItem(identifier, plate: "pena", title: "Пена", activate: false)
+        }
+        if identifier == tbGenaId {
+            return tbPlateItem(identifier, plate: "gena", title: "Тони Говняно", activate: false)
+        }
+        if identifier == tbDanilkinId {
+            return tbPlateItem(identifier, plate: "danilkin", title: "Капитан Данилкин", activate: false)
         }
         if identifier == tbCgroupId {
             return tbPlateItem(identifier, plate: "cgroup", title: "Кенты", activate: false)
