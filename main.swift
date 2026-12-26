@@ -1796,6 +1796,7 @@ final class LupikApp: NSObject, NSApplicationDelegate, NSWindowDelegate, WKScrip
     private let tbLevelId = NSTouchBarItem.Identifier("ru.lupik.level")
     private let tbProfileId = NSTouchBarItem.Identifier("ru.lupik.profile")
     private let tbRadioId = NSTouchBarItem.Identifier("ru.lupik.radio")
+    private let tbSchedId = NSTouchBarItem.Identifier("ru.lupik.sched")
     private let tbBogdanId = NSTouchBarItem.Identifier("ru.lupik.bogdan")
     private let tbValeraId = NSTouchBarItem.Identifier("ru.lupik.valera")
     private let tbPenaId = NSTouchBarItem.Identifier("ru.lupik.pena")
@@ -1813,6 +1814,8 @@ final class LupikApp: NSObject, NSApplicationDelegate, NSWindowDelegate, WKScrip
     private var updTimer: Timer?
     private var dlTimer: Timer?
     private var checkTimer: Timer?
+    private var batTimer: Timer?
+    private var batBusy = false
     private var updStarted = Date()
     private var quitForUpdate = false
     private var activity: NSObjectProtocol?
@@ -1921,6 +1924,14 @@ final class LupikApp: NSObject, NSApplicationDelegate, NSWindowDelegate, WKScrip
         // Раз в минуту тихо смотрим, не вышла ли новая версия (даже если окно спрятано)
         checkTimer = Timer.scheduledTimer(timeInterval: 60.0, target: self, selector: #selector(checkTick),
                                           userInfo: nil, repeats: true)
+
+        // Раз в минуту отдаём странице заряд батареи (у стационарного компьютера батареи нет, страница тогда молчит)
+        batTimer = Timer.scheduledTimer(withTimeInterval: 60.0, repeats: true) { [weak self] _ in
+            self?.sendBattery()
+        }
+        DispatchQueue.main.asyncAfter(deadline: .now() + 6.0) { [weak self] in
+            self?.sendBattery()
+        }
     }
 
     @objc private func checkTick() {
@@ -2639,6 +2650,44 @@ final class LupikApp: NSObject, NSApplicationDelegate, NSWindowDelegate, WKScrip
         web.evaluateJavaScript(code, completionHandler: nil)
     }
 
+    // Заряд батареи: пока ЛУПИК включён, устройство не засыпает, и на батарее оно садится быстрее обычного.
+    // Читаем системную команду pmset в фоне и отдаём странице: has — есть ли батарея, pct — заряд, ac — подключено ли питание.
+    private func sendBattery() {
+        if batBusy { return }
+        batBusy = true
+        DispatchQueue.global(qos: .utility).async { [weak self] in
+            guard let me = self else { return }
+            let info = me.readBattery()
+            DispatchQueue.main.async {
+                me.batBusy = false
+                me.sendJSON("onBattery", info)
+            }
+        }
+    }
+
+    private func readBattery() -> [String: Any] {
+        let p = Process()
+        p.executableURL = URL(fileURLWithPath: "/usr/bin/pmset")
+        p.arguments = ["-g", "batt"]
+        let out = Pipe()
+        p.standardOutput = out
+        p.standardError = FileHandle.nullDevice
+        p.standardInput = FileHandle.nullDevice
+        do { try p.run() } catch { return ["has": false] }
+        let data = out.fileHandleForReading.readDataToEndOfFile()
+        p.waitUntilExit()
+        let text = String(data: data, encoding: .utf8) ?? ""
+        // У стационарного компьютера строки про встроенную батарею нет
+        if !text.contains("InternalBattery") { return ["has": false] }
+        var pct = -1
+        if let r = text.range(of: "[0-9]{1,3}%", options: .regularExpression) {
+            pct = Int(text[r].dropLast()) ?? -1
+        }
+        if pct < 0 { return ["has": false] }
+        let onBattery = text.contains("'Battery Power'")
+        return ["has": true, "pct": pct, "ac": !onBattery]
+    }
+
     // Радио «Голос Пустоши»: треки лежат внутри программы (ui/tracks). Страница просит файл, мы читаем его и отдаём
     // содержимое строкой base64; играет страница сама через Web Audio, поэтому macOS не показывает плеер на Touch Bar.
     private func radioTrack(name: String) {
@@ -2812,6 +2861,7 @@ final class LupikApp: NSObject, NSApplicationDelegate, NSWindowDelegate, WKScrip
         case "level": return tbLevelId
         case "profile": return tbProfileId
         case "radio": return tbRadioId
+        case "sched": return tbSchedId
         case "bogdan": return tbBogdanId
         case "valera": return tbValeraId
         case "pena": return tbPenaId
@@ -2983,6 +3033,9 @@ final class LupikApp: NSObject, NSApplicationDelegate, NSWindowDelegate, WKScrip
         }
         if identifier == tbProfileId {
             return tbPlateItem(identifier, plate: "profile", title: "Профиль", activate: true)
+        }
+        if identifier == tbSchedId {
+            return tbPlateItem(identifier, plate: "sched", title: "Расписание КВ", activate: true)
         }
         if identifier == tbRadioId {
             return tbPlateItem(identifier, plate: "radio", title: "Радио", activate: false)

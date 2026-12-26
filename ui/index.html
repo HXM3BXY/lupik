@@ -669,9 +669,9 @@ html[data-notb] #drTb{display:none}
 
 /* ── расписание клановых активностей: карточка на главной и страница в меню ── */
 :root{--sgr:5px}
-/* КВ — акцентный цвет выбранной фракции, Левиафаны — нейтральный цвет текста */
-#app{--kvr:var(--chr);--lvr:245,244,248}
-html[data-theme=light] #app{--lvr:23,20,31}
+/* Клановая война — акцентный цвет выбранной фракции. Левиафаны — приглушённый янтарь (как на crossoutcore), оттенок которого приложение подстраивает под фракцию (--lvl для тёмной темы, --lvd для светлой). --shgr — цвет часовой сетки */
+#app{--kvr:var(--chr);--lvr:var(--lvl,230,181,106);--shgr:255,255,255;--shbase:linear-gradient(var(--hover-soft),var(--hover-soft))}
+html[data-theme=light] #app{--lvr:var(--lvd,168,115,36);--shgr:70,45,140}
 .m-kv{--c:var(--kvr)}.m-lev{--c:var(--lvr)}
 .schcard{top:544px}
 .schcard .exi{color:rgb(var(--c,var(--kvr)));background:rgba(var(--c,var(--kvr)),.14);border-color:rgba(var(--c,var(--kvr)),.38)}
@@ -681,15 +681,19 @@ html[data-theme=light] #app{--lvr:23,20,31}
 .schcard .exi .shg{width:28px;height:28px}
 .schcard .v{overflow:visible}
 .schcard .exl b{min-width:0}
-.shb{position:relative;height:13px;border-radius:var(--sgr);background:var(--hover-soft)}
-.schcard .shb{position:absolute;left:0;right:0;top:3px}
-.shl{position:absolute;top:0;bottom:0;width:1px;margin-left:-.5px;background:var(--line)}
-.shs{position:absolute;top:0;bottom:0;min-width:3px;display:flex;align-items:center;justify-content:center;overflow:hidden;white-space:nowrap;border-radius:var(--sgr);font-style:normal;font-size:9.5px;font-weight:700;letter-spacing:.2px;line-height:1;font-variant-numeric:tabular-nums;color:rgb(var(--c));background:rgba(var(--c),.2);box-shadow:inset 0 0 0 1px rgba(var(--c),.55)}
+/* дорожка суток: внутри неё поле .sht с равным отступом --shp со всех сторон; плашки и сетка лежат в этом поле, поэтому у плашки зазор до края дорожки одинаковый сверху, снизу и по бокам (в том числе у 00:00 и 24:00), а скругления вложенные: у плашки радиус дорожки минус отступ */
+.shb{--shr:7px;--shp:2px;position:relative;height:19px;border-radius:var(--shr);background:var(--hover-soft)}
+.schcard .shb{position:absolute;left:0;right:0;top:0}
+.sht{position:absolute;left:var(--shp);right:var(--shp);top:var(--shp);bottom:var(--shp)}
+/* часовая сетка: 24 деления, каждые 6 часов линия чуть ярче */
+.shl{position:absolute;top:0;bottom:0;width:1px;margin-left:-.5px;background:rgba(var(--shgr),.05)}
+.shl.mj{background:var(--line)}
+.shs{position:absolute;top:0;bottom:0;min-width:3px;display:flex;align-items:center;justify-content:center;overflow:hidden;white-space:nowrap;border-radius:calc(var(--shr) - var(--shp));font-style:normal;font-size:9.5px;font-weight:700;letter-spacing:.2px;line-height:1;font-variant-numeric:tabular-nums;color:rgb(var(--c));background:linear-gradient(rgba(var(--c),.2),rgba(var(--c),.2)),var(--shbase),var(--s1);box-shadow:inset 0 0 0 1px rgba(var(--c),.55)}
 .shs.kv{--c:var(--kvr)}.shs.lev{--c:var(--lvr)}
 .shs.past{opacity:.4}
-.shs.live{background:rgba(var(--c),.38);box-shadow:inset 0 0 0 1px rgb(var(--c)),0 0 10px rgba(var(--c),.4)}
+.shs.live{background:linear-gradient(rgba(var(--c),.38),rgba(var(--c),.38)),var(--shbase),var(--s1);box-shadow:inset 0 0 0 1px rgb(var(--c)),0 0 10px rgba(var(--c),.4)}
 /* риска с текущим временем: цвет выбранной фракции, двигается раз в минуту */
-.shn{position:absolute;top:-3px;bottom:-3px;width:2px;margin-left:-1px;border-radius:1px;background:var(--cha);box-shadow:0 0 0 1px var(--s1);z-index:3;pointer-events:none;text-decoration:none;transition:left .6s ease}
+.shn{position:absolute;top:-4px;bottom:-4px;width:2px;margin-left:-1px;border-radius:1px;background:var(--cha);box-shadow:0 0 0 1px var(--s1);z-index:3;pointer-events:none;text-decoration:none;transition:left .6s ease}
 .shn b{position:absolute;bottom:100%;left:50%;transform:translateX(-50%);margin-bottom:3px;padding:2px 6px;border-radius:var(--sgr);background:var(--cha);color:var(--chi);font-size:10px;font-weight:700;line-height:12px;font-variant-numeric:tabular-nums;white-space:nowrap}
 .shn.l b{left:-1px;transform:none}.shn.r b{left:auto;right:-1px;transform:none}
 #dSch>*{flex:none}
@@ -706,7 +710,7 @@ html[data-theme=light] #app{--lvr:23,20,31}
 .shhn{font:800 28px/32px "Disp","On",sans-serif;letter-spacing:.5px;color:var(--orange);font-variant-numeric:tabular-nums}
 .shh.open .shhn{color:var(--green)}
 .shnx{display:flex;flex-direction:column;gap:6px;margin:8px 0 10px}
-.shr{display:flex;align-items:center;gap:10px;padding:8px 10px;border-radius:var(--r-md);background:var(--s1);border:1px solid var(--line)}
+.shr{display:flex;align-items:center;gap:10px;padding:8px;border-radius:var(--r-md);background:var(--s1);border:1px solid var(--line)}
 .shri{width:30px;height:30px;border-radius:var(--sq);flex:none;display:flex;align-items:center;justify-content:center;color:rgb(var(--c));background:rgba(var(--c),.14)}
 .shri .shg{width:23px;height:23px}
 .shrt{flex:1;min-width:0;display:flex;flex-direction:column}
@@ -722,21 +726,22 @@ html[data-theme=light] #app{--lvr:23,20,31}
 .shwh{display:flex;align-items:baseline;justify-content:space-between;gap:10px;margin:0 8px 8px}
 .shwh b{font-size:12px;font-weight:700;letter-spacing:.5px;text-transform:uppercase;color:var(--dim)}
 .shwh i{font-style:normal;font-size:12px;color:var(--dim);white-space:nowrap}
-.shwa{display:grid;grid-template-columns:36px 1fr;gap:8px;padding:0 5px 0 10px;margin-bottom:4px}
-.shax{position:relative;height:12px;font-size:10px;line-height:12px;color:var(--dim2);font-variant-numeric:tabular-nums}
+.shwa{--shp:3px;display:grid;grid-template-columns:36px 1fr;gap:8px;padding:0 5px 0 13px;margin-bottom:4px}
+.shax{position:relative;margin:0 var(--shp);height:12px;font-size:10px;line-height:12px;color:var(--dim2);font-variant-numeric:tabular-nums}
 .shax span{position:absolute;top:0;transform:translateX(-50%)}.shax span:first-child{transform:none}.shax span:last-child{transform:translateX(-100%)}
 .shwk{display:flex;flex-direction:column;gap:6px;margin-bottom:12px}
-.shwr{display:grid;grid-template-columns:36px 1fr;gap:8px;align-items:center;padding:5px 5px 5px 10px;border-radius:var(--r-md);background:var(--s1);border:1px solid var(--line)}
+.shwr{display:grid;grid-template-columns:36px 1fr;gap:8px;align-items:center;padding:4px 4px 4px 12px;border-radius:var(--r-md);background:var(--s1);border:1px solid var(--line)}
 .shwr.today{border-color:var(--cha)}
 .shwd{display:flex;flex-direction:column;gap:1px}
 .shwd b{font-size:13px;line-height:16px;font-weight:700;text-transform:uppercase;color:var(--txt)}
 .shwd i{font-style:normal;font-size:10px;line-height:12px;color:var(--dim);font-variant-numeric:tabular-nums}
 .shwr.today .shwd b{color:var(--cha)}
-.shwb{height:48px;border-radius:9px}
-.shwb .shs{top:3px;bottom:3px;flex-direction:column;gap:3px;border-radius:7px;font-size:10px}
+/* радиус дорожки недели = радиус строки (--r-md) минус рамка 1px и отступ 4px */
+.shwb{--shr:calc(var(--r-md) - 5px);--shp:3px;height:48px}
+.shwb .shs{flex-direction:column;gap:3px;font-size:10px}
 .shwb .shs .shg{width:20px;height:20px;flex:none}
 .shwb .shs em{font-style:normal;line-height:12px}
-.shwb .shn{top:-1px;bottom:-1px}
+.shwb .shn{top:-2px;bottom:-2px}
 .shlg{display:flex;justify-content:center;gap:16px;margin:0 0 8px;font-size:12px;line-height:14px;color:var(--dim)}
 .shlg span{display:flex;align-items:center;gap:6px}
 .shlg span::before{content:"";width:8px;height:8px;border-radius:50%;background:rgb(var(--c))}
@@ -1952,10 +1957,10 @@ html.hud #cap,html.hud #sub{translate:43px 0}
         <button class="drow" id="drPs5"><span class="dri"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="6" width="18" height="11" rx="3"/><path d="M8 11.5v-2M7 10.5h2M15.5 10h.01M17.5 12h.01M8 21h8"/></svg></span><span class="drt"><b>Настройка PS5</b><em>Что вписать на консоли</em></span><i class="chv"></i></button>
         <button class="drow" id="drSnd"><span class="dri"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 4.702a.705.705 0 0 0-1.203-.498L6.413 7.587A1.4 1.4 0 0 1 5.416 8H3a1 1 0 0 0-1 1v6a1 1 0 0 0 1 1h2.416a1.4 1.4 0 0 1 .997.413l3.383 3.384A.705.705 0 0 0 11 19.298z"/><path d="M16 9a5 5 0 0 1 0 6M19.364 18.364a9 9 0 0 0 0-12.728"/></svg></span><span class="drt"><b>Звук</b><em id="drSndV"></em></span><i class="chv"></i></button>
         <button class="drow" id="drRadio"><span class="dri"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4.9 19.1C1 15.2 1 8.8 4.9 4.9"/><path d="M7.8 16.2c-2.3-2.3-2.3-6.1 0-8.5"/><circle cx="12" cy="12" r="2"/><path d="M16.2 7.8c2.3 2.3 2.3 6.1 0 8.5"/><path d="M19.1 4.9C23 8.8 23 15.1 19.1 19"/></svg></span><span class="drt"><b>Радио</b><em id="drRadV"></em></span><i class="chv"></i></button>
-        <button class="drow" id="drSch"><span class="dri"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 2v3"/><path d="M17 15.5v1.7l1 .625"/><path d="M21 8.936V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h3.935"/><path d="M3 9h9.873"/><path d="M8 2v3"/><circle cx="17" cy="17" r="5"/></svg></span><span class="drt"><b>Расписание</b><em>Клановые активности по дням</em></span><i class="chv"></i></button>
+        <button class="drow" id="drSch"><span class="dri"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 2v3"/><path d="M17 15.5v1.7l1 .625"/><path d="M21 8.936V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h3.935"/><path d="M3 9h9.873"/><path d="M8 2v3"/><circle cx="17" cy="17" r="5"/></svg></span><span class="drt"><b>Клановые активности</b><em>Расписание клановых войн</em></span><i class="chv"></i></button>
         <button class="drow" id="drIco"><span class="dri"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22a1 1 0 0 1 0-20 10 9 0 0 1 10 9 5 5 0 0 1-5 5h-2.25a1.75 1.75 0 0 0-1.4 2.8l.3.4a1.75 1.75 0 0 1-1.4 2.8z"/><circle cx="13.5" cy="6.5" r=".5" fill="currentColor"/><circle cx="17.5" cy="10.5" r=".5" fill="currentColor"/><circle cx="6.5" cy="12.5" r=".5" fill="currentColor"/><circle cx="8.5" cy="7.5" r=".5" fill="currentColor"/></svg></span><span class="drt"><b>Оформление</b><em id="drIcoV"></em></span><i class="chv"></i></button>
         <button class="drow" id="drTb"><span class="dri"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="8" width="19" height="8" rx="2.5"/><path d="M6.5 12h4M14 12h.01M17.5 12h.01"/></svg></span><span class="drt"><b>Панель Touch Bar</b><em>Расставить кнопки по-своему</em></span><i class="chv"></i></button>
-        <div class="mver" id="ver">v2.55</div>
+        <div class="mver" id="ver">v2.56</div>
       </div>
       <div class="dpage ps5" id="dPs5">
       <div class="seg">
@@ -2045,7 +2050,7 @@ html.hud #cap,html.hud #sub{translate:43px 0}
         <div class="shwh"><b>Расписание на неделю</b><i id="schWk"></i></div>
         <div class="shwa"><span></span><div class="shax"><span style="left:0">00:00</span><span style="left:25%">06:00</span><span style="left:50%">12:00</span><span style="left:75%">18:00</span><span style="left:100%">24:00</span></div></div>
         <div class="shwk" id="schWeek"></div>
-        <div class="shlg"><span class="m-kv">КВ</span><span class="m-lev">КВ: Левиафаны</span></div>
+        <div class="shlg"><span class="m-kv">Клановая война</span><span class="m-lev">КВ: Левиафаны</span></div>
         <div class="dus shfoot">Расписание повторяется каждую неделю и может меняться. Точное время смотрите в игре.</div>
       </div>
       <div class="dpage" id="dTbp">
@@ -2759,6 +2764,18 @@ html.hud #cap,html.hud #sub{translate:43px 0}
     };
   })();
   function inkFor(c){function L(h){var a=hx(h),i,t=[];for(i=0;i<3;i++){var v=a[i]/255;t.push(v<=0.03928?v/12.92:Math.pow((v+0.055)/1.055,2.4))}return 0.2126*t[0]+0.7152*t[1]+0.0722*t[2]}var l=L(c),w=1.05/(l+0.05),d=(l+0.05)/(L('#1c1408')+0.05);return w>=d?'#ffffff':'#1c1408'}
+  /* цвет режима «Левиафаны» для темы: приглушённый янтарь; если цвет фракции тёплый и слишком похож (меньше 28° по оттенку), янтарь сдвигается в сторону, чтобы два режима не сливались */
+  function levRgb(c,onDark){
+    var r=hx(c),R=r[0]/255,G=r[1]/255,B=r[2]/255,mx=Math.max(R,G,B),mn=Math.min(R,G,B),d=mx-mn,L=(mx+mn)/2,h=0,sat=0,H=38,k,u,v,t,rgb;
+    if(d>.08){h=mx===R?((G-B)/d+(G<B?6:0)):mx===G?((B-R)/d+2):((R-G)/d+4);h*=60;sat=d/(1-Math.abs(2*L-1)||1)}
+    if(d>.08&&sat>.25){
+      k=((38-h+540)%360)-180;
+      if(Math.abs(k)<28){u=h+28;v=h-28;H=(u<=58&&(v<14||Math.abs(u-38)>=Math.abs(v-38)))?u:(v>=14?v:Math.max(14,Math.min(58,u)))}
+    }
+    var S=onDark?.6:.66,Ll=onDark?.63:.40,C=(1-Math.abs(2*Ll-1))*S,X=C*(1-Math.abs((H/60)%2-1)),m=Ll-C/2,q=Math.floor(H/60)%6;
+    rgb=[[C,X,0],[X,C,0],[0,C,X],[0,X,C],[X,0,C],[C,0,X]][q];
+    return rgb.map(function(z){return Math.round((z+m)*255)}).join(',');
+  }
   function fitCol(c,onDark){var k=0,x=c;if(onDark){while(lumHex(x)<150&&k<12){x=mix(x,'#ffffff',.14);k++}}else{while(lumHex(x)>115&&k<12){x=mix(x,'#000000',.14);k++}}return x}
   var Fac=(function(){
     var st={cur:'',lv:{}},keep=true,tileFor='';
@@ -2789,7 +2806,7 @@ html.hud #cap,html.hud #sub{translate:43px 0}
       app.setAttribute('data-fac',F.id);
       app.style.setProperty('--fc',F.c);
       var c=hx(F.c);app.style.setProperty('--fca','rgba('+c[0]+','+c[1]+','+c[2]+',.45)');app.style.setProperty('--chid',inkFor(fitCol(F.c,true)));app.style.setProperty('--chil',inkFor(fitCol(F.c,false)));app.style.setProperty('--fcs','rgba('+c[0]+','+c[1]+','+c[2]+',.16)');
-      app.style.setProperty('--fci',lumHex(F.c)>150?'#1c1408':'#ffffff');app.style.setProperty('--fcl',fitCol(F.c,true));app.style.setProperty('--fcd',fitCol(F.c,false));app.style.setProperty('--fclr',hx(fitCol(F.c,true)).join(','));app.style.setProperty('--fcdr',hx(fitCol(F.c,false)).join(','));
+      app.style.setProperty('--fci',lumHex(F.c)>150?'#1c1408':'#ffffff');app.style.setProperty('--fcl',fitCol(F.c,true));app.style.setProperty('--fcd',fitCol(F.c,false));app.style.setProperty('--fclr',hx(fitCol(F.c,true)).join(','));app.style.setProperty('--fcdr',hx(fitCol(F.c,false)).join(','));app.style.setProperty('--lvl',levRgb(F.c,true));app.style.setProperty('--lvd',levRgb(F.c,false));
       DECO.forEach(function(d){app.classList.toggle('d-'+d.k,l>=d.lv&&!Fx.off(d.k))});try{if(Hole)Hole.sync()}catch(e){}
       try{prFill();TB.send()}catch(e){}
       if(tileFor!==F.id){tileFor=F.id;$('facbg').style.backgroundImage=tile(F)}
@@ -7061,7 +7078,7 @@ var STN=/*STN*/[
           [['kv',180,420],['kv',1140,1440]],
           [['kv',180,420],['kv',960,1440]],
           [['kv',0,420],['kv',840,1440]]],
-        M={kv:{n:'КВ',f:'Клановые войны'},lev:{n:'КВ: Левиафаны',f:'Левиафаны'}},ORDER=['kv','lev'],
+        M={kv:{n:'Клановая война',f:'Клановые войны'},lev:{n:'КВ: Левиафаны',f:'Левиафаны'}},ORDER=['kv','lev'],
         DN=['пн','вт','ср','чт','пт','сб','вс'],
         DL=['Понедельник','Вторник','Среда','Четверг','Пятница','Суббота','Воскресенье'],
         MG=['января','февраля','марта','апреля','мая','июня','июля','августа','сентября','октября','ноября','декабря'],
@@ -7123,20 +7140,20 @@ var STN=/*STN*/[
     function shortR(a,b){return a.slice(-2)==='00'&&b.slice(-2)==='00'?a.slice(0,2)+'–'+b.slice(0,2):a+'–'+b}
     /* полоска суток: плашки по времени и риска «сейчас» */
     function barHtml(ds,de,L,now,lab,W,bubble){
-      var T=de-ds,h='',i,o,l,w,px,a,b,txt,x;
-      for(i=1;i<4;i++)h+='<i class="shl" style="left:'+(i*25)+'%"></i>';
+      var T=de-ds,h='<i class="sht">',i,o,l,w,px,a,b,txt,x;
+      for(i=1;i<24;i++)h+='<i class="shl'+(i%6?'':' mj')+'" style="left:'+(i*100/24)+'%"></i>';
       for(i=0;i<L.length;i++){
         o=L[i];l=(o.cs-ds)/T*100;w=(o.ce-o.cs)/T*100;px=W*w/100;txt='';
         if(lab){a=clip(o.cs,ds,de);b=clip(o.ce,ds,de);txt=px>=78?a+'–'+b:px>=32?shortR(a,b):''}
         h+='<i class="shs '+o.m+(now>=o.ce?' past':(now>=o.s&&now<o.e?' live':''))+'" style="left:'+l+'%;width:'+w+'%">'+txt+'</i>';
       }
       if(now>=ds&&now<de){x=(now-ds)/T*100;h+='<u class="shn'+(x<9?' l':x>91?' r':'')+'" style="left:'+x+'%">'+(bubble?'<b>'+hm(now)+'</b>':'')+'</u>'}
-      return h;
+      return h+'</i>';
     }
     /* карточка на главной: только сегодняшний день */
     function card(){
       var c=$('schCard');if(!c)return;
-      var now=Date.now(),st=state(now),o=st.cur||st.next,op=!!st.cur,p=P(now),ds=dayStartOf(now),de=nextDay(ds),L=daySlots(ds,de,false),W=$('schCv').clientWidth||240;
+      var now=Date.now(),st=state(now),o=st.cur||st.next,op=!!st.cur,p=P(now),ds=dayStartOf(now),de=nextDay(ds),L=daySlots(ds,de,false),W=($('schCv').clientWidth||240)-4;
       c.className='excard schcard m-'+o.m;
       $('schCi').innerHTML=IC[o.m];
       $('schCk').textContent='Расписание · '+DN[p.wd]+' '+z2(p.d)+'.'+z2(p.m+1);
@@ -7169,18 +7186,18 @@ var STN=/*STN*/[
     }
     /* неделя: семь строк, у каждой полоска суток; сегодняшняя подсвечена и с риской */
     function weekBar(ds,de,L,now,W){
-      var T=de-ds,h='',i,o,l,w,px,a,b,t,x;
-      for(i=1;i<4;i++)h+='<i class="shl" style="left:'+(i*25)+'%"></i>';
+      var T=de-ds,h='<i class="sht">',i,o,l,w,px,a,b,t,x;
+      for(i=1;i<24;i++)h+='<i class="shl'+(i%6?'':' mj')+'" style="left:'+(i*100/24)+'%"></i>';
       for(i=0;i<L.length;i++){
         o=L[i];l=(o.cs-ds)/T*100;w=(o.ce-o.cs)/T*100;px=W*w/100;a=clip(o.cs,ds,de);b=clip(o.ce,ds,de);
         t=px>=84?a+'–'+b:px>=40?shortR(a,b):'';
         h+='<i class="shs '+o.m+(now>=o.ce?' past':(now>=o.s&&now<o.e?' live':''))+'" style="left:'+l+'%;width:'+w+'%">'+(px>=22?IC[o.m]:'')+(t?'<em>'+t+'</em>':'')+'</i>';
       }
       if(now>=ds&&now<de){x=(now-ds)/T*100;h+='<u class="shn" style="left:'+x+'%"></u>'}
-      return h;
+      return h+'</i>';
     }
     function weekHtml(now){
-      var p=P(now),d0=p.d-p.wd,W=Math.max(250,($('schWeek').clientWidth||384)-59),h='',i,ds,de,q,cl;
+      var p=P(now),d0=p.d-p.wd,W=Math.max(250,($('schWeek').clientWidth||384)-66),h='',i,ds,de,q,cl;
       for(i=0;i<7;i++){
         ds=DS(p.y,p.m,d0+i);de=DS(p.y,p.m,d0+i+1);q=P(ds);
         cl='shwr'+(now>=ds&&now<de?' today':'')+(de<=now?' past':'');
@@ -7219,10 +7236,21 @@ var STN=/*STN*/[
     $('schCard').addEventListener('click',function(){openDrawer('dSch');mexpSet(true)});
     document.addEventListener('visibilitychange',function(){if(!document.hidden)minTick()});
     window.addEventListener('focus',minTick);
+    /* что показать на плашке Touch Bar: ближайшая или идущая сейчас активность, коротко и с учётом выбранного пояса */
+    function plate(now){
+      var st=state(now),o=st.cur||st.next,live=!!st.cur,dw,t;
+      if(!o)return null;
+      if(live)t='Ещё '+left(o.e-now)+' · до '+endHm(o);
+      else{
+        dw=dayWord(o.s,now);dw=dw==='сегодня'?'':(dw==='завтра'?'завтра ':dw.split(' ')[0]+' ');
+        t='Через '+left(o.s-now)+' · '+dw+hm(o.s);
+      }
+      return {m:o.m,live:live,cap:live?M[o.m].n+' · идёт':'Далее: '+M[o.m].n,t:t};
+    }
     card();sched();
-    return {open:open,stop:stop,card:card,render:render,state:state,occ:occ,week:WEEK,tz:function(v){if(v){tz=v;card();render()}return tz},flt:function(v){if(v){flt=v;render()}return flt}};
+    return {open:open,stop:stop,card:card,render:render,state:state,occ:occ,plate:plate,week:WEEK,tz:function(v){if(v){tz=v;card();render()}return tz},flt:function(v){if(v){flt=v;render()}return flt}};
   })();
-  var PT={dMenu:'Меню',dPs5:'Настройка PS5',dEx:'Обмен значков',dSnd:'Звук',dIcon:'Оформление',dTbp:'Панель Touch Bar',dProf:'Профиль',dAcc:'Аккаунт',dRadio:'Радио',dSch:'Расписание'},mT=0,accBack='';
+  var PT={dMenu:'Меню',dPs5:'Настройка PS5',dEx:'Обмен значков',dSnd:'Звук',dIcon:'Оформление',dTbp:'Панель Touch Bar',dProf:'Профиль',dAcc:'Аккаунт',dRadio:'Радио',dSch:'Клановые активности'},mT=0,accBack='';
   function syncOpen(){app.classList.toggle('sopen',app.classList.contains('dopen'))}
   function drawerPage(p){
     ['dMenu','dPs5','dEx','dSnd','dIcon','dTbp','dProf','dAcc','dRadio','dSch'].forEach(function(id){$(id).classList.toggle('on',id===p)});
@@ -7757,6 +7785,7 @@ var STN=/*STN*/[
       fac:'<path d="M12 3l8 3v5.5c0 4.6-3.2 8.2-8 9.5-4.8-1.3-8-4.9-8-9.5V6z"/>',
       tin:'<circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3.2"/>',
       upd:'<path d="M12 19V6M6.5 11.5 12 6l5.5 5.5"/>',
+      bat:'<rect width="16" height="10" x="2" y="7" rx="2" ry="2"/><path d="M22 11v2M6 11v2"/>',
       exch:'<path d="M8 3 4 7l4 4M4 7h16M16 21 4-4-4-4M20 17H4"/>',
       soc:'<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.128a4 4 0 0 1 0 7.744"/>'
     };
@@ -7799,6 +7828,26 @@ var STN=/*STN*/[
     };
   })();
   if(/notetest/.test(location.hash))window.__notes=Notes;
+  /* ───── заряд батареи: пока ЛУПИК включён, устройство не засыпает и на батарее садится быстрее обычного, поэтому на 20% и на 10% напоминаем про зарядку.
+     Программа присылает заряд раз в минуту. У стационарного компьютера батареи нет (has=false): там это уведомление не появится никогда ───── */
+  var Bat=(function(){
+    var lv=0,st=null;
+    function got(o){
+      var pct,need,t;
+      if(!o||!o.has||typeof o.pct!=='number'||o.pct<0){st=null;lv=0;return}
+      pct=Math.round(o.pct);st={pct:pct,ac:!!o.ac};
+      if(o.ac||pct>25){lv=0;return}                         /* питание подключено или заряд снова в порядке: в следующий раз напомним заново */
+      if(ui!=='running'&&ui!=='warn')return;                /* напоминаем, только пока ЛУПИК включён */
+      need=pct<=10?2:pct<=20?1:0;
+      if(need>lv){
+        lv=need;
+        t=need===2?'Заряд '+pct+'%. Подключите зарядку, иначе устройство скоро выключится и ЛУПИК перестанет работать'
+                  :'Заряд '+pct+'%. Подключите зарядку: пока ЛУПИК включён, устройство не засыпает и садится быстрее обычного';
+        Notes.add(t,'bat');toast(t,7000);
+      }
+    }
+    return {got:got,state:function(){return st}};
+  })();
   syncDock();
 
   /* ───── обмен значков: 4 недели по кругу, смена по понедельникам около 02:00 по Москве ───── */
@@ -8020,7 +8069,7 @@ var STN=/*STN*/[
   Ex.check(false);
 
   /* ───── обновление программы ───── */
-  var U={cur:'2.55',build:0,configured:true,st:'idle',ver:'',msg:'',silent:false,ph:'dl',t0:0,got:0,tot:0,est:0};
+  var U={cur:'2.56',build:0,configured:true,st:'idle',ver:'',msg:'',silent:false,ph:'dl',t0:0,got:0,tot:0,est:0};
   /* полоса хода обновления: скачивание 0–40 %, сборка 40–95 %, установка 100 % */
   function mb(n){var v=n/1e6;return (v>=10?String(Math.round(v)):v.toFixed(1)).replace('.',',')}
   function secTxt(n){n=Math.max(1,Math.round(n));return n>=90?('около '+Math.round(n/60)+' мин'):('около '+n+' сек')}
@@ -8629,7 +8678,7 @@ var STN=/*STN*/[
   })();
   /* ───── плашки Touch Bar: всё рисуется здесь и уходит в программу картинками ───── */
   var Plates=(function(){
-    var KEY='lupik.tbw',IDS=['profile','exch','country','level','radio','bogdan','valera','pena','gena','danilkin','cgroup','comp','sound','notif','support'],Wd={profile:0,exch:0,country:0,level:0,radio:0,bogdan:0,valera:0,pena:0,gena:0,danilkin:0,cgroup:0,comp:0,slider:0,sound:0,notif:0,support:0},USE=null,TH=60,NF=30,lastKey={},SANS='"On",-apple-system,"Helvetica Neue",Arial,sans-serif';
+    var KEY='lupik.tbw',IDS=['profile','exch','country','level','radio','sched','bogdan','valera','pena','gena','danilkin','cgroup','comp','sound','notif','support'],Wd={profile:0,exch:0,country:0,level:0,radio:0,sched:0,bogdan:0,valera:0,pena:0,gena:0,danilkin:0,cgroup:0,comp:0,slider:0,sound:0,notif:0,support:0},USE=null,TH=60,NF=30,lastKey={},SANS='"On",-apple-system,"Helvetica Neue",Arial,sans-serif';
     var EMF='"Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif';
     try{var j=JSON.parse(LS.getItem(KEY)||'null');if(j)Object.keys(Wd).forEach(function(k){if(typeof j[k]==='number'&&j[k]>=0&&j[k]<=260)Wd[k]=j[k]})}catch(e){}
     function save(){try{LS.setItem(KEY,JSON.stringify(Wd))}catch(e){}}
@@ -8745,6 +8794,50 @@ var STN=/*STN*/[
       }
     };
 
+    /* ----- расписание клановых активностей ----- */
+    /* значки режимов — те же, что в окне (маски .shg.kv / .shg.lev): берём их картинки из стилей и красим в цвет плашки */
+    var SCI={};
+    function schPic(k){
+      var o=SCI[k],e,cs,v,r,im;
+      if(o)return o.ok?o.im:null;
+      o=SCI[k]={ok:false,im:null};
+      try{
+        e=document.createElement('span');e.className='shg '+k;e.style.cssText='position:absolute;left:-99px;top:0;width:8px;height:8px';
+        document.body.appendChild(e);cs=getComputedStyle(e);v=cs.webkitMaskImage||cs.maskImage||'';document.body.removeChild(e);
+        r=/url\(\s*["']?([^"')]+)["']?\s*\)/.exec(v);
+        if(r){im=new Image();im.onload=function(){o.ok=true;lastKey.sched='';tick()};im.src=r[1];o.im=im}
+      }catch(x){}
+      return null;
+    }
+    function schIco(k,rgb,sz){
+      var im=schPic(k);if(!im)return null;
+      var cv=document.createElement('canvas');cv.width=cv.height=Math.round(sz);
+      var q=cv.getContext('2d');q.drawImage(im,0,0,cv.width,cv.height);q.globalCompositeOperation='source-in';q.fillStyle='rgb('+rgb+')';q.fillRect(0,0,cv.width,cv.height);
+      return cv;
+    }
+    function schInfo(){var s=null;try{s=Sch.plate(Date.now())}catch(e){}return s}
+    function schRgb(m){
+      var f=null,c='#9a6bff';try{f=Fac.cur();if(f&&f.c)c=f.c}catch(e){}
+      return m==='lev'?levRgb(c,true):hx(fitCol(c,true)).join(',');
+    }
+    D.sched={
+      n:'Расписание КВ',
+      auto:function(){var H=TH,f=MF(H),w=Math.max(PL.mw('Ещё 23 ч 59 мин · до 24:00',f),PL.mw('Через 1 дн. 23 ч · завтра 03:00',f));return Math.round(Math.min(380,Math.max(240,H*.5+H*.64+18+w+14))/2)},
+      anim:function(){return false},
+      key:function(){var s=schInfo();return s?(s.m+'|'+(s.live?1:0)+'|'+s.cap+'|'+s.t+'|'+(schPic('kv')?1:0)+(schPic('lev')?1:0)):'-'},
+      draw:function(c,W,H,u,m){
+        var a=acc(),s=schInfo();chrome(c,W,H,a);
+        var d=H*.64,cx=H*.5+2,cy=H/2,col=schRgb(s?s.m:'kv'),ic=s?schIco(s.m,col,d*.7):null;
+        c.fillStyle='rgba('+col+',.2)';SQP(c,cx-d/2,cy-d/2,d,d);c.fill();
+        c.lineWidth=1;c.strokeStyle='rgba('+col+',.5)';SQP(c,cx-d/2+.5,cy-d/2+.5,d-1,d-1);c.stroke();
+        if(ic){var z=d*.7;c.drawImage(ic,cx-z/2,cy-z/2,z,z)}
+        var tx=cx+d/2+10,mw=W-tx-14;
+        cap(c,s?s.cap.toUpperCase():'РАСПИСАНИЕ',tx,H*.37,H,mw,s&&s.live?'rgb('+col+')':'#b9bac4');
+        PL.txt(m,c,s?s.t:'—',MF(H),'#ffffff',tx,H*.77,mw,6);
+        frame(c,W,H,a);
+      }
+    };
+
     /* ----- фракция и уровень ----- */
     function lvTxt(){var f=null,l=0;try{f=Fac.cur();l=f?Fac.level():0}catch(e){}if(!f)return '';var p=Fac.pres(l);return (p?p+'★ ':'')+'ур. '+Fac.dl(l)}
     D.level={
@@ -8781,14 +8874,12 @@ var STN=/*STN*/[
       var rm=false;try{rm=!!Radio.muted()}catch(e){}
       return {on:!!st.on,sid:sn.id||'',n:sn.n||'Радио',fm:sn.fm||'',hn:sn.hn||'',lg:sn.lg||'',ph:st.ph||'',trk:(st.cur&&st.cur.t)||'',mu:mu,rm:rm,tk:tk,hv:hv};
     }
-    /* Разметка плашки: слева обложка и текст (нажатие включает и выключает радио), справа две круглые кнопки: звук и следующая станция */
+    /* Разметка плашки: слева обложка и текст (нажатие включает и выключает радио), справа две квадратные кнопки со скруглением: звук и следующая станция */
     function rdGeom(W,H){
       /* отступы со всех сторон одинаковые: обложка и кнопки стоят по центру по высоте с равным зазором сверху и снизу */
       var pad=Math.round(H/6),bs=H-2*pad,gp=Math.round(H*.13),rx=W-pad,nx=rx-bs,mx=nx-gp-bs;
       return {pad:pad,bs:bs,gp:gp,rx:rx,nx:nx,mx:mx};
     }
-    function rdSeed(str){var h=2166136261,i;for(i=0;i<str.length;i++){h^=str.charCodeAt(i);h=Math.imul(h,16777619)}return h>>>0}
-    function rdRnd(seed,i){var x=(seed+Math.imul(i+1,2654435761))>>>0;x^=x>>>15;x=Math.imul(x,2246822519)>>>0;x^=x>>>13;return (x>>>0)/4294967296}
     var RD_NEXT='M21 4v16M6.029 4.285A2 2 0 0 0 3 6v12a2 2 0 0 0 3.029 1.715l9.997-5.998a2 2 0 0 0 .003-3.432z';
     function rdAnim(r){var na=false;try{na=Eco.na()}catch(e){}return !!(r.on&&!r.mu&&!na)}
     D.radio={
@@ -8800,37 +8891,38 @@ var STN=/*STN*/[
       zone:function(x,W,H){var g=rdGeom(W,H);if(x>=g.nx-g.gp/2)return 'next';if(x>=g.mx-g.gp/2)return 'mute';return 'tog'},
       key:function(){var r=rdInfo(),na=0;try{na=Eco.na()?1:0}catch(e){}return [r.on?1:0,r.sid,r.ph,r.trk,r.rm?1:0,r.mu?1:0,r.tk?1:0,na,rdLogo(r.sid,r.lg)?1:0].join('|')},
       draw:function(c,W,H,u,m){
-        var a=acc(),r=rdInfo(),g=rdGeom(W,H),i;chrome(c,W,H,a);
-        var d=g.bs,cx=g.pad+d/2,cy=H/2,lg=r.lg?rdLogo(r.sid,r.lg):null;
-        c.save();SQP(c,cx-d/2,cy-d/2,d,d);c.clip();
-        if(r.tk&&r.hv){try{r.hv.face(c,cx,cy,d,'talk',0,true)}catch(e){}}
-        else if(lg){c.globalAlpha=r.on?1:.5;c.drawImage(lg,cx-d/2,cy-d/2,d,d);c.globalAlpha=1}
-        else{c.fillStyle='rgba('+a+',.3)';c.fillRect(cx-d/2,cy-d/2,d,d)}
+        var a=acc(),r=rdInfo(),g=rdGeom(W,H);chrome(c,W,H,a);
+        var d=g.bs,cx=g.pad+d/2,cy=H/2,lg=r.lg?rdLogo(r.sid,r.lg):null,live=rdAnim(r),uu=(typeof u==='number'?u:0),pb=0,sc=1,e,ds;
+        /* пульсация обложки, пока радио играет: короткий «удар» (обложка чуть вырастает и возвращается), от неё расходится и гаснет кольцо; круг бесшовный */
+        if(live){pb=uu<.6?Math.pow(Math.sin(Math.PI*uu/.6),2):0;sc=1+.09*pb}
+        ds=d*sc;
+        if(live){
+          e=Math.round(g.pad*.55*uu*10)/10;
+          SQP(c,cx-d/2-e,cy-d/2-e,d+2*e,d+2*e);c.lineWidth=2;c.strokeStyle='rgba('+a+','+(.7*Math.pow(1-uu,1.6)).toFixed(3)+')';c.stroke();
+        }
+        c.save();SQP(c,cx-ds/2,cy-ds/2,ds,ds);c.clip();
+        if(r.tk&&r.hv){try{r.hv.face(c,cx,cy,ds,'talk',0,true)}catch(x){}}
+        else if(lg){c.globalAlpha=r.on?1:.5;c.drawImage(lg,cx-ds/2,cy-ds/2,ds,ds);c.globalAlpha=1}
+        else{c.fillStyle='rgba('+a+',.3)';c.fillRect(cx-ds/2,cy-ds/2,ds,ds)}
         c.restore();
-        if(r.tk){SQP(c,cx-d/2,cy-d/2,d,d);c.lineWidth=2;c.strokeStyle='rgba('+a+',.95)';c.stroke()}
+        if(r.tk){SQP(c,cx-ds/2,cy-ds/2,ds,ds);c.lineWidth=2;c.strokeStyle='rgba('+a+',.95)';c.stroke()}
         var tx=cx+d/2+10,mw=Math.max(40,g.mx-g.gp-tx);
         var cp=r.on?((r.mu?'БЕЗ ЗВУКА':'В ЭФИРЕ')+(r.fm?' · '+r.fm+' FM':'')):('РАДИО'+(r.fm?' · '+r.fm+' FM':''));
         var ln=r.n;
         if(r.on){if(r.tk&&r.hn)ln=r.hn;else if(r.ph==='play'&&r.trk)ln=r.trk;else if(r.ph==='noise')ln='Помехи в эфире'}
-        cap(c,cp,tx,H*.3,H,mw);
-        PL.txt(m,c,ln,MF(H),r.on?'#f4f4f6':'#b9bac4',tx,H*.625,mw);
-        /* звуковая дорожка: столбики качаются, пока радио играет; при выключенном радио или звуке стоят тусклыми */
-        var wy0=Math.round(H*.665),wy1=H-g.pad,wh=wy1-wy0,wm=(wy0+wy1)/2,bw=4,gp=3,nb=Math.max(8,Math.floor((mw+gp)/(bw+gp))),sd=rdSeed(r.sid+'|'+r.trk),live=rdAnim(r),uu=(typeof u==='number'?u:0);
-        c.fillStyle='rgba('+a+','+(r.on&&!r.mu?'.95':'.35')+')';
-        for(i=0;i<nb;i++){
-          var A=.6+.4*rdRnd(sd,i),k=live?(.3+.7*(.5+.5*Math.sin(2*Math.PI*(uu*2+i*.21+rdRnd(sd,i+99))))):(r.on?.5:.3),h=Math.max(2,Math.round(wh*A*k)),bx=tx+i*(bw+gp);
-          PL.rr(c,bx,wm-h/2,bw,h,bw/2);c.fill();
-        }
-        /* кнопки */
+        /* две строки по центру по высоте, между подписью и названием свободный зазор (звуковой дорожки под названием больше нет) */
+        cap(c,cp,tx,H*.385,H,mw);
+        PL.txt(m,c,ln,MF(H),r.on?'#f4f4f6':'#b9bac4',tx,H*.745,mw);
+        /* кнопки: квадратные скруглённые плитки того же размера и с тем же скруглением, что у обложки */
         function btn(x,drawIcon){
           var bx=x+g.bs/2;
-          c.beginPath();c.arc(bx,cy,g.bs/2,0,Math.PI*2);c.fillStyle='rgba(255,255,255,.1)';c.fill();c.lineWidth=1;c.strokeStyle='rgba(255,255,255,.2)';c.stroke();
+          SQP(c,x+.5,cy-g.bs/2+.5,g.bs-1,g.bs-1);c.fillStyle='rgba(255,255,255,.1)';c.fill();c.lineWidth=1;c.strokeStyle='rgba(255,255,255,.2)';c.stroke();
           drawIcon(bx,cy);
         }
         btn(g.mx,function(bx,by){glyph(c,W,H,{main:[IC.snd],wave:[IC.sndOn],shift:5.5,p:r.rm?1:0,sz:g.bs*.62,cx:bx,cy:by})});
         btn(g.nx,function(bx,by){
           var sz=g.bs*.5;c.save();c.translate(bx-sz/2,by-sz/2);c.scale(sz/24,sz/24);c.lineCap='round';c.lineJoin='round';c.lineWidth=2.4;c.strokeStyle='#f4f4f6';
-          try{c.stroke(pth(RD_NEXT))}catch(e){}c.restore();
+          try{c.stroke(pth(RD_NEXT))}catch(x){}c.restore();
         });
         frame(c,W,H,a);
       }
@@ -9053,6 +9145,7 @@ var STN=/*STN*/[
       {id:'exch',n:'Обмен значков',s:'Обмен',d:'Что выгодно менять на этой неделе',pl:1},
       {id:'country',n:'Шлюз',s:'Шлюз',d:'Флаг и название страны, где вы «вышли»',pl:1},
       {id:'level',n:'Фракция и уровень',s:'Уровень',d:'Значок фракции и ваш уровень',pl:1},
+      {id:'sched',n:'Расписание КВ',s:'Расписание',d:'Клановая война или КВ: Левиафаны. Что идёт сейчас и сколько осталось, а если ничего, то когда начнётся следующая. Нажатие открывает расписание',pl:1},
       {id:'profile',n:'Профиль',s:'Профиль',d:'Аватарка, ник и полоска уровня',pl:1},
       {id:'radio',n:'Радио',s:'Радио',d:'Станция, ведущий, что играет и звуковая дорожка. Обложка включает и выключает радио, справа кнопки «звук» и «следующая станция»',pl:1},
       {id:'bogdan',n:'Богдан',s:'Богдан',d:'Болтает сам по себе, как и остальные кенты',pl:1},
@@ -9078,7 +9171,7 @@ var STN=/*STN*/[
     try{use=LS.getItem('lupik.tbuse')!=='0'}catch(e){}
     function ld(k){try{return JSON.parse(LS.getItem(k)||'null')}catch(e){return null}}
     function clean(a){var o=[];(Array.isArray(a)?a:[]).forEach(function(x){if(x==='serega')x='radio';if(BY[x]&&o.indexOf(x)<0)o.push(x)});if(o.indexOf('slider')<0)o.unshift('slider');return o}
-    function cw(m){var o={};if(m&&typeof m==='object')['slider','profile','exch','country','level','radio','bogdan','valera','pena','gena','danilkin','comp'].forEach(function(k){var v=(k==='radio'&&typeof m.radio!=='number')?m.serega:m[k];if(typeof v==='number'&&v>0&&v<=260)o[k]=Math.round(v)});return o}
+    function cw(m){var o={};if(m&&typeof m==='object')['slider','profile','exch','country','level','sched','radio','bogdan','valera','pena','gena','danilkin','comp'].forEach(function(k){var v=(k==='radio'&&typeof m.radio!=='number')?m.serega:m[k];if(typeof v==='number'&&v>0&&v<=260)o[k]=Math.round(v)});return o}
     (function(){
       var u=ld(UK);if(Array.isArray(u))u.forEach(function(p){if(p&&typeof p.n==='string'&&p.id)custom.push({id:String(p.id),n:p.n.slice(0,18),ids:clean(p.ids),w:cw(p.w),u:1})});
       var s=ld(KEY);ids=clean(s&&s.ids?s.ids:BUILT[0].ids);cur=s&&typeof s.cur==='string'?s.cur:'std';
@@ -9353,7 +9446,7 @@ var STN=/*STN*/[
         RM={lupik:{w:['bwP'],b:{x:0,y:96,w:440,h:364},fr:1},
             vpn:{w:['bwC'],b:{x:8,y:476,w:424,h:58},ex:1},
             prof:{w:['bwR','bwU'],b:{x:96,y:42,w:300,h:44},o:{bwR:{x:96,w:248,mx:0},bwU:{x:388,w:44,mx:-36}},ex:1}},
-        PLS=[['profile','Профиль'],['exch','Обмен значков'],['country','Шлюз'],['level','Фракция и уровень'],['radio','Радио'],['bogdan','Богдан'],['valera','Валера'],['pena','Пена'],['gena','Тони Говняно'],['danilkin','Капитан Данилкин'],['cgroup','Кенты (группой)'],['comp','Кенты (компактно)'],['sound','Звук приложения'],['notif','Уведомления'],['support','Чат поддержки']],
+        PLS=[['profile','Профиль'],['exch','Обмен значков'],['country','Шлюз'],['level','Фракция и уровень'],['sched','Расписание КВ'],['radio','Радио'],['bogdan','Богдан'],['valera','Валера'],['pena','Пена'],['gena','Тони Говняно'],['danilkin','Капитан Данилкин'],['cgroup','Кенты (группой)'],['comp','Кенты (компактно)'],['sound','Звук приложения'],['notif','Уведомления'],['support','Чат поддержки']],
         MODS=[
           {id:'lupik',g:1,n:'ЛУПИК',s:'Шайба включения',ic:'zap',min:[190,230]},
           {id:'vpn',g:1,n:'Состояние',s:'VPN, консоль, шлюз',ic:'router',min:[190,48]},
@@ -10122,6 +10215,9 @@ var STN=/*STN*/[
         else if(id==='exch'){
           if(again&&dOn()&&pg()==='dEx')closeDrawer();else openDrawer('dEx');
         }
+        else if(id==='sched'){
+          if(again&&dOn()&&pg()==='dSch')closeDrawer();else{openDrawer('dSch');mexpSet(true)}
+        }
         else if(id==='radio'){
           /* плашка делится на зоны: обложка и текст включают и выключают радио, справа кнопки «звук» и «следующая станция» */
           var zn='tog';
@@ -10141,6 +10237,7 @@ var STN=/*STN*/[
         else if(id==='support'){if(!window.__hudOn){if(!Chat.isOpen())$('chBtn').click();else if(again)Chat.close()}}
       }catch(e){}
     },
+    onBattery:function(o){try{Bat.got(o)}catch(e){}},
     onNotifyDenied:function(){toast('Уведомления выключены. Включите их для ЛУПИК в настройках устройства')},
     onStartError:function(msg){
       if(ui==='starting'){ if(msg==='cancel'){goOff()} else {goError(msg||'Не удалось запустить')} }
@@ -10236,7 +10333,7 @@ var STN=/*STN*/[
       setTimeout(step,900);setInterval(step,10500);
     }
     else if(demo.indexOf('upd')===0){
-      U.cur='2.54';U.ver='2.55';U.configured=(demo!=='updunconf');
+      U.cur='2.55';U.ver='2.56';U.configured=(demo!=='updunconf');
       if(demo==='updavailon'){ui='starting';api.onStatus(base)}
       if(demo==='updnone'){U.st='none'}
       else if(demo==='updavail'||demo==='updavailon'){U.st='avail'}
