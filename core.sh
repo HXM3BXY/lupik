@@ -42,6 +42,7 @@ HB_AT=0; EXT_TAG=""; EXT_SHOW="?"; PREV_ALERT=""     # только для жу�
 SIG_PREV=""; DIAG_PID=""; DIAG_AT=0; DIAG_PREV=""; DIAG_LOGAT=0   # тоже только для журнала
 DIAG_FILE="/tmp/lupik-${APP_PID}.diag"
 POKE_AT=0; NOCONN_AT=0
+SNAP_FILE="/tmp/lupik-${APP_PID}.pk"; SNAP_INIT=0; ACT_AT=0     # «приставка на связи»: прибавляются ли пакеты по её соединениям
 CC_CAND=""; CC_N=0; CC_TRIO=""; CC_LOGAT=0     # выбор страны выхода (только для надёжности флага)
 VPN_NAME=""; VPN_NAME_AT=0                    # название VPN-провайдера
 FLAP_T=""; FLAPS=0; FLAP_WARN=0               # смены адреса выхода за последние 10 минут (для предупреждения «адрес нестабилен»)
@@ -263,6 +264,36 @@ detect_vpn_name() {
   [ -z "$VPN_NAME" ] && VPN_NAME="неизвестный провайдер"
 }
 
+# «Консоль на связи» = от неё сейчас идёт трафик. Раньше считали просто записи о её соединениях в pf, но они
+# живут долго (TCP до суток) и остаются после выключения приставки. Поэтому смотрим, меняются ли у них
+# счётчики пакетов (или появились новые соединения): если ничего не менялось больше двух минут, консоль не на связи.
+# Пинги самого устройства (icmp) не считаем. Если счётчики прочитать не удалось, считаем по-старому.
+# Результат кладёт в CONNS (без подоболочки: иначе не запомнится прошлое состояние).
+ps5_conns() {
+  local raw sum ns hv now chg
+  now=$(date +%s)
+  raw=$(pfctl -ss -v 2>/dev/null | awk -v ip="$PS5_IP" '
+    index($0, ip) && $0 !~ / icmp6? / { key=$0; st++; if (match($0, /[0-9]+:[0-9]+ pkts/)) { print key; have++; want=0 } else want=1; next }
+    want && /pkts/ { p=""; if (match($0, /[0-9]+:[0-9]+ pkts/)) { p=substr($0, RSTART, RLENGTH); have++ } print key "|" p; want=0 }
+    END { print "#" st+0 " " have+0 }')
+  sum=$(printf '%s\n' "$raw" | tail -n 1)
+  sum=${sum#\#}
+  set -- $sum
+  ns=${1:-0}; hv=${2:-0}
+  if [ "$ns" -eq 0 ] 2>/dev/null; then
+    : > "$SNAP_FILE"; SNAP_INIT=1
+    CONNS=0; return
+  fi
+  if [ "$hv" -eq 0 ] 2>/dev/null; then CONNS=$ns; return; fi
+  printf '%s\n' "$raw" | grep -v '^#' > "$SNAP_FILE.new"
+  if [ "$SNAP_INIT" = 1 ]; then
+    chg=$(grep -c -v -x -F -f "$SNAP_FILE" "$SNAP_FILE.new" 2>/dev/null)
+    [ "${chg:-0}" -gt 0 ] 2>/dev/null && ACT_AT=$now
+  fi
+  mv -f "$SNAP_FILE.new" "$SNAP_FILE"; SNAP_INIT=1
+  if [ $((now - ACT_AT)) -le 120 ]; then CONNS=$ns; else CONNS=0; fi
+}
+
 # Журнал: любое важное изменение (выход, VPN, интернет, консоль) пишется сразу отдельной строкой,
 # а обычный «пульс» — раз в 10 минут. Так журнал хранит события за много часов, а не за три.
 sig_log() {
@@ -335,7 +366,7 @@ cleanup() {
   trap - EXIT INT TERM
   [ -n "$PROBE_PID" ] && kill "$PROBE_PID" 2>/dev/null
   [ -n "$DIAG_PID" ] && kill "$DIAG_PID" 2>/dev/null
-  rm -f "$PROBE_FILE" "$PROBE_FILE.tmp" "$DIAG_FILE" "$DIAG_FILE.tmp" "$DIAG_FILE.cap"
+  rm -f "$PROBE_FILE" "$PROBE_FILE.tmp" "$DIAG_FILE" "$DIAG_FILE.tmp" "$DIAG_FILE.cap" "$SNAP_FILE" "$SNAP_FILE.new"
   if [ "$CHANGED" = 1 ]; then
     [ -n "$CAFF_PID" ] && kill "$CAFF_PID" 2>/dev/null
     pfctl -a "$ANCHOR" -F all >/dev/null 2>&1
@@ -445,7 +476,7 @@ tick() {
   set_vpn_flag
   detect_vpn_name
 
-  CONNS=$(pfctl -ss 2>/dev/null | grep -c "$PS5_IP")
+  ps5_conns
   probe_collect
   probe_start
   sig_log
