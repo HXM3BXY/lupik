@@ -983,7 +983,7 @@ html[data-theme=light] #app{--chr:122,75,245}
 #app.sopen .chw{opacity:0;pointer-events:none}
 .chbtn{position:relative;width:44px;height:44px;border-radius:var(--r-md);border:1px solid var(--btn-line);background:var(--btn-bg);color:var(--dim);padding:0;cursor:pointer;outline:0;display:flex;align-items:center;justify-content:center;transition:color .2s,border-color .2s}
 .chbtn:hover,.chw.open .chbtn{color:var(--txt);border-color:var(--btn-hover-line)}
-.chbtn svg{position:absolute;width:19px;height:19px;transition:opacity .2s,transform .25s}
+.chbtn svg{position:absolute;left:50%;top:50%;width:20px;height:20px;margin:-10px 0 0 -10px;transition:opacity .2s,transform .25s}
 .chbtn .i-x{opacity:0;transform:rotate(-70deg) scale(.6)}
 .chw.open .chbtn .i-c{opacity:0;transform:rotate(70deg) scale(.6)}
 .chw.open .chbtn .i-x{opacity:1;transform:none}
@@ -1100,6 +1100,7 @@ html[data-theme=light] .chbtn .nd{box-shadow:0 0 0 2.5px #f2f0f8}
 .pav #pAv{position:relative;z-index:1;display:block;width:92px;height:92px}
 .pav .pdot{z-index:3}
 .pimg{display:block;width:92px;height:92px;border-radius:var(--sq);background-size:cover;background-position:center;box-shadow:0 0 0 6px #17181b}
+.pimg.pl{box-shadow:0 0 0 6px #17181b,inset 0 0 0 1px rgba(255,255,255,.14)}
 .pxp{display:flex;align-items:center;gap:9px;margin-top:11px}
 .pxp .pbar{flex:1}
 .pxl,.pxn{font-size:12px;font-weight:700;color:#b5bac1;white-space:nowrap}
@@ -1297,6 +1298,8 @@ html.wbg #app::before,html.wbg .facbg,html.wbg .glow{display:none}
 .fsn.m{font-size:19px}.fsn.lg{font-size:17px}
 .fsf{display:flex;align-items:center;gap:6px;margin-top:8px;font-size:12px;line-height:14px;color:rgba(255,255,255,.7)}
 .fsf i{display:block;width:16px;height:16px;border-radius:50%;flex:none}
+.fsf span{min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.fsf.s{font-size:11px}.fsf.xs{font-size:10px}
 .fslv{position:absolute;right:12px;top:12px;padding:3px 9px;border-radius:var(--r-sm);background:rgba(0,0,0,.5);font-size:12px;color:#fff;line-height:15px}
 .fparr{position:absolute;top:320px;width:36px;height:36px;border:0;border-radius:var(--sq);background:rgba(255,255,255,.14);color:#fff;font-size:24px;line-height:34px;cursor:pointer;outline:0;z-index:12}
 .fparr.l{left:8px}.fparr.r{right:8px}
@@ -1386,8 +1389,8 @@ html.wbg #app::before,html.wbg .facbg,html.wbg .glow{display:none}
 .pbanner:hover .pbancam,.pbancam:focus-visible{opacity:1}
 .pav:hover .pavcam,.pavcam:focus-visible{opacity:1}
 .pbanner:hover .pbancam{opacity:1}.pbanner:has(.pavcam:hover) .pbancam{opacity:0}
-.pnick{display:none;width:100%;box-sizing:border-box;padding:0 0 2px;border:0;border-bottom:1.5px dashed #5a5d66;background:none;color:#f2f3f5;font-family:"Disp","On",sans-serif;font-size:24px;font-weight:800;line-height:30px;height:34px;outline:0}
-.pnick:focus{border-bottom-color:var(--fc)}
+.pnick{display:none;width:100%;max-width:240px;box-sizing:border-box;height:36px;margin:14px 0 0;padding:0 14px;border:1px solid #3a3c42;border-radius:var(--r-md);background:#1a1b1f;color:#f2f3f5;font-family:"Disp","On",sans-serif;font-size:18px;font-weight:800;line-height:34px;outline:0;transition:border-color .15s}
+.pnick:focus{border-color:var(--fc)}
 .pnick::placeholder{color:#6d7079;font-weight:600}
 #dProf.edit .pnick{display:block}#dProf.edit .pname{display:none}
 #foldDeco{display:none}#dProf.edit #foldDeco{display:block}
@@ -1982,7 +1985,7 @@ html.hud #cap,html.hud #sub{translate:43px 0}
         <button class="drow" id="drSch"><span class="dri"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 2v3"/><path d="M17 15.5v1.7l1 .625"/><path d="M21 8.936V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h3.935"/><path d="M3 9h9.873"/><path d="M8 2v3"/><circle cx="17" cy="17" r="5"/></svg></span><span class="drt"><b>Клановые активности</b><em>Расписание клановых войн</em></span><i class="chv"></i></button>
         <button class="drow" id="drIco"><span class="dri"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22a1 1 0 0 1 0-20 10 9 0 0 1 10 9 5 5 0 0 1-5 5h-2.25a1.75 1.75 0 0 0-1.4 2.8l.3.4a1.75 1.75 0 0 1-1.4 2.8z"/><circle cx="13.5" cy="6.5" r=".5" fill="currentColor"/><circle cx="17.5" cy="10.5" r=".5" fill="currentColor"/><circle cx="6.5" cy="12.5" r=".5" fill="currentColor"/><circle cx="8.5" cy="7.5" r=".5" fill="currentColor"/></svg></span><span class="drt"><b>Оформление</b><em id="drIcoV"></em></span><i class="chv"></i></button>
         <button class="drow" id="drTb"><span class="dri"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="8" width="19" height="8" rx="2.5"/><path d="M6.5 12h4M14 12h.01M17.5 12h.01"/></svg></span><span class="drt"><b>Панель Touch Bar</b><em>Расставить кнопки по-своему</em></span><i class="chv"></i></button>
-        <div class="mver" id="ver">v2.60</div>
+        <div class="mver" id="ver">v2.61</div>
       </div>
       <div class="dpage ps5" id="dPs5">
       <div class="seg">
@@ -2626,7 +2629,7 @@ html.hud #cap,html.hud #sub{translate:43px 0}
     {id:'dev',n:'Опустошители',c:'#a3e635',fl:['kiwi','sour'],e:'<path d="M2.5 16c4-6.6 9.4-9.6 13.5-9.6S25.5 9.4 29.5 16c-4 6.6-9.4 9.6-13.5 9.6S6.5 22.6 2.5 16Z"/><circle cx="16" cy="16" r="4.2"/><path d="M3 28h6M23 4h6"/>'},
     {id:'eclipse',n:'Затмение',c:'#8f1736',ink:'#d01f48',bg:'#100a0c',fl:['backup','coal'],e:'<circle cx="16" cy="16" r="8.4" fill="currentColor" stroke="none"/><circle cx="16" cy="16" r="12.6" stroke-dasharray="1.6 3.1"/>'}
   ];
-  var LEAD={mech:['Дикий Билл','Старший техник'],mad:['Максимус','Гладиатор'],wand:['Ким','Проводница'],scav:['Эш','Коллектор'],wolf:['Грегор Риггс','Капрал'],dawn:['Энн Мейтнер','Научный руководитель'],fire:['Рассел Блэйз','Владыка огня'],dev:['Тим Бодиккер','Ренегат'],eclipse:['Свен Картер','Фабрикатор'],hyper:['Ники Хильд','Валькирия'],found:['Артур Кэлл','Тимлид'],synd:['Ди Кей','Куромаку']};
+  var LEAD={mech:['Дикий Билл','Старший техник'],mad:['Максимус','Гладиатор'],wand:['Ким','Проводница'],scav:['Эш','Коллектор'],wolf:['Грегор Риггс','Капрал'],dawn:['Энн Мейтнер','Научный руководитель'],fire:['Рассел Блэйз','Владыка огня'],dev:['Тим Бодиккер','Ренегат'],eclipse:['Свен Картер','Фабрикатор'],hyper:['Ники Хильд','Валькирия'],found:['Артур Кэлл','Техлид'],synd:['Ди Кей','Куромаку']};
   var NEED=[0,10];
   var DECO=[{lv:3,k:'glow',n:'Свечение шайбы'},{lv:5,k:'ring',n:'Бегущее кольцо'},{lv:12,k:'spark',n:'Искры'},{lv:20,k:'bg',n:'Живой узор на фоне'},{lv:28,k:'holo',n:'Голографический блик'},{lv:35,k:'lid',n:'Орбита на крышке'},{lv:50,k:'gold',n:'Золотая аура'},{lv:75,k:'bolt',n:'Молнии'},{lv:100,k:'horizon',n:'Горизонт событий'}];
   var RANKS=[[0,'Новобранец'],[5,'Свой'],[20,'Бывалый'],[35,'Ветеран'],[50,'Легенда'],[100,'Король пустоши']];
@@ -2753,7 +2756,10 @@ html.hud #cap,html.hud #sub{translate:43px 0}
   var GLY=window.EMBPNG||{};
   (function(){var st=document.createElement('style'),t='';for(var k in GLY)t+='.eg-'+k+'{-webkit-mask-image:url('+GLY[k]+');mask-image:url('+GLY[k]+')}';st.textContent=t;document.head.appendChild(st)})();
   try{LS.removeItem('lupik.art')}catch(e){}
-  var Art={get:function(id){return {lead:ART_LEAD[id]||'',emb:ART_EMB[id]||'',gly:GLY[id]?id:''}}};
+  /* баннер профиля и аватарка по умолчанию: готовые картинки на каждую фракцию (баннер 1266×600, аватарка 256×256 с портретом лидера) */
+  var ART_BAN={},ART_AV={};
+  ['mad','hyper','dawn','eclipse','mech','scav','fire','dev','found','synd','wand','wolf'].forEach(function(k){ART_BAN[k]='banners/'+k+'.webp';ART_AV[k]='avatars/'+k+'.webp'});
+  var Art={get:function(id){return {lead:ART_LEAD[id]||'',ban:ART_BAN[id]||'',av:ART_AV[id]||'',emb:ART_EMB[id]||'',gly:GLY[id]?id:''}}};
   /* значки фракций: свои плоские белые рисунки (шестерёнка, пламя, снежинка и т.д.), по смыслу фракции */
   var EMBG={
     mech:'<path fill-rule="evenodd" d="M13.9 5.6 L14.5 2.1 L17.5 2.1 L18.1 5.6 L21.9 7.2 L24.8 5.1 L26.9 7.2 L24.8 10.1 L26.4 13.9 L29.9 14.5 L29.9 17.5 L26.4 18.1 L24.8 21.9 L26.9 24.8 L24.8 26.9 L21.9 24.8 L18.1 26.4 L17.5 29.9 L14.5 29.9 L13.9 26.4 L10.1 24.8 L7.2 26.9 L5.1 24.8 L7.2 21.9 L5.6 18.1 L2.1 17.5 L2.1 14.5 L5.6 13.9 L7.2 10.1 L5.1 7.2 L7.2 5.1 L10.1 7.2Z M20.4 16 A4.4 4.4 0 1 0 11.6 16 A4.4 4.4 0 1 0 20.4 16Z"/>',
@@ -2848,14 +2854,13 @@ html.hud #cap,html.hud #sub{translate:43px 0}
       var l=level(),m=miles(F),prev=0,next=null,i,ld=LEAD[F.id],h='',b='',nOpen=0;
       for(i=0;i<m.length;i++){if(m[i].lv<=l)prev=m[i].lv;else{next=m[i];break}}
       var ban=$('pBanner');
-      if(Art.get(F.id).lead){
-        var gc=hx(F.c);
-        ban.style.backgroundImage='linear-gradient(transparent 50%,rgba(23,24,27,.96)),'+leadBG(F)+',radial-gradient(70% 120% at 50% 35%,rgba('+gc[0]+','+gc[1]+','+gc[2]+',.5),rgba(30,31,34,0) 75%)';
-        ban.style.backgroundPosition='0 0,'+(ART_POS[F.id]||'50% 38%')+',0 0';
+      if(Art.get(F.id).ban){
+        ban.style.backgroundImage='linear-gradient(transparent 50%,rgba(23,24,27,.96)),url('+Art.get(F.id).ban+')';
+        ban.style.backgroundPosition='0 0,50% 50%';
       }else{
         ban.style.backgroundImage='linear-gradient(transparent 50%,rgba(23,24,27,.96)),'+bannerGrad(F);ban.style.backgroundPosition='0 0';
       }
-      $('pAv').innerHTML=emb(F,92);
+      $('pAv').innerHTML=Art.get(F.id).av?'<span class="pimg pl" style="background-image:url('+Art.get(F.id).av+')"></span>':emb(F,92);
       $('pName').textContent=F.n;
       $('pTag').textContent=rank(l)+' · уровень '+l;
       var n=m.length,xs=[],fx=100,px=0,p0=0,nd='<span class="pnode open start" style="left:0%" title="Старт">'+ico('start')+'</span><span class="pnl open" style="left:0%">0</span>',j;
@@ -5685,6 +5690,8 @@ var STN=/*STN*/[
     /* ── кенты: переписка хранится только на этом устройстве, ответы пока заготовленные (мозгов у них нет) ── */
     var KK='lupik.kchat',KS=0,
         KR={bogdan:'Да мне похуй, я из Самары.',pena:'Я хочу пиццы.',valera:'Ну это бан, чучело.',gena:'Когда новую машину соберёшь? Я хочу спиздить билд.',danilkin:'Ты хоть в армии-то служил, сынок?'};
+    /* кенты отвечают не сразу: пока «печатает», показывается пузырь с точками; если кента нет в сети, ответ придёт, когда он появится */
+    var KT={},KQ={};
     function isK(p){return String(p).slice(0,2)==='k:'}
     function kid(p){return String(p).slice(2)}
     function lowFirst(x){x=String(x||'');return x.charAt(0).toLowerCase()+x.slice(1)}
@@ -5694,6 +5701,7 @@ var STN=/*STN*/[
       try{j=JSON.parse(LS.getItem(KK)||'null')}catch(e){j=null}
       if(!j||typeof j!=='object'||!j.th)return;
       KS=+j.seq||0;
+      if(j.q&&typeof j.q==='object')Object.keys(j.q).forEach(function(id){var n=+j.q[id]||0;if(n>0&&Comp.by(id))KQ[id]=Math.min(5,n)});
       Object.keys(j.th).forEach(function(id){
         var a=j.th[id];if(!Array.isArray(a)||!Comp.by(id))return;
         T['k:'+id]=a.map(function(m){return {id:+m[0],me:!!m[1],b:String(m[2]),at:+m[3]||0,rd:!!m[4]}}).filter(function(m){return m.id>0});
@@ -5701,7 +5709,8 @@ var STN=/*STN*/[
       });
     }
     function persistK(){
-      var o={seq:KS,th:{}};
+      var o={seq:KS,th:{},q:{}};
+      Object.keys(KQ).forEach(function(id){if(KQ[id]>0)o.q[id]=KQ[id]});
       Comp.list.forEach(function(c){var a=T['k:'+c.id];if(a&&a.length)o.th[c.id]=a.slice(-40).map(function(m){return [m.id,m.me?1:0,m.b,m.at,m.rd?1:0]})});
       try{LS.setItem(KK,JSON.stringify(o))}catch(e){}
     }
@@ -5839,23 +5848,49 @@ var STN=/*STN*/[
         fire();
       });
     }
+    function kOff(id){var q=Comp.status(id);return q.k==='off'||(q.k==='wait'&&q.was==='off')}
+    /* сам ответ: приходит, когда кент «допечатал» */
+    function kReply(p){
+      var id=kid(p),q=T[p]||(T[p]=[]),r={id:++KS,me:false,b:KR[id]||'…',at:Date.now(),rd:false};
+      q.forEach(function(x){if(x.me)x.rd=true});
+      q.push(r);
+      if(viewing()&&peer===p)r.rd=true;
+      else{
+        var nk=nickOf(p),tx=r.b.length>90?r.b.slice(0,90)+'…':r.b;
+        if(document.hidden)post('notify',{title:nk,body:tx,id:'dm'+p});
+        else toast(nk+': '+tx,3200);
+      }
+      persistK();fire();
+    }
+    /* кент начинает печатать: как у Вейда, от 4 до 8 секунд на ответ */
+    function kType(p,n){
+      var id=kid(p),i;
+      for(i=0;i<n;i++)(function(k){
+        KT[id]=(KT[id]||0)+1;
+        setTimeout(function(){
+          KT[id]=(KT[id]||1)-1;if(KT[id]<=0)delete KT[id];
+          kReply(p);
+        },4000+Math.random()*4000+k*3500);
+      })(i);
+      fire();
+    }
+    /* кент появился в сети: теперь отвечает на то, что ему написали, пока его не было */
+    function kQueue(){
+      Object.keys(KQ).forEach(function(id){
+        if(!(KQ[id]>0)||kOff(id))return;
+        var n=KQ[id];delete KQ[id];persistK();kType('k:'+id,n);
+      });
+    }
     function kSend(p,t){
       var id=kid(p),a=T[p]||(T[p]=[]);
       if(t.length>1000)t=t.slice(0,1000);
       a.push({id:++KS,me:true,b:t,at:Date.now(),rd:false});
-      wantBot=true;persistK();fire();
-      setTimeout(function(){
-        var q=T[p]||(T[p]=[]),r={id:++KS,me:false,b:KR[id]||'…',at:Date.now(),rd:false};
-        q.forEach(function(x){if(x.me)x.rd=true});
-        q.push(r);
-        if(viewing()&&peer===p)r.rd=true;
-        else{
-          var nk=nickOf(p),tx=r.b.length>90?r.b.slice(0,90)+'…':r.b;
-          if(document.hidden)post('notify',{title:nk,body:tx,id:'dm'+p});
-          else toast(nk+': '+tx,3200);
-        }
-        persistK();fire();
-      },900+Math.random()*700);
+      wantBot=true;
+      if((KT[id]||0)+(KQ[id]||0)<5){
+        if(kOff(id))KQ[id]=(KQ[id]||0)+1;
+        else kType(p,1);
+      }
+      persistK();fire();
       return true;
     }
     function send(text){
@@ -5922,9 +5957,9 @@ var STN=/*STN*/[
       var ps=peers(),h=notice()+'<div class="sqh">Диалоги'+(ps.length?' · '+ps.length:'')+'</div>';
       if(!ps.length)return h+'<div class="sqe"><b>Пока не с кем переписываться</b>Добавьте друга во вкладке «Друзья», и ему можно будет написать.</div><button class="sqb wide" type="button" data-a="dmppl">Найти друга</button>';
       ps.forEach(function(o){
-        var pv=o.m?((o.m.me?'Вы: ':'')+o.m.b):(o.k?'танкИИст · '+lowFirst(Comp.status(o.k).txt):(o.fr?(o.online?'в сети':'не в сети'):'не в друзьях'));
+        var ty=!!o.k&&KT[o.k]>0,pv=ty?'печатает…':(o.m?((o.m.me?'Вы: ':'')+o.m.b):(o.k?'танкИИст · '+lowFirst(Comp.status(o.k).txt):(o.fr?(o.online?'в сети':'не в сети'):'не в друзьях')));
         h+='<div class="sqr tap" role="button" tabindex="0" data-a="dmopen" data-u="'+esc(o.id)+'">'+(o.k?kava(o.k):ava(o.id,o.nick,o.fr?o.online:null))
-          +'<span class="sqn"><b>'+esc(o.nick)+'</b><em'+(o.un?' class="acc"':'')+'>'+esc(pv.replace(/\s+/g,' '))+'</em></span>'
+          +'<span class="sqn"><b>'+esc(o.nick)+'</b><em'+((o.un||ty)?' class="acc"':'')+'>'+esc(pv.replace(/\s+/g,' '))+'</em></span>'
           +'<span class="dmr">'+(o.m?'<em>'+shortT(o.m.at)+'</em>':'')+(o.un?'<i class="sqbd">'+(o.un>9?'9+':o.un)+'</i>':'')+'</span></div>';
       });
       if(!me())h+='<div class="sqnote">Друзьям можно писать только в аккаунте. Гость ничего не сохраняет.</div><button class="sqb wide" data-a="acc" type="button">Войти или создать аккаунт</button>';
@@ -5940,7 +5975,7 @@ var STN=/*STN*/[
       var p=peer,a=T[p]||[],kk=isK(p),fr=isFriend(p),nk=nickOf(p),on=false,f=Soc.state().friends,i,h,dk='';
       for(i=0;i<f.length;i++)if(f[i].id===p)on=!!f[i].online;
       h=notice()+'<div class="dmbar"><button class="sqi" type="button" data-a="dmback" title="К списку" aria-label="К списку чатов">'+BACK+'</button>'+(kk?kava(kid(p)):ava(p,nk,fr?on:null))
-        +'<span class="sqn"><b>'+esc(nk)+'</b><em>'+(kk?'танкИИст · '+lowFirst(Comp.status(kid(p)).txt):(fr?(on?'в сети':'не в сети'):'не в друзьях'))+'</em></span></div><div class="dmw">';
+        +'<span class="sqn"><b>'+esc(nk)+'</b><em>'+(kk?'танкИИст · '+(KT[kid(p)]>0?'печатает…':lowFirst(Comp.status(kid(p)).txt)):(fr?(on?'в сети':'не в сети'):'не в друзьях'))+'</em></span></div><div class="dmw">';
       if(a.length&&hasMore(p))h+='<button class="dmmore" type="button" data-a="dmmore"'+(hist?' disabled':'')+'>'+(hist?'Загружаю…':'Показать раньше')+'</button>';
       if(!a.length)h+='<div class="sqe">'+(fr?'Сообщений пока нет. Напишите первым.':'Сообщений нет.')+'</div>';
       a.forEach(function(m){
@@ -5948,6 +5983,7 @@ var STN=/*STN*/[
         if(k!==dk){dk=k;h+='<div class="dmd">'+k+'</div>'}
         h+=bub(m,p);
       });
+      if(kk&&KT[kid(p)]>0)h+='<div class="chm bot chtyp dmtyp" aria-label="Печатает"><i></i><i></i><i></i></div>';
       if(!fr)h+='<div class="sqnote">Вы больше не друзья, поэтому писать нельзя. Переписка сохранена.</div>';
       return h+'</div>';
     }
@@ -5987,6 +6023,8 @@ var STN=/*STN*/[
       if(v){chk();kick()}else{clearTimeout(tm);sched()}
     }
     loadK();
+    setInterval(kQueue,15000);setTimeout(kQueue,3000);
+    try{Comp.onChange(function(w){if(w==='pres')kQueue()})}catch(e){}
     if(me()){load();setTimeout(function(){sync().then(sched)},2500)}
     document.addEventListener('visibilitychange',function(){if(!document.hidden&&me())kick()});
     cbs.push(function(){try{Chat.refresh()}catch(e){}});
@@ -7677,7 +7715,7 @@ var STN=/*STN*/[
       +'<div class="fsemb">'+emb(F,54)+'</div>';
     if(lv>0)h+='<div class="fslv">ур. '+lv+'</div>';
     h+='<div class="fsplate">'+(ld[0]?'<div class="fsl">'+ld[0]+'</div>':'')+(ld[1]?'<div class="fst">'+ld[1]+'</div>':'')
-      +'<div class="fsn'+(F.n.length>=14?' lg':(F.n.length>=12?' m':''))+'">'+F.n+'</div><div class="fsf">'
+      +'<div class="fsn'+(F.n.length>=14?' lg':(F.n.length>=12?' m':''))+'">'+F.n+'</div><div class="fsf'+(fl.map(function(f){return f.n}).join(' · ').length>=34?' xs':(fl.map(function(f){return f.n}).join(' · ').length>=30?' s':''))+'">'
       +fl.map(function(f){return '<i style="background:radial-gradient(120% 120% at 28% 12%,'+f.fa+','+(f.fm||mix(f.fa,f.fb,.5))+' 45%,'+f.fb+');box-shadow:0 0 0 2px '+f.rim+'"></i>'}).join('')
       +'<span>'+fl.map(function(f){return f.n}).join(' · ')+'</span></div></div></div>';
     return h;
@@ -8200,7 +8238,7 @@ var STN=/*STN*/[
   Ex.check(false);
 
   /* ───── обновление программы ───── */
-  var U={cur:'2.60',build:0,configured:true,st:'idle',ver:'',msg:'',silent:false,ph:'dl',t0:0,got:0,tot:0,est:0};
+  var U={cur:'2.61',build:0,configured:true,st:'idle',ver:'',msg:'',silent:false,ph:'dl',t0:0,got:0,tot:0,est:0};
   /* полоса хода обновления: скачивание 0–40 %, сборка 40–95 %, установка 100 % */
   function mb(n){var v=n/1e6;return (v>=10?String(Math.round(v)):v.toFixed(1)).replace('.',',')}
   function secTxt(n){n=Math.max(1,Math.round(n));return n>=90?('около '+Math.round(n/60)+' мин'):('около '+n+' сек')}
@@ -8402,6 +8440,8 @@ var STN=/*STN*/[
       e=cache[src]={ok:false,i:new Image()};e.i.onload=function(){e.ok=true;try{render()}catch(x){}try{Plates.tick()}catch(x){}try{plTick()}catch(x){}};e.i.src=src;return null;
     }
     var gImg={},eCache={};
+    /* аватарка по умолчанию: портрет лидера на фоне цвета фракции; значок фракции остаётся только мелким знаком рядом с уровнем */
+    function avSrc(f){var a=Art.get(f.id);return a.av||embSrc(f)}
     function embSrc(f){
       var a=Art.get(f.id);if(a.emb)return a.emb;
       var ink=f.ink||(lumHex(f.c)>150?'#1c1408':'#ffffff'),bg=f.bg||f.c;
@@ -8440,7 +8480,7 @@ var STN=/*STN*/[
     var bbC={},avC={};
     function imgKey(){
       var f=F(),a=f?Art.get(f.id):{};
-      return [s.ban,s.banImg.length,s.av,s.avImg.length,f?f.id:'',s.ban==='img'?!!pic(s.banImg):(a.lead?!!pic(a.lead):0),s.av==='img'?!!pic(s.avImg):(f?!!pic(embSrc(f)):0)].join('|');
+      return [s.ban,s.banImg.length,s.av,s.avImg.length,f?f.id:'',s.ban==='img'?!!pic(s.banImg):(a.ban?!!pic(a.ban):0),s.av==='img'?!!pic(s.avImg):(f?!!pic(avSrc(f)):0)].join('|');
     }
     function bannerBase(w,h){
       var key=w+'x'+h+'|'+imgKey(),o=bbC[key];if(o)return o;
@@ -8448,10 +8488,10 @@ var STN=/*STN*/[
       var f=F(),cl=col(),a=f?Art.get(f.id):{},cv=document.createElement('canvas');cv.width=w;cv.height=h;
       var c=cv.getContext('2d'),im=null,pos=f?posOf(f.id):[.5,.38],g;
       c.fillStyle='#2b2d31';c.fillRect(0,0,w,h);
-      if(s.ban==='img')im=pic(s.banImg);else if(s.ban==='lead'&&a.lead)im=pic(a.lead);
+      if(s.ban==='img')im=pic(s.banImg);else if(s.ban==='lead'&&a.ban)im=pic(a.ban);
       if(s.ban==='color'){g=c.createLinearGradient(0,0,w,h*.6);g.addColorStop(0,'rgba('+cl.join(',')+',.6)');g.addColorStop(1,'rgba('+cl.join(',')+',.12)');c.fillStyle=g;c.fillRect(0,0,w,h)}
       if(s.ban==='lead'){g=c.createRadialGradient(w*.5,h*.35,0,w*.5,h*.35,w*.5);g.addColorStop(0,'rgba('+cl.join(',')+',.5)');g.addColorStop(1,'rgba(30,31,34,0)');c.fillStyle=g;c.fillRect(0,0,w,h)}
-      if(im){if(s.ban==='lead')cover(c,im,0,0,w,h,pos[0],pos[1]);else cover(c,im,0,0,w,h,.5,.5)}
+      if(im)cover(c,im,0,0,w,h,.5,.5);
       g=c.createLinearGradient(0,h*.55,0,h);g.addColorStop(0,'rgba(30,31,34,0)');g.addColorStop(1,'rgba(30,31,34,.92)');c.fillStyle=g;c.fillRect(0,0,w,h);
       return bbC[key]=cv;
     }
@@ -8459,7 +8499,7 @@ var STN=/*STN*/[
       var key=S+'|'+d+'|'+imgKey(),o=avC[key];if(o)return o;
       var n=0,k;for(k in avC)n++;if(n>10)avC={};
       var f=F(),cv=document.createElement('canvas');cv.width=cv.height=S;var c=cv.getContext('2d'),ai=null;
-      if(s.av==='img')ai=pic(s.avImg);else if(f)ai=pic(embSrc(f));
+      if(s.av==='img')ai=pic(s.avImg);else if(f)ai=pic(avSrc(f));
       c.save();SQP(c,(S-d)/2,(S-d)/2,d,d);c.clip();
       if(ai)cover(c,ai,(S-d)/2,(S-d)/2,d,d,.5,.5);
       else{c.fillStyle='#3a3c43';c.fillRect(0,0,S,S)}
@@ -8491,11 +8531,11 @@ var STN=/*STN*/[
       c.clearRect(0,0,W,H);
       c.save();rr(c,.5,.5,W-1,H-1,H*.27);c.clip();
       var bi=null;
-      if(s.ban==='img')bi=pic(s.banImg);else if(s.ban==='lead'&&f&&Art.get(f.id).lead)bi=pic(Art.get(f.id).lead);
+      if(s.ban==='img')bi=pic(s.banImg);else if(s.ban==='lead'&&f&&Art.get(f.id).ban)bi=pic(Art.get(f.id).ban);
       var lt=!!m.light&&!bi&&!s.bfx;                 /* светлая тема: плашка без баннера и эффектов тоже светлая */
       if(bi){
         c.fillStyle='#1a1b1f';c.fillRect(0,0,W,H);
-        pos=f?posOf(f.id):[.5,.38];cover(c,bi,0,0,W,H,pos[0],f&&s.ban==='lead'?Math.min(1,pos[1]+.05):.5);
+        cover(c,bi,0,0,W,H,.5,.5);
         var g1=c.createLinearGradient(0,0,W,0);g1.addColorStop(0,'rgba(18,19,22,.9)');g1.addColorStop(.55,'rgba(18,19,22,.55)');g1.addColorStop(1,'rgba(18,19,22,.25)');
         c.fillStyle=g1;c.fillRect(0,0,W,H);
       }else{
@@ -8513,7 +8553,7 @@ var STN=/*STN*/[
       /* аватарка */
       c.save();SQP(c,cx-d/2,cy-d/2,d,d);c.clip();
       var ai=null;
-      if(s.av==='img')ai=pic(s.avImg);else if(f)ai=pic(embSrc(f));
+      if(s.av==='img')ai=pic(s.avImg);else if(f)ai=pic(avSrc(f));
       if(ai)cover(c,ai,cx-d/2,cy-d/2,d,d,.5,.5);
       else{c.fillStyle='#3a3c43';c.fillRect(cx-d/2,cy-d/2,d,d);c.fillStyle='#80848e';c.beginPath();c.arc(cx,cy-d*.1,d*.17,0,Math.PI*2);c.fill();c.beginPath();c.ellipse(cx,cy+d*.42,d*.32,d*.26,0,0,Math.PI*2);c.fill()}
       c.restore();
@@ -8637,11 +8677,11 @@ var STN=/*STN*/[
       }else if(s.ban==='color'){
         ban.style.backgroundImage='linear-gradient(transparent 50%,rgba(23,24,27,.96)),'+bannerGrad(f);
         ban.style.backgroundPosition='0 0';
-      }else if(a.lead){
-        ban.style.backgroundImage='linear-gradient(transparent 50%,rgba(23,24,27,.96)),'+leadBG(f)+',radial-gradient(70% 120% at 50% 35%,rgba('+gc[0]+','+gc[1]+','+gc[2]+',.5),rgba(30,31,34,0) 75%)';
-        ban.style.backgroundPosition='0 0,'+(ART_POS[f.id]||'50% 38%')+',0 0';
+      }else if(a.ban){
+        ban.style.backgroundImage='linear-gradient(transparent 50%,rgba(23,24,27,.96)),url('+a.ban+')';
+        ban.style.backgroundPosition='0 0,50% 50%';
       }else{ban.style.backgroundImage='linear-gradient(transparent 50%,rgba(23,24,27,.96)),'+bannerGrad(f);ban.style.backgroundPosition='0 0'}
-      $('pAv').innerHTML=(s.av==='img'&&s.avImg)?'<span class="pimg" style="background-image:url('+s.avImg+')"></span>':emb(f,92);
+      $('pAv').innerHTML=(s.av==='img'&&s.avImg)?'<span class="pimg" style="background-image:url('+s.avImg+')"></span>':(a.av?'<span class="pimg pl" style="background-image:url('+a.av+')"></span>':emb(f,92));
       $('pName').textContent=nameOf();
       codeSync();
       $('pTag').textContent=tagText(f,l);
@@ -8680,8 +8720,8 @@ var STN=/*STN*/[
     function popClose(){$('pPop').classList.remove('on')}
     function popOpen(kind,btn){
       var items=kind==='av'?[['up','Загрузить с компьютера…'],['cam','Сфотографироваться']]:[['up','Загрузить с компьютера…'],['cam','Сфотографироваться']];
-      if(kind==='av'){if(s.avImg&&s.av!=='img')items.push(['mine','Моя картинка']);items.push(['emb','Значок фракции'])}
-      else{if(s.banImg&&s.ban!=='img')items.push(['mine','Моя картинка']);items.push(['lead','Рисунок лидера']);items.push(['col','Цвет фракции'])}
+      if(kind==='av'){if(s.avImg&&s.av!=='img')items.push(['mine','Моя картинка']);items.push(['emb','Портрет лидера'])}
+      else{if(s.banImg&&s.ban!=='img')items.push(['mine','Моя картинка']);items.push(['lead','Баннер фракции']);items.push(['col','Цвет фракции'])}
       var cur=kind==='av'?(s.av==='emb'?'emb':''):(s.ban==='lead'?'lead':(s.ban==='color'?'col':''));
       var h='';items.forEach(function(it){h+='<button data-a="'+it[0]+'" class="'+(it[0]===cur?'on':'')+'">'+it[1]+'</button>'});
       var pop=$('pPop');pop.innerHTML=h;pop.setAttribute('data-k',kind);
@@ -8764,8 +8804,8 @@ var STN=/*STN*/[
     function stop(){if(edit)setEdit(false);else{popClose();camClose()}}
     return {render:render,kick:kick,s:s,draw:drawPlate,autoW:autoW,animated:function(){return PFX.hasBanner(s.bfx)||PFX.hasAvatar(s.afx)},key:plKey,resetBase:resetBase,emblem:function(f){return pic(embSrc(f))},
       /* картинка своей аватарки (для списков друзей и отряда) и маленькая копия для сервера */
-      avUrl:function(){if(s.av==='img'&&s.avImg)return s.avImg;var f=F();return f?embSrc(f):''},
-      embById:function(id){var f=FACBY(id);return f?embSrc(f):''},
+      avUrl:function(){if(s.av==='img'&&s.avImg)return s.avImg;var f=F();return f?avSrc(f):''},
+      embById:function(id){var f=FACBY(id);return f?avSrc(f):''},
       thumb:function(cb){
         if(!(s.av==='img'&&s.avImg)){cb('');return}
         var im=new Image();
@@ -9025,27 +9065,22 @@ var STN=/*STN*/[
     D.radio={
       n:'Радио',
       auto:function(){return 200},
-      anim:function(){return rdAnim(rdInfo())},
-      frames:function(){return 36},
+      anim:function(){return false},
+      frames:function(){return 1},
       period:function(){return 1.5},
       zone:function(x,W,H){var g=rdGeom(W,H);if(x>=g.nx-g.gp/2)return 'next';if(x>=g.mx-g.gp/2)return 'mute';return 'tog'},
       key:function(){var r=rdInfo(),na=0;try{na=Eco.na()?1:0}catch(e){}return [r.on?1:0,r.sid,r.ph,r.trk,r.rm?1:0,r.mu?1:0,r.tk?1:0,na,rdLogo(r.sid,r.lg)?1:0].join('|')},
       draw:function(c,W,H,u,m){
         var a=acc(),r=rdInfo(),g=rdGeom(W,H);chrome(c,W,H,a);
-        var d=g.bs,cx=g.pad+d/2,cy=H/2,lg=r.lg?rdLogo(r.sid,r.lg):null,live=rdAnim(r),uu=(typeof u==='number'?u:0),pb=0,sc=1,e,ds;
-        /* пульсация обложки, пока радио играет: короткий «удар» (обложка чуть вырастает и возвращается), от неё расходится и гаснет кольцо; круг бесшовный */
-        if(live){pb=uu<.6?Math.pow(Math.sin(Math.PI*uu/.6),2):0;sc=1+.09*pb}
-        ds=d*sc;
-        if(live){
-          e=Math.round(g.pad*.55*uu*10)/10;
-          SQP(c,cx-d/2-e,cy-d/2-e,d+2*e,d+2*e);c.lineWidth=2;c.strokeStyle='rgba('+a+','+(.7*Math.pow(1-uu,1.6)).toFixed(3)+')';c.stroke();
-        }
+        /* как в островке: обложка (или портрет ведущего, пока он говорит) стоит на месте, не пульсирует и без колец; сверху тонкая светлая кромка */
+        var d=g.bs,cx=g.pad+d/2,cy=H/2,lg=r.lg?rdLogo(r.sid,r.lg):null,ds=d;
         c.save();SQP(c,cx-ds/2,cy-ds/2,ds,ds);c.clip();
         if(r.tk&&r.hv){try{r.hv.face(c,cx,cy,ds,'talk',0,true)}catch(x){}}
         else if(lg){c.globalAlpha=r.on?1:.5;c.drawImage(lg,cx-ds/2,cy-ds/2,ds,ds);c.globalAlpha=1}
         else{c.fillStyle='rgba('+a+',.3)';c.fillRect(cx-ds/2,cy-ds/2,ds,ds)}
         c.restore();
         if(r.tk){SQP(c,cx-ds/2,cy-ds/2,ds,ds);c.lineWidth=2;c.strokeStyle='rgba('+a+',.95)';c.stroke()}
+        else{SQP(c,cx-ds/2+.5,cy-ds/2+.5,ds-1,ds-1);c.lineWidth=1;c.strokeStyle='rgba(255,255,255,.16)';c.stroke()}
         var tx=cx+d/2+10,mw=Math.max(40,g.mx-g.gp-tx);
         var cp=r.on?((r.mu?'БЕЗ ЗВУКА':'В ЭФИРЕ')+(r.fm?' · '+r.fm+' FM':'')):('РАДИО'+(r.fm?' · '+r.fm+' FM':''));
         var ln=r.n;
@@ -10473,7 +10508,7 @@ var STN=/*STN*/[
       setTimeout(step,900);setInterval(step,10500);
     }
     else if(demo.indexOf('upd')===0){
-      U.cur='2.59';U.ver='2.60';U.configured=(demo!=='updunconf');
+      U.cur='2.60';U.ver='2.61';U.configured=(demo!=='updunconf');
       if(demo==='updavailon'){ui='starting';api.onStatus(base)}
       if(demo==='updnone'){U.st='none'}
       else if(demo==='updavail'||demo==='updavailon'){U.st='avail'}
