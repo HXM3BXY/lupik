@@ -1186,6 +1186,38 @@ html[data-theme=light] .chbtn .nd{box-shadow:0 0 0 2.5px #f2f0f8}
 .ptip p{margin:0;color:#b5bac1}
 .ptip p+p{margin-top:5px}
 .pfi.cur{background:#2b2d31;box-shadow:inset 0 0 0 1.5px var(--fc)}
+.pfh{grid-column:1/-1;margin:8px 2px 0;padding-top:10px;border-top:1px solid #2b2d31;font-size:11px;line-height:14px;color:#9a9ea6}
+.pfeb{position:absolute;right:-7px;top:-7px;width:20px;height:20px;border-radius:50%;background:#3a3c42;color:#f2f3f5;box-shadow:0 0 0 2px #1a1b1f;display:flex;align-items:center;justify-content:center;cursor:pointer;outline:0;transition:background .15s,color .15s}
+.pfeb svg{display:block;width:11px;height:11px}
+.pfeb:hover,.pfeb:focus-visible{background:var(--fc);color:var(--fci)}
+.pfi.pfadd i{box-sizing:border-box;display:flex;align-items:center;justify-content:center;border:1.5px dashed #4a4d55;color:#80848e;transition:border-color .15s,color .15s}
+.pfi.pfadd i svg{display:block;width:18px;height:18px}
+.pfi.pfadd:hover i,.pfi.pfadd:focus-visible i{border-color:var(--fc);color:var(--fc)}
+.pfi.pfadd .pfn{opacity:0;transition:opacity .15s}
+.pfi.pfadd:hover .pfn,.pfi.pfadd:focus-visible .pfn{opacity:1}
+.pfe{display:none}.pfe.on{display:block}
+.pfe-top{display:flex;align-items:center;gap:10px;margin-bottom:12px}
+.pfe-top b{font-size:14px;line-height:18px}
+.pfe-back{display:flex;align-items:center;justify-content:center;flex:none;width:32px;height:32px;border:0;border-radius:var(--r-sm);background:#2b2d31;color:#f2f3f5;cursor:pointer;outline:0}
+.pfe-back:hover{background:#3a3c42}
+.pfe-back svg{display:block;width:18px;height:18px}
+.pfe-pv{display:flex;flex-direction:column;align-items:center;gap:14px;padding:10px 0 16px}
+.pfe-ball{display:block;width:72px;height:72px;border-radius:50%}
+.pfe-pn{max-width:100%;font-size:13px;line-height:16px;font-weight:600;text-align:center;overflow-wrap:anywhere}
+.pfe-l{display:block;margin:0 0 6px;font-size:12px;line-height:15px;color:#9a9ea6}
+.pfe-in{display:block;width:100%;box-sizing:border-box;height:36px;margin:0;padding:0 12px;border:1px solid #3a3c42;border-radius:var(--r-md);background:#121316;color:#f2f3f5;font:inherit;font-size:14px;line-height:34px;outline:0;transition:border-color .15s}
+.pfe-in:focus{border-color:var(--fc)}
+.pfe-row{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:10px}
+.pfe-row>span:first-child{font-size:13px;line-height:16px}
+.pfe-cc{display:flex;align-items:center;gap:8px;flex:none}
+.pfe-in.pfe-hex{width:88px;padding:0 6px;text-align:center;text-transform:uppercase;font-variant-numeric:tabular-nums}
+.pfe-col{display:block;box-sizing:border-box;flex:none;width:48px;height:36px;margin:0;padding:0;border:1px solid #3a3c42;border-radius:var(--r-md);background:#121316;cursor:pointer;outline:0}
+.pfe-col::-webkit-color-swatch-wrapper{padding:4px}
+.pfe-col::-webkit-color-swatch{border:0;border-radius:calc(var(--r-md) - 4px)}
+.pfe-msg{min-height:15px;margin-top:10px;font-size:12px;line-height:15px;color:#ff8a80}
+.pfe-btns{display:flex;gap:8px;margin-top:10px}
+.pfe-btns .pcb{flex:1;min-width:0;padding:0 8px}
+.pcb.dng{background:#3a2326;color:#ff9a92}
 .psw{position:relative;width:34px;height:20px;border-radius:var(--r-sm);background:#4e5058;flex:none;cursor:pointer;transition:background .2s}
 .psw::after{content:"";position:absolute;left:2px;top:2px;width:16px;height:16px;border-radius:50%;background:#fff;transition:transform .2s}
 .psw.on{background:var(--fc)}
@@ -1261,7 +1293,8 @@ html.wbg #app::before,html.wbg .facbg,html.wbg .glow{display:none}
 .facpick.on{display:block}
 .facpick .fpt{position:absolute;left:0;right:0;top:20px;font-family:"Disp","On",sans-serif;font-weight:800;font-size:19px;text-align:center;line-height:24px;color:#fff}
 .facpick .fps{position:absolute;left:24px;right:24px;top:652px;font-size:12px;line-height:16px;color:rgba(255,255,255,.62);text-align:center;margin:0}
-.fpx{position:absolute;right:14px;top:18px;width:34px;height:34px;border:0;border-radius:var(--sq);background:rgba(255,255,255,.12);color:#fff;font-size:22px;line-height:32px;cursor:pointer;outline:0;display:none;z-index:3}
+.fpx{position:absolute;right:14px;top:14px;width:34px;height:34px;padding:0;border:0;border-radius:var(--sq);background:rgba(255,255,255,.12);color:#fff;cursor:pointer;outline:0;display:none;z-index:3}
+.fpx svg{display:block;width:18px;height:18px;margin:8px}
 .facpick.cancel .fpx{display:block}
 .fpcar{position:absolute;left:0;right:0;top:128px;height:420px;touch-action:pan-y;user-select:none;-webkit-user-select:none}
 .fsl2{position:absolute;left:50%;top:0;width:270px;height:420px;margin-left:-135px;cursor:pointer;
@@ -1316,7 +1349,7 @@ html.wbg #app::before,html.wbg .facbg,html.wbg .glow{display:none}
 .tbpv button.k-sound,.tbpv button.k-notif,.tbpv button.k-support{background-color:#26252d;background-repeat:no-repeat;background-position:center;background-size:14px;min-width:20px;padding:0;color:transparent}
 .tbpv button.k-sound{background-image:url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22 fill=%22none%22 stroke=%22%23d6d4de%22 stroke-width=%222%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22%3E%3Cpath d=%22M11 4.702a.705.705 0 0 0-1.203-.498L6.413 7.587A1.4 1.4 0 0 1 5.416 8H3a1 1 0 0 0-1 1v6a1 1 0 0 0 1 1h2.416a1.4 1.4 0 0 1 .997.413l3.383 3.384A.705.705 0 0 0 11 19.298zM16 9a5 5 0 0 1 0 6M19.364 18.364a9 9 0 0 0 0-12.728%22/%3E%3C/svg%3E")}
 .tbpv button.k-notif{background-image:url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22 fill=%22none%22 stroke=%22%23d6d4de%22 stroke-width=%222%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22%3E%3Cpath d=%22M10.268 21a2 2 0 0 0 3.464 0M3.262 15.326A1 1 0 0 0 4 17h16a1 1 0 0 0 .74-1.673C19.41 13.956 18 12.499 18 8A6 6 0 0 0 6 8c0 4.499-1.411 5.956-2.738 7.326%22/%3E%3C/svg%3E")}
-.tbpv button.k-support{background-image:url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22 fill=%22none%22 stroke=%22%23d6d4de%22 stroke-width=%222%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22%3E%3Cpath d=%22M22 17a2 2 0 0 1-2 2H6.828a2 2 0 0 0-1.414.586l-2.202 2.202A.71.71 0 0 1 2 21.286V5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2z%22/%3E%3C/svg%3E")}
+.tbpv button.k-support{background-image:url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22 fill=%22none%22 stroke=%22%23d6d4de%22 stroke-width=%222%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22%3E%3Cpath d=%22M16 10a2 2 0 0 1-2 2H6.828a2 2 0 0 0-1.414.586l-2.202 2.202A.71.71 0 0 1 2 14.286V4a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z%22/%3E%3Cpath d=%22M20 9a2 2 0 0 1 2 2v10.286a.71.71 0 0 1-1.212.502l-2.202-2.202A2 2 0 0 0 17.172 19H10a2 2 0 0 1-2-2v-1%22/%3E%3C/svg%3E")}
 .tbm{height:4px;margin:0 8px;border-radius:3px;background:var(--s2);overflow:hidden}
 .tbm i{display:block;height:100%;border-radius:3px;background:var(--green);transition:width .2s,background .2s}
 .tbm.warn i{background:var(--amber)}.tbm.bad i{background:var(--red)}
@@ -1962,7 +1995,7 @@ html.hud #cap,html.hud #sub{translate:43px 0}
   <div class="vpnalert" id="vpnAlert" data-sir="off" data-vo="0" aria-live="assertive"><div class="va vpn"><b>ВАС ЗАДУДОСИЛ</b><b>ТОНИ ГОВНЯНО</b><b class="big">ПЕРЕПОДКЛЮЧИТЕ<br>VPN</b></div><div class="va3" id="va3"><svg class="bang" viewBox="0 0 60 200"><path d="M5 9Q5 0 14 0H46Q55 0 55 9L45 131Q44 142 34 142H26Q16 142 15 131Z"/><circle cx="30" cy="178" r="21"/></svg><svg class="bang" viewBox="0 0 60 200"><path d="M5 9Q5 0 14 0H46Q55 0 55 9L45 131Q44 142 34 142H26Q16 142 15 131Z"/><circle cx="30" cy="178" r="21"/></svg><svg class="bang" viewBox="0 0 60 200"><path d="M5 9Q5 0 14 0H46Q55 0 55 9L45 131Q44 142 34 142H26Q16 142 15 131Z"/><circle cx="30" cy="178" r="21"/></svg></div><canvas class="wild" id="wild"></canvas><div class="alerthint">Проверка тревоги. Нажмите в любом месте, чтобы остановить</div></div>
 
   <div class="facpick" id="facPick">
-    <button class="fpx" id="fpClose" aria-label="Закрыть">×</button>
+    <button class="fpx" id="fpClose" aria-label="Закрыть"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg></button>
     <div class="fpt">Выберите фракцию</div>
     <div class="fps">Каждый сплюнутый лупик качает уровень выбранной фракции</div>
     <div class="fpcar" id="fpCar"></div>
@@ -1985,7 +2018,7 @@ html.hud #cap,html.hud #sub{translate:43px 0}
         <button class="drow" id="drSch"><span class="dri"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 2v3"/><path d="M17 15.5v1.7l1 .625"/><path d="M21 8.936V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h3.935"/><path d="M3 9h9.873"/><path d="M8 2v3"/><circle cx="17" cy="17" r="5"/></svg></span><span class="drt"><b>Клановые активности</b><em>Расписание клановых войн</em></span><i class="chv"></i></button>
         <button class="drow" id="drIco"><span class="dri"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22a1 1 0 0 1 0-20 10 9 0 0 1 10 9 5 5 0 0 1-5 5h-2.25a1.75 1.75 0 0 0-1.4 2.8l.3.4a1.75 1.75 0 0 1-1.4 2.8z"/><circle cx="13.5" cy="6.5" r=".5" fill="currentColor"/><circle cx="17.5" cy="10.5" r=".5" fill="currentColor"/><circle cx="6.5" cy="12.5" r=".5" fill="currentColor"/><circle cx="8.5" cy="7.5" r=".5" fill="currentColor"/></svg></span><span class="drt"><b>Оформление</b><em id="drIcoV"></em></span><i class="chv"></i></button>
         <button class="drow" id="drTb"><span class="dri"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="8" width="19" height="8" rx="2.5"/><path d="M6.5 12h4M14 12h.01M17.5 12h.01"/></svg></span><span class="drt"><b>Панель Touch Bar</b><em>Расставить кнопки по-своему</em></span><i class="chv"></i></button>
-        <div class="mver" id="ver">v2.61</div>
+        <div class="mver" id="ver">v2.62</div>
       </div>
       <div class="dpage ps5" id="dPs5">
       <div class="seg">
@@ -2131,7 +2164,7 @@ html.hud #cap,html.hud #sub{translate:43px 0}
             <button type="button" class="ptile" id="pChange"><span class="pti"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m13 19 6-6"/> <path d="M14.5 17.5 3.586 6.586A2 2 0 0 1 3 5.172V3h2.172a2 2 0 0 1 1.414.586L17.5 14.5"/> <path d="m14.828 6.172 2.586-2.586A2 2 0 0 1 18.828 3H21v2.172a2 2 0 0 1-.586 1.414l-2.586 2.586"/> <path d="m16 16 4 4"/> <path d="m19 21 2-2"/> <path d="m5 14 4 4"/> <path d="m5 21-2-2"/> <path d="M7.5 16.5 4 20"/></svg></span><b>Фракция</b><em>Сменить</em></button>
           </div>
           <div class="ppx" id="pPanelRew"><div id="pRew"></div></div>
-          <div class="ppx" id="pPanelFlav"><div class="pfl" id="pFlav"></div></div>
+          <div class="ppx" id="pPanelFlav"><div class="pfl" id="pFlav"></div><div class="pfe" id="pFlavEd"></div></div>
         </div>
       </div>
     </div>
@@ -2614,6 +2647,21 @@ html.hud #cap,html.hud #sub{translate:43px 0}
     {id:'backup',n:'Тотал Эклипс',rim:'#ffd98a',fa:'#7a2a4a',fm:'#3a1322',fb:'#050204'},
     {id:'coal',n:'Пряная Лакрица',rim:'#7ac4b8',fa:'#4fa39a',fm:'#27504b',fb:'#050a09'}
   ];
+  /* свои шайбы: до четырёх, лежат вместе с остальными вкусами, всегда открыты. Хранятся там же, где остальные настройки (в аккаунте, у гостя только до выхода) */
+  var MYK='lupik.myflav',MYMAX=4;
+  function myHexOk(v){return /^#[0-9a-f]{6}$/i.test(v||'')}
+  (function(){
+    var a=[];try{a=JSON.parse(LS.getItem(MYK)||'[]')}catch(e){a=[]}
+    if(!Array.isArray(a))return;
+    a.forEach(function(o){
+      if(!o||!/^my[1-4]$/.test(o.id)||!myHexOk(o.fa)||!myHexOk(o.fb)||!myHexOk(o.rim))return;
+      FLAVORS.push({id:o.id,n:String(o.n||'Моя шайба').replace(/[<>&"]/g,'').slice(0,22),rim:o.rim.toLowerCase(),fa:o.fa.toLowerCase(),fb:o.fb.toLowerCase(),my:true});
+    });
+  })();
+  function mySave(){
+    var a=FLAVORS.filter(function(f){return f.my}).map(function(f){return {id:f.id,n:f.n,fa:f.fa,fb:f.fb,rim:f.rim}});
+    try{LS.setItem(MYK,JSON.stringify(a))}catch(e){}
+  }
   /* фракции: свои значки и цвета (без логотипов и картинок из игры) */
   var FACS=[
     {id:'mech',n:'Механики',c:'#2b4ba8',fl:['wruss','whisky'],e:'<circle cx="16" cy="16" r="4.6"/><circle cx="16" cy="16" r="9"/><path d="M16 3.5v4M16 24.5v4M3.5 16h4M24.5 16h4M7.2 7.2l2.8 2.8M22 22l2.8 2.8M24.8 7.2 22 10M10 22l-2.8 2.8"/>'},
@@ -2903,7 +2951,7 @@ html.hud #cap,html.hud #sub{translate:43px 0}
         if(l===NEED[1]){var f2=FBY(F.fl[1]);return 'Уровень '+l+': открылся вкус «'+(f2?f2.n:'')+'»'}
         return '';
       },
-      isOpen:function(f){return lvOf(f.fac)>=f.need},
+      isOpen:function(f){return !!f.my||lvOf(f.fac)>=f.need},
       tile:tile,
       apply:applyUI,render:render
     };
@@ -2952,7 +3000,7 @@ html.hud #cap,html.hud #sub{translate:43px 0}
        вышел. Любое состояние держится не меньше 8 минут, игра не меняется, пока идёт сессия, поэтому нет мигания */
     var GAMES={bogdan:['Roblox','Minecraft','DOTA 2'],valera:['PUBG','Dead by Daylight','My Summer Car'],danilkin:['World of Tanks','War Thunder','Пасьянс Косынка'],pena:['Grand Theft Auto VI','Guitar Hero','Как достать соседа 2'],gena:['Cuckold Simulator','Crossout Remastered','Watch Dogs 2']},
         CHR={bogdan:{w:10.5,b:25.5,job:0},valera:{w:9.5,b:24.5,job:1},danilkin:{w:7.5,b:23,job:1},pena:{w:11,b:26,job:0},gena:{w:10,b:27,job:1}},
-        MSK=3*3600000,DAYMS=86400000,TLC={},held={},wt={};
+        MSK=3*3600000,DAYMS=86400000,TLC={},wt={},remP=null;
     function hs(s){var h=2166136261,i;for(i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619)}return h>>>0}
     function rng(seed){var a=seed>>>0;return function(){a=(a+0x6D2B79F5)>>>0;var t=a;t=Math.imul(t^(t>>>15),t|1);t^=t+Math.imul(t^(t>>>7),t|61);return((t^(t>>>14))>>>0)/4294967296}}
     function between(r,a,b,sk){return a+(b-a)*Math.pow(r(),sk||1)}
@@ -2989,8 +3037,7 @@ html.hud #cap,html.hud #sub{translate:43px 0}
       now=now||Date.now();
       var p,k;
       if(isOn(id))return {k:'squad',dot:'on',txt:'В отряде',game:''};
-      p=planAt(id,now);k=p.k;
-      if(held[id]&&now<held[id]&&k==='off')k='on';
+      p=(remP&&remP[id])||planAt(id,now);k=p.k;
       if(wt[id])return {k:'wait',dot:k==='off'?'off':(k==='away'?'away':'on'),txt:'Приглашение отправлено',game:'',was:k};
       return {k:k,dot:k==='off'?'off':(k==='away'?'away':'on'),txt:k==='play'?'Играет в '+p.game:(k==='away'?'Нет на месте':(k==='on'?'В сети':'Не в сети')),game:k==='play'?p.game:''};
     }
@@ -3019,18 +3066,31 @@ html.hud #cap,html.hud #sub{translate:43px 0}
     },30000);
     return {list:LIST,by:by,isOn:isOn,status:status,invite:invite,cancel:cancel,waiting:function(id){return !!wt[id]},ping:function(w){fire(w||'pres')},
       active:function(){return LIST.filter(function(c){return isOn(c.id)}).map(function(c){return c.id})},
-      setOn:function(id,v){if(!v&&wt[id]){cancel(id);return}if(rem||!by(id)||!!on[id]===!!v)return;var wm=!!mu[id];on[id]=!!v;mu[id]=false;if(!v)held[id]=Date.now()+20*60000;sv();fire('on');if(wm)fire('mute')},
+      setOn:function(id,v){if(!v&&wt[id]){cancel(id);return}if(rem||!by(id)||!!on[id]===!!v)return;var wm=!!mu[id];on[id]=!!v;mu[id]=false;sv();fire('on');if(wm)fire('mute')},
       /* список id от лидера; null — вернуться к своему составу */
       remote:function(l){
         var a=null,b=[],k='',i;
+        if(!l&&remP){remP=null;fire('pres')}
         if(l){a={};l.forEach(function(x){if(by(x))a[x]=true});LIST.forEach(function(c){if(a[c.id])b.push(c.id)});k=b.join(',')}
         var pk=rem?LIST.filter(function(c){return rem[c.id]}).map(function(c){return c.id}).join(','):'-';
         if(!l&&!rem)return;
         rem=a;if((l?k:'-')!==pk)fire('on');
       },
       /* лидером стал я: состав, который был у лидера, становится моим */
-      adopt:function(){if(!rem)return;LIST.forEach(function(c){on[c.id]=!!rem[c.id]});rem=null;sv();fire('on')},
+      adopt:function(){if(remP){remP=null;fire('pres')}if(!rem)return;LIST.forEach(function(c){on[c.id]=!!rem[c.id]});rem=null;sv();fire('on')},
       isRemote:function(){return !!rem},
+      /* статусы кентов (в сети, играет, нет на месте) у всех в отряде одинаковые: их присылает лидер, у остальных своё расписание не работает */
+      presence:function(){var o={};LIST.forEach(function(c){var q=planAt(c.id,Date.now());o[c.id]={k:q.k,game:q.game}});return o},
+      remoteP:function(o){
+        var a=null,ch=false,sg;
+        if(o&&typeof o==='object'){
+          a={};LIST.forEach(function(c){var x=o[c.id];if(x&&typeof x==='object'&&(x.k==='off'||x.k==='on'||x.k==='away'||x.k==='play'))a[c.id]={k:x.k,game:String(x.game||'').slice(0,60)}});
+          if(!Object.keys(a).length)a=null;
+        }
+        sg=JSON.stringify(a);
+        if(sg!==JSON.stringify(remP))ch=true;
+        remP=a;if(ch)fire('pres');
+      },
       own:function(id){return !!mu[id]},eff:eff,
       setMute:function(id,v){if(!by(id))return;mu[id]=!!v;sv();fire('mute')},
       /* отключения звука кентов на время звонка: перед звонком запоминаем, после звонка возвращаем как было, чтобы следующий звонок не начинался с «заглушённых» */
@@ -6114,7 +6174,7 @@ var STN=/*STN*/[
     function sendSt(){
       if(!lead||!joined)return;
       var r=null;try{r=Radio.sync()}catch(e){}
-      bc({t:'st',r:r,k:Comp.active(),q:++stSeq});
+      var pr=null;try{pr=Comp.presence()}catch(e){}bc({t:'st',r:r,k:Comp.active(),p:pr,q:++stSeq});
     }
     function later(){clearTimeout(sendT);sendT=setTimeout(sendSt,250)}
     function ping(){if(!joined||lead||!leaderId)return;bc({t:'pi',to:leaderId,q:Date.now()})}
@@ -6124,7 +6184,7 @@ var STN=/*STN*/[
       if(!p.members.some(function(x){return x.id===from}))return;
       if(d.to&&d.to!==me())return;
       fl=(p.leader===from);
-      if(t==='st'){if(fl&&!lead){gotSt=true;lastK=Array.isArray(d.k)?d.k:[];try{Comp.remote(lastK)}catch(e){}try{Radio.remote(d.r,performance.now())}catch(e){}fire()}}
+      if(t==='st'){if(fl&&!lead){gotSt=true;lastK=Array.isArray(d.k)?d.k:[];try{Comp.remoteP(d.p)}catch(e){}try{Comp.remote(lastK)}catch(e){}try{Radio.remote(d.r,performance.now())}catch(e){}fire()}}
       else if(t==='say'){if(fl&&!lead){var e=Comp.eng(d.id);if(e&&d.vid)try{e.say({id:d.vid},{remote:true})}catch(x){}}}
       else if(t==='rq'){if(lead)sendSt()}
       else if(t==='pi')bc({t:'po',to:from,q:d.q});
@@ -6341,20 +6401,25 @@ var STN=/*STN*/[
     setInterval(lvTick,80);
 
     /* ── самопроверка звонка без второго человека ── */
-    function lvProbe(st,ms,cb){
-      var C=window.AudioContext||window.webkitAudioContext,ctx,src,an,g,buf,pk=-100,iv,state='';
+    function lvProbe(st,ms,cb,early){
+      var C=window.AudioContext||window.webkitAudioContext,ctx,src,an,g,buf,pk=-100,iv,tm,state='',done=false;
       if(!C){cb(null);return}
       try{
         ctx=new C();if(ctx.state==='suspended')ctx.resume();
         src=ctx.createMediaStreamSource(st);an=ctx.createAnalyser();an.fftSize=1024;
         g=ctx.createGain();g.gain.value=0;src.connect(an);an.connect(g);g.connect(ctx.destination);buf=new Float32Array(1024);
       }catch(e){cb(null);return}
+      function fin(){
+        if(done)return;done=true;clearInterval(iv);clearTimeout(tm);
+        state=ctx.state;try{src.disconnect()}catch(e){}try{ctx.close()}catch(e){}cb({pk:pk,run:state==='running'});
+      }
       iv=setInterval(function(){
         var i,sm=0,db;an.getFloatTimeDomainData(buf);
         for(i=0;i<buf.length;i++)sm+=buf[i]*buf[i];
         db=20*Math.log10(Math.max(Math.sqrt(sm/buf.length),1e-5));if(db>pk)pk=db;
+        if(early!==undefined&&pk>early)fin();
       },60);
-      setTimeout(function(){clearInterval(iv);state=ctx.state;try{src.disconnect()}catch(e){}try{ctx.close()}catch(e){}cb({pk:pk,run:state==='running'})},ms);
+      tm=setTimeout(fin,ms);
     }
     function parseCand(c){
       var t=String(c||'').split(' '),o={typ:'',ip:'',port:'',rport:''},i;
@@ -6381,20 +6446,20 @@ var STN=/*STN*/[
         if(!x){x={k:k};SC.steps.push(x)}
         x.t=t;x.s=s;x.d=d||'';fire();
       }
-      st('mic','Микрофон','run','Скажите что-нибудь…');st('net','Связь через ваш интернет','wait');
+      st('mic','Микрофон','run','Скажите что-нибудь, слушаю до 9 секунд…');st('net','Связь через ваш интернет','wait');
       /* список проверки появляется под кнопками: подкручиваем панель, чтобы он был виден сразу и итог в конце */
       function reveal(sel,mode,head){setTimeout(function(){try{var e=document.querySelector(sel),box,er,br,k,d;if(!e)return;if(head&&e.previousElementSibling&&e.previousElementSibling.className==='sqh')e=e.previousElementSibling;box=e.parentNode;while(box&&box!==document.body&&!(box.scrollHeight>box.clientHeight+2&&/(auto|scroll)/.test(getComputedStyle(box).overflowY)))box=box.parentNode;if(!box||box===document.body)return;er=e.getBoundingClientRect();br=box.getBoundingClientRect();k=(br.height/(box.clientHeight||1))||1;d=(mode==='end'?(er.bottom-br.bottom+8):(er.top-br.top-4))/k;if(mode==='end'&&d<0)return;box.scrollTop+=d}catch(x){}},120)}
       reveal('.sqtest','start',true);
       function stepMic(){
         return new Promise(function(res){
           function measure(s){
-            lvProbe(s,3200,function(r){
+            lvProbe(s,9000,function(r){
               if(!r||!r.run){st('mic','Микрофон','warn','Громкость проверить не удалось');micOk=true;res();return}
               if(r.pk>-46){st('mic','Микрофон','ok','Слышу вас');micOk=true}
               else if(r.pk>-60){st('mic','Микрофон','warn','Очень тихо: придвиньтесь к микрофону или прибавьте громкость в системе');micOk=true}
-              else{st('mic','Микрофон','bad','Тишина: микрофон ничего не передаёт');micOk=false}
+              else{st('mic','Микрофон','warn','Голоса не было слышно. Скажите что-нибудь сразу после нажатия и проверьте ещё раз');micOk='quiet'}
               res();
-            });
+            },-46);
           }
           if(call.on&&call.stream){
             if(call.mute){st('mic','Микрофон','bad','Выключен кнопкой в звонке');micOk=false;res();return}
@@ -6447,6 +6512,7 @@ var STN=/*STN*/[
         else if(net.kind==='sym'){v=relOk?'VPN прячет вас за сложным адресом, звонок пойдёт через запасной канал.':'VPN прячет вас за сложным адресом: напрямую с другом соединиться, скорее всего, не получится. Нужен запасной канал связи.';k=relOk?'warn':'bad'}
         else if(net.kind==='moving'){v='Адрес выхода у VPN меняется между серверами связи. Выберите в VPN один сервер вместо автовыбора.';k='warn'}
         else if(net.kind==='err'){v='Проверить связь не получилось.';k='warn'}
+        else if(micOk==='quiet'){v='Со связью всё в порядке, но голоса не было слышно. Нажмите «Проверить связь» ещё раз и сразу скажите что-нибудь.';k='warn'}
         else v='С вашей стороны всё в порядке. Если друг вас не слышит, проверьте то же самое у него.';
         SC.run=false;SC.verdict=v;SC.vk=k;fire();reveal('[data-a="chkx"]','end');
         /* если всё хорошо, результат сам убирается через несколько секунд; если нет, остаётся, пока его не скроют */
@@ -7472,7 +7538,7 @@ var STN=/*STN*/[
 
   /* вкусы шайбы: список в профиле, закрытые серые; это просто оформление, пакетики не сбрасываются */
   function buildFlav(){
-    var g=$('pFlav'),cur=Fac.cur(),list=FLAVORS.slice();
+    var g=$('pFlav'),cur=Fac.cur(),list=FLAVORS.filter(function(f){return !f.my});
     list.sort(function(a,b){var ac=cur&&a.fac===cur.id?0:1,bc=cur&&b.fac===cur.id?0:1;return ac-bc});
     g.innerHTML='';var nf=0;
     list.forEach(function(f){
@@ -7487,7 +7553,94 @@ var STN=/*STN*/[
       if(open)nf++;
       g.appendChild(b);
     });
+    /* свои шайбы: четыре места, занятые выглядят как обычные вкусы с карандашом, пустые с плюсиком */
+    var hd=document.createElement('div');hd.className='pfh';hd.textContent='Свои шайбы';g.appendChild(hd);
+    for(var q=1;q<=MYMAX;q++)(function(id){
+      var f=FBY(id),b=document.createElement('button');b.type='button';
+      if(f){
+        b.className='pfi my'+(Tin.flavor().id===id?' cur':'');
+        b.innerHTML='<span class="pfc"><i style="background:'+flavGrad(f.fa,f.fb)+';box-shadow:0 0 0 3px '+f.rim+'"></i><span class="pfeb" role="button" tabindex="0" aria-label="Изменить шайбу">'+MYIC.pen+'</span></span><span class="pfn"></span><em>Своя шайба</em>';
+        b.querySelector('.pfn').textContent=f.n;
+        b.addEventListener('click',function(e){
+          if(e.target.closest&&e.target.closest('.pfeb')){openFlavEd(id);return}
+          Tin.setFlavor(id);buildFlav();refreshOff();
+        });
+        b.querySelector('.pfeb').addEventListener('keydown',function(e){if(e.key==='Enter'||e.key===' '){e.preventDefault();e.stopPropagation();openFlavEd(id)}});
+      }else{
+        b.className='pfi pfadd';b.setAttribute('aria-label','Создать свою шайбу');
+        b.innerHTML='<span class="pfc"><i>'+MYIC.plus+'</i></span><span class="pfn">Создать свою шайбу</span><em>&nbsp;</em>';
+        b.addEventListener('click',function(){openFlavEd(id)});
+      }
+      g.appendChild(b);
+    })('my'+q);
     $('pFlavCnt').textContent=nf+' из '+list.length;
+  }
+  var MYIC={
+    plus:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="M12 5v14"/></svg>',
+    pen:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21.174 6.812a1 1 0 0 0-3.986-3.987L3.842 16.174a2 2 0 0 0-.5.83l-1.321 4.352a.5.5 0 0 0 .623.622l4.353-1.32a2 2 0 0 0 .83-.497z"/><path d="m15 5 4 4"/></svg>',
+    back:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg>'
+  };
+  function flavGrad(fa,fb){return 'radial-gradient(120% 120% at 28% 12%,'+fa+' 0%,'+mix(fa,fb,.5)+' 45%,'+fb+' 100%)'}
+  /* редактор своей шайбы: открывается внутри списка вкусов, список на это время прячется */
+  var myEd=null,MYDEF=[['#ffe08a','#d6336c','#f2b84b'],['#b8fff6','#0a5f9a','#1ab4d3'],['#e6c8ff','#8a2bd0','#bd77f8'],['#d8f06a','#2e7a1e','#8fbf3a']];
+  function closeFlavEd(){
+    var ed=$('pFlavEd');if(!ed)return;
+    ed.classList.remove('on');ed.innerHTML='';$('pFlav').style.display='';myEd=null;
+  }
+  function openFlavEd(id){
+    var f=FBY(id),ed=$('pFlavEd'),d=MYDEF[(parseInt(id.slice(2),10)-1)%4];
+    flavTipHide();
+    myEd={id:id,isNew:!f,fa:f?f.fa:d[0],fb:f?f.fb:d[1],rim:f?f.rim:d[2],delAsk:0};
+    var rows=[['fa','Первый цвет градиента'],['fb','Второй цвет градиента'],['rim','Цвет ободка']];
+    ed.innerHTML='<div class="pfe-top"><button type="button" class="pfe-back" id="peBack" aria-label="Назад">'+MYIC.back+'</button><b>'+(f?'Моя шайба':'Новая шайба')+'</b></div>'
+      +'<div class="pfe-pv"><span class="pfe-ball" id="peBall"></span><span class="pfe-pn" id="peName"></span></div>'
+      +'<label class="pfe-l" for="peN">Название вкуса</label><input class="pfe-in" id="peN" type="text" maxlength="22" autocomplete="off" spellcheck="false" placeholder="Например, Клубничный взрыв">'
+      +rows.map(function(r){return '<div class="pfe-row"><span>'+r[1]+'</span><span class="pfe-cc"><input class="pfe-in pfe-hex" id="peH_'+r[0]+'" type="text" maxlength="7" autocomplete="off" spellcheck="false" aria-label="'+r[1]+'"><input class="pfe-col" id="peC_'+r[0]+'" type="color" aria-label="'+r[1]+'"></span></div>'}).join('')
+      +'<div class="pfe-msg" id="peMsg"></div>'
+      +'<div class="pfe-btns"><button type="button" class="pcb" id="peSave">Сохранить</button><button type="button" class="pcb ghost" id="peCancel">Отмена</button>'+(f?'<button type="button" class="pcb dng" id="peDel">Удалить</button>':'')+'</div>';
+    var nIn=$('peN');nIn.value=f?f.n:'';
+    function upd(){
+      var b=$('peBall');b.style.background=flavGrad(myEd.fa,myEd.fb);b.style.boxShadow='0 0 0 5px '+myEd.rim;
+      $('peName').textContent=nIn.value.trim()||'Название вкуса';
+    }
+    rows.forEach(function(r){
+      var k=r[0],nat=$('peC_'+k),hex=$('peH_'+k);
+      nat.value=myEd[k];hex.value=myEd[k].toUpperCase();
+      nat.addEventListener('input',function(){myEd[k]=nat.value.toLowerCase();hex.value=myEd[k].toUpperCase();upd()});
+      hex.addEventListener('input',function(){var v=hex.value.trim();if(v.charAt(0)!=='#')v='#'+v;if(myHexOk(v)){myEd[k]=v.toLowerCase();nat.value=myEd[k];upd()}});
+      hex.addEventListener('blur',function(){hex.value=myEd[k].toUpperCase()});
+    });
+    nIn.addEventListener('input',function(){$('peMsg').textContent='';upd()});
+    function save(){
+      var n=nIn.value.replace(/[<>&"]/g,'').replace(/\s+/g,' ').trim();
+      if(!n){$('peMsg').textContent='Введите название вкуса';nIn.focus();return}
+      var o=FBY(myEd.id);
+      if(!o){o={id:myEd.id,my:true};FLAVORS.push(o)}
+      o.n=n.slice(0,22);o.fa=myEd.fa;o.fb=myEd.fb;o.rim=myEd.rim;delete o.fm;
+      mySave();
+      if(Tin.flavor().id===o.id){Tin.setFlavor(o.id);refreshOff()}
+      closeFlavEd();buildFlav();
+    }
+    $('peSave').addEventListener('click',save);
+    $('peCancel').addEventListener('click',closeFlavEd);
+    $('peBack').addEventListener('click',closeFlavEd);
+    nIn.addEventListener('keydown',function(e){if(e.key==='Enter'){e.preventDefault();save()}else if(e.key==='Escape'){e.stopPropagation();closeFlavEd()}});
+    if(f){
+      var del=$('peDel'),tm=0;
+      del.addEventListener('click',function(){
+        if(!myEd.delAsk){myEd.delAsk=1;del.textContent='Точно удалить?';tm=setTimeout(function(){if(myEd){myEd.delAsk=0;del.textContent='Удалить'}},3000);return}
+        clearTimeout(tm);
+        var was=Tin.flavor().id===f.id,i=FLAVORS.indexOf(f);
+        if(i>=0)FLAVORS.splice(i,1);
+        mySave();
+        if(was){var F=Fac.cur(),id0=(F&&F.fl&&F.fl[0])||FLAVORS[0].id;Tin.setFlavor(id0);refreshOff()}
+        closeFlavEd();buildFlav();
+      });
+    }
+    upd();
+    $('pFlav').style.display='none';ed.classList.add('on');
+    try{ed.scrollIntoView({block:'nearest',behavior:'smooth'})}catch(e){}
+    if(!f)nIn.focus();
   }
   /* всплывашка у закрытого вкуса: что сделать, чтобы открыть */
   function flavTip(el,f){
@@ -7516,7 +7669,7 @@ var STN=/*STN*/[
     function show(t){
       var i;for(i=0;i<ts.length;i++)ts[i].classList.toggle('on',ts[i].getAttribute('data-t')===t);
       $('pPanelRew').classList.toggle('open',t==='rew');$('pPanelFlav').classList.toggle('open',t==='flav');
-      flavTipHide();
+      flavTipHide();if(t!=='flav')closeFlavEd();
       if(t)setTimeout(function(){try{$(PN[t]).scrollIntoView({block:'nearest',behavior:'smooth'})}catch(e){}},30);
     }
     for(var i=0;i<ts.length;i++)(function(b){b.addEventListener('click',function(){show(b.classList.contains('on')?'':b.getAttribute('data-t'))})})(ts[i]);
@@ -8238,7 +8391,7 @@ var STN=/*STN*/[
   Ex.check(false);
 
   /* ───── обновление программы ───── */
-  var U={cur:'2.61',build:0,configured:true,st:'idle',ver:'',msg:'',silent:false,ph:'dl',t0:0,got:0,tot:0,est:0};
+  var U={cur:'2.62',build:0,configured:true,st:'idle',ver:'',msg:'',silent:false,ph:'dl',t0:0,got:0,tot:0,est:0};
   /* полоса хода обновления: скачивание 0–40 %, сборка 40–95 %, установка 100 % */
   function mb(n){var v=n/1e6;return (v>=10?String(Math.round(v)):v.toFixed(1)).replace('.',',')}
   function secTxt(n){n=Math.max(1,Math.round(n));return n>=90?('около '+Math.round(n/60)+' мин'):('около '+n+' сек')}
@@ -9088,10 +9241,10 @@ var STN=/*STN*/[
         /* две строки по центру по высоте, между подписью и названием свободный зазор (звуковой дорожки под названием больше нет) */
         cap(c,cp,tx,H*.385,H,mw);
         PL.txt(m,c,ln,MF(H),r.on?'#f4f4f6':'#b9bac4',tx,H*.745,mw);
-        /* кнопки: квадратные скруглённые плитки того же размера и с тем же скруглением, что у обложки */
+        /* кнопки: такая же подложка, как у значка ресурса в плашке обмена: светлая заливка без обводки, скругление .28 */
         function btn(x,drawIcon){
           var bx=x+g.bs/2;
-          SQP(c,x+.5,cy-g.bs/2+.5,g.bs-1,g.bs-1);c.fillStyle='rgba(255,255,255,.1)';c.fill();c.lineWidth=1;c.strokeStyle='rgba(255,255,255,.2)';c.stroke();
+          c.fillStyle='rgba(255,255,255,.09)';PL.rr(c,x,cy-g.bs/2,g.bs,g.bs,g.bs*.28);c.fill();
           drawIcon(bx,cy);
         }
         btn(g.mx,function(bx,by){glyph(c,W,H,{main:[IC.snd],wave:[IC.sndOn],shift:5.5,p:r.rm?1:0,sz:g.bs*.62,cx:bx,cy:by})});
@@ -9145,7 +9298,8 @@ var STN=/*STN*/[
       snd:'M11 4.702a.705.705 0 0 0-1.203-.498L6.413 7.587A1.4 1.4 0 0 1 5.416 8H3a1 1 0 0 0-1 1v6a1 1 0 0 0 1 1h2.416a1.4 1.4 0 0 1 .997.413l3.383 3.384A.705.705 0 0 0 11 19.298z',
       sndOn:'M16 9a5 5 0 0 1 0 6M19.364 18.364a9 9 0 0 0 0-12.728',
       bell:'M10.268 21a2 2 0 0 0 3.464 0M3.262 15.326A1 1 0 0 0 4 17h16a1 1 0 0 0 .74-1.673C19.41 13.956 18 12.499 18 8A6 6 0 0 0 6 8c0 4.499-1.411 5.956-2.738 7.326',
-      chat:'M22 17a2 2 0 0 1-2 2H6.828a2 2 0 0 0-1.414.586l-2.202 2.202A.71.71 0 0 1 2 21.286V5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2z'
+      chat:'M16 10a2 2 0 0 1-2 2H6.828a2 2 0 0 0-1.414.586l-2.202 2.202A.71.71 0 0 1 2 14.286V4a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z',
+      chat2:'M20 9a2 2 0 0 1 2 2v10.286a.71.71 0 0 1-1.212.502l-2.202-2.202A2 2 0 0 0 17.172 19H10a2 2 0 0 1-2-2v-1'
     };
     /* Значок строго по центру плашки. Выключенное состояние: волны гаснут, динамик плавно уезжает в центр,
        поверх рисуется красная черта, а вокруг неё в значке вырезается прозрачный зазор (никакой тёмной обводки). */
@@ -9185,7 +9339,7 @@ var STN=/*STN*/[
     D.support={n:'Чат поддержки',fixed:38,auto:function(){return 38},anim:function(){return false},key:function(){var u=0;try{u=Chat.unread()>0?1:0}catch(e){}return 'u'+u},
       draw:function(c,W,H){
         var u=0;try{u=Chat.unread()>0?1:0}catch(e){}
-        iconPlate(c,W,H,{main:[IC.chat],col:u?[255,255,255]:null,p:0});
+        iconPlate(c,W,H,{main:[IC.chat,IC.chat2],col:u?[255,255,255]:null,p:0});
         if(u){c.fillStyle='#ff3b30';c.beginPath();c.arc(W/2+H*.3,H/2-H*.26,H*.1,0,Math.PI*2);c.fill()}
       }};
 
@@ -10508,7 +10662,7 @@ var STN=/*STN*/[
       setTimeout(step,900);setInterval(step,10500);
     }
     else if(demo.indexOf('upd')===0){
-      U.cur='2.60';U.ver='2.61';U.configured=(demo!=='updunconf');
+      U.cur='2.61';U.ver='2.62';U.configured=(demo!=='updunconf');
       if(demo==='updavailon'){ui='starting';api.onStatus(base)}
       if(demo==='updnone'){U.st='none'}
       else if(demo==='updavail'||demo==='updavailon'){U.st='avail'}
