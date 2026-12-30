@@ -2020,7 +2020,7 @@ html.hud #cap,html.hud #sub{translate:43px 0}
         <button class="drow" id="drSch"><span class="dri"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 2v3"/><path d="M17 15.5v1.7l1 .625"/><path d="M21 8.936V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h3.935"/><path d="M3 9h9.873"/><path d="M8 2v3"/><circle cx="17" cy="17" r="5"/></svg></span><span class="drt"><b>Клановые активности</b><em>Расписание клановых войн</em></span><i class="chv"></i></button>
         <button class="drow" id="drIco"><span class="dri"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22a1 1 0 0 1 0-20 10 9 0 0 1 10 9 5 5 0 0 1-5 5h-2.25a1.75 1.75 0 0 0-1.4 2.8l.3.4a1.75 1.75 0 0 1-1.4 2.8z"/><circle cx="13.5" cy="6.5" r=".5" fill="currentColor"/><circle cx="17.5" cy="10.5" r=".5" fill="currentColor"/><circle cx="6.5" cy="12.5" r=".5" fill="currentColor"/><circle cx="8.5" cy="7.5" r=".5" fill="currentColor"/></svg></span><span class="drt"><b>Оформление</b><em id="drIcoV"></em></span><i class="chv"></i></button>
         <button class="drow" id="drTb"><span class="dri"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="8" width="19" height="8" rx="2.5"/><path d="M6.5 12h4M14 12h.01M17.5 12h.01"/></svg></span><span class="drt"><b>Панель Touch Bar</b><em>Расставить кнопки по-своему</em></span><i class="chv"></i></button>
-        <div class="mver" id="ver">v2.65</div>
+        <div class="mver" id="ver">v2.66</div>
       </div>
       <div class="dpage ps5" id="dPs5">
       <div class="seg">
@@ -8488,7 +8488,7 @@ var STN=/*STN*/[
   Ex.check(false);
 
   /* ───── обновление программы ───── */
-  var U={cur:'2.65',build:0,configured:true,st:'idle',ver:'',msg:'',silent:false,ph:'dl',t0:0,got:0,tot:0,est:0};
+  var U={cur:'2.66',build:0,configured:true,st:'idle',ver:'',msg:'',silent:false,ph:'dl',t0:0,got:0,tot:0,est:0};
   /* полоса хода обновления: скачивание 0–40 %, сборка 40–95 %, установка 100 % */
   function mb(n){var v=n/1e6;return (v>=10?String(Math.round(v)):v.toFixed(1)).replace('.',',')}
   function secTxt(n){n=Math.max(1,Math.round(n));return n>=90?('около '+Math.round(n/60)+' мин'):('около '+n+' сек')}
@@ -10761,7 +10761,7 @@ var STN=/*STN*/[
       setTimeout(step,900);setInterval(step,10500);
     }
     else if(demo.indexOf('upd')===0){
-      U.cur='2.64';U.ver='2.65';U.configured=(demo!=='updunconf');
+      U.cur='2.65';U.ver='2.66';U.configured=(demo!=='updunconf');
       if(demo==='updavailon'){ui='starting';api.onStatus(base)}
       if(demo==='updnone'){U.st='none'}
       else if(demo==='updavail'||demo==='updavailon'){U.st='avail'}
