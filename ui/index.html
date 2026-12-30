@@ -386,7 +386,7 @@ html.noanim .rdbtn .rdmq.long i,html.noanim .rdbtn .rdsb.long i{animation:none!i
 .rdbtn.on .rdw{opacity:1}
 .rdbtn.on{width:68px;margin-left:-34px}
 .rdbtn.on.host{width:94px;margin-left:-47px}
-.rdbtn .rdh{position:absolute;left:64px;top:3px;width:18px;height:18px;border-radius:var(--sq);background:url(serega.jpg) center/cover no-repeat;box-shadow:0 0 0 2px #0b0b10;transition:opacity .2s,left .5s var(--e),top .5s var(--e),width .5s var(--e),height .5s var(--e)}
+.rdbtn .rdh{position:absolute;z-index:1;left:64px;top:3px;width:18px;height:18px;border-radius:var(--sq);background:url(serega.jpg) center/cover no-repeat;box-shadow:0 0 0 2px #0b0b10;transition:opacity .2s,left .5s var(--e),top .5s var(--e),width .5s var(--e),height .5s var(--e)}
 .rdbtn .rdh::after{content:"";position:absolute;inset:-2px;border-radius:var(--sq);border:1.5px solid var(--fcl,var(--acc));opacity:var(--lv,0);transition:opacity .06s linear}
 .rdbtn.on.host .rdh{opacity:1}
 .rdbtn .rdx{position:absolute;left:80px;top:12.5px;width:124px;height:42px;display:flex;flex-direction:column;transform:translateY(4px);transition:opacity .14s ease,transform .14s ease}
@@ -2020,7 +2020,7 @@ html.hud #cap,html.hud #sub{translate:43px 0}
         <button class="drow" id="drSch"><span class="dri"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 2v3"/><path d="M17 15.5v1.7l1 .625"/><path d="M21 8.936V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h3.935"/><path d="M3 9h9.873"/><path d="M8 2v3"/><circle cx="17" cy="17" r="5"/></svg></span><span class="drt"><b>Клановые активности</b><em>Расписание клановых войн</em></span><i class="chv"></i></button>
         <button class="drow" id="drIco"><span class="dri"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22a1 1 0 0 1 0-20 10 9 0 0 1 10 9 5 5 0 0 1-5 5h-2.25a1.75 1.75 0 0 0-1.4 2.8l.3.4a1.75 1.75 0 0 1-1.4 2.8z"/><circle cx="13.5" cy="6.5" r=".5" fill="currentColor"/><circle cx="17.5" cy="10.5" r=".5" fill="currentColor"/><circle cx="6.5" cy="12.5" r=".5" fill="currentColor"/><circle cx="8.5" cy="7.5" r=".5" fill="currentColor"/></svg></span><span class="drt"><b>Оформление</b><em id="drIcoV"></em></span><i class="chv"></i></button>
         <button class="drow" id="drTb"><span class="dri"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="8" width="19" height="8" rx="2.5"/><path d="M6.5 12h4M14 12h.01M17.5 12h.01"/></svg></span><span class="drt"><b>Панель Touch Bar</b><em>Расставить кнопки по-своему</em></span><i class="chv"></i></button>
-        <div class="mver" id="ver">v2.64</div>
+        <div class="mver" id="ver">v2.65</div>
       </div>
       <div class="dpage ps5" id="dPs5">
       <div class="seg">
@@ -6097,7 +6097,7 @@ var STN=/*STN*/[
   /* ───── связь отряда: общий эфир (радио и кенты) и голосовой звонок. Всё идёт через закрытый канал Supabase Realtime: party:<номер отряда> ───── */
   var Net=(function(){
     var CFG=Acc.cfg||{},ws=null,sess=0,pid='',lead=false,joined=false,status='off',why='',ref=0,hbT=0,rcT=0,tkT=0,lastRx=0,tries=0,lat=0,rtts=[],lastK=null,gotSt=false,sendT=0,cbs=[],leaderId='',cnt=0,stSeq=0,
-        calling={},pend={},retr={},pmute={},call={on:false,starting:false,mute:false,stream:null,peers:{},err:'',fix:false,solo:false,listen:false},micWait=false,kmSnap=null,vkey='',soloOff=false,soloOk=false,
+        calling={},pend={},retr={},rc={},miss={},pmute={},call={on:false,starting:false,mute:false,stream:null,peers:{},err:'',fix:false,solo:false,listen:false},micWait=false,kmSnap=null,vkey='',soloOff=false,soloOk=false,
         micAsk=null,TST={on:false,wait:false,stream:null,tm:0,err:'',fix:false},LV={ctx:null,an:null,buf:null,src:null,key:null,sm:0,heard:0,t0:0},SC={run:false,steps:[],verdict:'',vk:''},lvIdle=false;
     var STUN=[{urls:'stun:stun.l.google.com:19302'},{urls:'stun:stun1.l.google.com:19302'}],ICE={iceServers:STUN.slice()},RLY={n:0,at:0,busy:false,cbs:[],err:''};
     try{soloOk=LS.getItem('lupik.solo.mic')==='1'}catch(e){}
@@ -6141,9 +6141,9 @@ var STN=/*STN*/[
           tx('phx_join',{config:{broadcast:{self:false,ack:false},presence:{key:''},postgres_changes:[],private:true},access_token:tk});
           lastRx=Date.now();
           hbT=setInterval(function(){
-            if(Date.now()-lastRx>75000){try{w.close()}catch(e){}return}
+            if(Date.now()-lastRx>32000){try{w.close()}catch(e){}return}
             tx('heartbeat',{},'phoenix');
-          },25000);
+          },10000);
           tkT=setInterval(function(){token().then(function(t2){if(t2&&joined)tx('access_token',{access_token:t2})})},20*60000);
         };
         w.onmessage=function(e){if(my!==sess)return;lastRx=Date.now();var m=null;try{m=JSON.parse(e.data)}catch(x){return}onFrame(m)};
@@ -6151,6 +6151,14 @@ var STN=/*STN*/[
         w.onerror=function(){};
       });
     }
+    /* сеть вернулась или окно снова на виду: если связи с отрядом нет, не ждём паузу, подключаемся сразу */
+    function nudge(){
+      if(!pid||!me())return;
+      if(ws&&(ws.readyState===0||(ws.readyState===1&&joined)))return;
+      tries=0;clearTimeout(rcT);open();
+    }
+    window.addEventListener('online',function(){setTimeout(nudge,300)});
+    document.addEventListener('visibilitychange',function(){if(!document.hidden)nudge()});
     function onFrame(m){
       var ev=m.event,pl=m.payload||{};
       if(ev==='phx_reply'&&m.topic===top()){
@@ -6209,7 +6217,7 @@ var STN=/*STN*/[
     function mkPeer(id,offerer,relay){
       closePeer(id);
       relay=!!(relay&&RLY.n);
-      var pc=new RTCPeerConnection(relay?{iceServers:ICE.iceServers,iceTransportPolicy:'relay'}:ICE),P={id:id,relay:relay,pc:pc,st:'conn',rtt:0,loss:0,lvl:0,qIce:(pend[id]||[]).slice(),rd:false,audio:null,at:Date.now(),offerer:offerer};
+      var pc=new RTCPeerConnection(relay?{iceServers:ICE.iceServers,iceTransportPolicy:'relay'}:ICE),P={id:id,relay:relay,pc:pc,st:'conn',rtt:0,loss:0,lvl:0,qIce:(pend[id]||[]).slice(),rd:false,audio:null,at:Date.now(),bad:Date.now(),was:false,offerer:offerer};
       delete pend[id];
       call.peers[id]=P;
       if(call.stream)call.stream.getTracks().forEach(function(t){pc.addTrack(t,call.stream)});
@@ -6220,13 +6228,13 @@ var STN=/*STN*/[
         if(e.track&&e.track.kind==='video'){P.vstream=(e.streams&&e.streams[0])||new MediaStream([e.track]);fire();return}
         var a=P.audio||(P.audio=new Audio()),pr;
         a.autoplay=true;a.muted=!!pmute[id];a.srcObject=(e.streams&&e.streams[0])||new MediaStream([e.track]);
-        try{pr=a.play();if(pr&&pr.catch)pr.catch(function(){})}catch(x){}
+        try{pr=a.play();if(pr&&pr.catch)pr.catch(function(){})}catch(x){}      /* если не запустился, его подхватит stats() */
       };
       pc.onconnectionstatechange=function(){
         var s=pc.connectionState;
-        if(s==='connected')P.st='ok';
-        else if(s==='failed')P.st='fail';
-        else if(s==='disconnected'||s==='connecting'||s==='new')P.st='conn';
+        if(s==='connected'){P.st='ok';P.bad=0;P.was=true;delete rc[id];delete miss[id]}
+        else if(s==='failed'){P.st='fail';if(!P.bad)P.bad=Date.now()}
+        else if(s==='disconnected'||s==='connecting'||s==='new'){P.st='conn';if(!P.bad)P.bad=Date.now()}
         fire();
       };
       return P;
@@ -6243,7 +6251,7 @@ var STN=/*STN*/[
       else if(t==='ci'){calling[from]=Date.now();if(call.on){ex=call.peers[from];if(!(ex&&!ex.offerer))offerTo(from);if(vid.on)bc({t:'cv',to:from,v:1})}fire()}
       else if(t==='cs'){var nw=!calling[from],pv;calling[from]=Date.now();if(d.v!==undefined){pv=!!d.v;if(!!vid.peer[from]!==pv){vid.peer[from]=pv;nw=true}}if(nw)fire()}
       else if(t==='cv'){vid.peer[from]=!!d.v;fire()}
-      else if(t==='cl'){delete calling[from];closePeer(from);delete pend[from];delete vid.peer[from];fire()}
+      else if(t==='cl'){delete calling[from];closePeer(from);delete pend[from];delete vid.peer[from];delete rc[from];delete miss[from];fire()}
       else if(t==='of'){
         if(!call.on||!d.d)return;
         calling[from]=Date.now();
@@ -6327,12 +6335,24 @@ var STN=/*STN*/[
         RLY.busy=false;var c=RLY.cbs;RLY.cbs=[];c.forEach(function(f){try{f()}catch(e){}});fire();
       });
     }
+    /* систему иногда отбирает микрофон (другая программа, сон, обновление разрешений): поток обрывается, а в звонке всё выглядит как раньше.
+       Заходим в звонок заново, один раз в 20 секунд; если не получилось, говорим об этом */
+    var micRe=0;
+    function micWatch(st){
+      try{st.getAudioTracks().forEach(function(t){t.onended=function(){
+        if(!call.on||call.stream!==st||call.listen||call.solo)return;
+        if(Date.now()-micRe<20000){call.err='Микрофон отключился. Нажмите «Включить звонок снова».';call.fix=false;call.listen=true;fire();return}
+        micRe=Date.now();
+        callLeave(true);
+        setTimeout(function(){if(pid&&joined&&!call.on&&!call.starting)callJoin()},400);
+      }})}catch(e){}
+    }
     function gum(){
       if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia||typeof RTCPeerConnection!=='function'){if(call.solo)soloOff=true;call.starting=false;kmSnap=null;call.err='В этом окне звонки недоступны.';call.fix=false;fire();return}
       navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true,autoGainControl:true,channelCount:1},video:false}).then(function(st){
         if(!call.starting||(!pid&&!call.solo)){st.getTracks().forEach(function(t){t.stop()});call.starting=false;call.solo=false;kmSnap=null;fire();return}
         call.stream=st;call.on=true;call.starting=false;call.err='';
-        applyMute();
+        applyMute();micWatch(st);
         if(call.solo){soloOk=true;try{LS.setItem('lupik.solo.mic','1')}catch(e){}}else loadIce(function(){if(call.on&&!call.solo)bc({t:'cj'})});
         fire();
       }).catch(function(e){
@@ -6495,9 +6515,10 @@ var STN=/*STN*/[
             if(!list){st('net','Связь через ваш интернет','bad','Не удалось проверить');net.kind='err';res();return}
             sr=list.filter(function(c){return c.typ==='srflx'});
             if(!sr.length){st('net','Связь через ваш интернет','bad','Ответа от внешнего сервера нет: через ваш VPN не проходит UDP');net.kind='none';res();return}
-            sr.forEach(function(c){ips[c.ip]=1;(byBase[c.rport]=byBase[c.rport]||{})[c.ip+':'+c.port]=1});
+            /* адреса считаем отдельно для IPv4 и IPv6: два разных семейства у одного интернета — это не «прыгающий» адрес */
+            sr.forEach(function(c){var fam=String(c.ip).indexOf(':')>=0?'6':'4';(ips[fam]=ips[fam]||{})[c.ip]=1;(byBase[c.rport+'/'+fam]=byBase[c.rport+'/'+fam]||{})[c.ip+':'+c.port]=1});
             for(k in byBase)if(Object.keys(byBase[k]).length>1)sym=true;
-            for(k in ips)ni++;
+            for(k in ips)ni=Math.max(ni,Object.keys(ips[k]).length);
             if(ni>1){st('net','Связь через ваш интернет','warn','Адрес выхода у VPN разный для разных серверов');net.kind='moving'}
             else if(sym){st('net','Связь через ваш интернет','warn','Адрес выхода сложный (меняется на каждое соединение)');net.kind='sym'}
             else{st('net','Связь через ваш интернет','ok','Внешний адрес виден, прямая связь возможна');net.kind='ok'}
@@ -6509,7 +6530,7 @@ var STN=/*STN*/[
       var relRes=null;
       function stepRel(){
         return new Promise(function(res){
-          var need=(net.kind==='none'||net.kind==='sym');
+          var need=(net.kind==='none'||net.kind==='sym'||net.kind==='moving');
           if(need)st('rel','Запасной канал связи','run','Проверяю…');
           loadIce(function(){
             var tu=(ICE.iceServers||[]).filter(function(x){return /^turns?:/.test(String(Array.isArray(x.urls)?x.urls[0]:x.urls))});
@@ -6529,7 +6550,7 @@ var STN=/*STN*/[
         if(micOk===false){v='Микрофон ничего не передаёт. Проверьте разрешение в системных настройках и выбор микрофона.';k='bad'}
         else if(net.kind==='none'){v=relOk?'Прямая связь через ваш VPN закрыта, но звонок пойдёт через запасной канал.':'Через ваш VPN звонки напрямую не проходят (закрыт UDP). Нужен запасной канал связи.';k=relOk?'warn':'bad'}
         else if(net.kind==='sym'){v=relOk?'VPN прячет вас за сложным адресом, звонок пойдёт через запасной канал.':'VPN прячет вас за сложным адресом: напрямую с другом соединиться, скорее всего, не получится. Нужен запасной канал связи.';k=relOk?'warn':'bad'}
-        else if(net.kind==='moving'){v='Адрес выхода у VPN меняется между серверами связи. Выберите в VPN один сервер вместо автовыбора.';k='warn'}
+        else if(net.kind==='moving'){v=relOk?'Адрес выхода у VPN меняется между серверами связи, напрямую соединиться может не получиться, но звонок пойдёт через запасной канал. Лучше выберите в VPN один сервер вместо автовыбора.':'Адрес выхода у VPN меняется между серверами связи. Выберите в VPN один сервер вместо автовыбора.';k='warn'}
         else if(net.kind==='err'){v='Проверить связь не получилось.';k='warn'}
         else if(micOk==='quiet'){v='Со связью всё в порядке, но голоса не было слышно. Нажмите «Проверить связь» ещё раз и сразу скажите что-нибудь.';k='warn'}
         else v='С вашей стороны всё в порядке. Если друг вас не слышит, проверьте то же самое у него.';
@@ -6545,7 +6566,7 @@ var STN=/*STN*/[
       camOff(true);vid.peer={};
       if(call.stream)call.stream.getTracks().forEach(function(t){try{t.stop()}catch(e){}});
       if(call.listen){call.err='';call.fix=false}
-      call.stream=null;call.on=false;call.listen=false;call.starting=false;call.mute=false;call.solo=false;micWait=false;pend={};retr={};
+      call.stream=null;call.on=false;call.listen=false;call.starting=false;call.mute=false;call.solo=false;micWait=false;pend={};retr={};rc={};miss={};
       try{if(kmSnap){var ks=kmSnap;kmSnap=null;Comp.restoreMute(ks)}}catch(e){}
       if(!silent||joined)bc({t:'cl'});
       fire();
@@ -6618,10 +6639,38 @@ var STN=/*STN*/[
           if(lid&&rep.get){lc=rep.get(lid);if(lc&&lc.candidateType)P.via=lc.candidateType==='relay'?'relay':'direct'}
           P.lvl=lv;P.loss=(lost+rcv)?lost/(lost+rcv):0;
         }).catch(function(){});
-        /* долго не соединяется: «нет прямой связи», один раз пробуем заново */
-        if(P.st==='conn'&&Date.now()-P.at>15000)P.st='fail';
-        if(P.st==='fail'&&P.offerer&&!retr[id]&&Date.now()-P.at>15000){retr[id]=1;setTimeout(function(){if(call.on&&call.peers[id]&&call.peers[id].st==='fail')offerTo(id,true)},800)}
+        /* долго не соединяется или связь оборвалась: «нет прямой связи» */
+        if(P.st==='conn'&&P.bad&&Date.now()-P.bad>(P.was?7000:15000))P.st='fail';
+        /* голос собеседника не заиграл (окно не дало запустить звук): запускаем ещё раз */
+        try{if(P.audio&&P.audio.srcObject&&P.audio.paused){var pp=P.audio.play();if(pp&&pp.catch)pp.catch(function(){})}}catch(e){}
       });
+      heal();
+    }
+    /* Связь с человеком из звонка пропала или так и не поднялась: пробуем заново сами, пока он в звонке.
+       Паузы растут: 4, 8, 16, потом каждые 30 секунд. Раньше попытка была одна на весь отряд. */
+    function heal(){
+      var now=Date.now(),id,R,P,gap,rl;
+      if(!call.on||!joined)return;
+      for(id in calling){
+        if(id===me())continue;
+        P=call.peers[id];
+        if(P&&P.st==='ok'){delete miss[id];continue}
+        R=rc[id]||(rc[id]={n:0,at:0});
+        gap=Math.min(30000,4000*Math.pow(2,Math.min(R.n,3)));
+        if(now-R.at<gap)continue;
+        if(P){
+          if(P.st!=='fail')continue;
+          if(!P.offerer&&now-P.bad<12000)continue;      /* сначала даём шанс тому, кто звонил */
+          R.at=now;R.n++;
+          if(P.offerer){rl=P.was?(R.n%2===0):(R.n%2===1);offerTo(id,rl)}      /* рвалась после работы: сначала напрямую; не работала никогда: сначала запасной канал */
+          else{closePeer(id);bc({t:'cj',to:id})}
+        }else{
+          if(!miss[id])miss[id]=now;
+          if(now-miss[id]<6000)continue;                  /* человек только вошёл: обычное знакомство ещё идёт */
+          R.at=now;R.n++;bc({t:'cj',to:id});
+        }
+      }
+      for(id in miss)if(!calling[id])delete miss[id];
     }
     function qual(P){
       if(!P)return 'подключается…';
@@ -6994,8 +7043,8 @@ var STN=/*STN*/[
       });
     }
     /* ── раскладка: дерево делений. Окно делится на две части по вертикали или горизонтали, пока в каждой не останется по одному участнику.
-       Выбирается деление, при котором окошки ближе всего к своей «родной» форме (люди и вы: широкие, кенты: высокие). Пустых мест не бывает */
-    var WT={me:1.5,man:1,kent:.8},TA={me:1.35,man:1.35,kent:.55},GP=8;
+       Выбирается деление, при котором окошки ближе всего к своей «родной» форме (люди и вы: почти квадрат, кенты: высокие). Все окошки одной площади. Пустых мест не бывает */
+    var WT={me:1,man:1,kent:1},TA={me:1,man:1,kent:.55},GP=8;
     function lnAbs(v){return Math.abs(Math.log(v))}
     function plan(it,w,h){
       var n=it.length,cache={};
@@ -7004,7 +7053,7 @@ var STN=/*STN*/[
         var key=i+'|'+j+'|'+Math.round(w)+'|'+Math.round(h),c=cache[key],best,k,f,w1,h1,a,b,cost,t,sw;
         if(c)return c;
         if(i===j){
-          cost=lnAbs((w/Math.max(1,h))/(TA[it[i]]||1.35));
+          cost=Math.pow(lnAbs((w/Math.max(1,h))/(TA[it[i]]||1)),2);
           if(w<64||h<64)cost+=2.5;
           if(it[i]==='me'&&(h<118||w<170))cost+=3;
           return cache[key]={c:cost,r:[{x:0,y:0,w:w,h:h}]};
@@ -8439,7 +8488,7 @@ var STN=/*STN*/[
   Ex.check(false);
 
   /* ───── обновление программы ───── */
-  var U={cur:'2.64',build:0,configured:true,st:'idle',ver:'',msg:'',silent:false,ph:'dl',t0:0,got:0,tot:0,est:0};
+  var U={cur:'2.65',build:0,configured:true,st:'idle',ver:'',msg:'',silent:false,ph:'dl',t0:0,got:0,tot:0,est:0};
   /* полоса хода обновления: скачивание 0–40 %, сборка 40–95 %, установка 100 % */
   function mb(n){var v=n/1e6;return (v>=10?String(Math.round(v)):v.toFixed(1)).replace('.',',')}
   function secTxt(n){n=Math.max(1,Math.round(n));return n>=90?('около '+Math.round(n/60)+' мин'):('около '+n+' сек')}
@@ -10712,7 +10761,7 @@ var STN=/*STN*/[
       setTimeout(step,900);setInterval(step,10500);
     }
     else if(demo.indexOf('upd')===0){
-      U.cur='2.63';U.ver='2.64';U.configured=(demo!=='updunconf');
+      U.cur='2.64';U.ver='2.65';U.configured=(demo!=='updunconf');
       if(demo==='updavailon'){ui='starting';api.onStatus(base)}
       if(demo==='updnone'){U.st='none'}
       else if(demo==='updavail'||demo==='updavailon'){U.st='avail'}

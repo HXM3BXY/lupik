@@ -1746,6 +1746,13 @@ final class TBSliderView: NSView {
     }
 }
 
+// WebKit сам ставит на Touch Bar свою кнопку «пауза», когда на странице играет видео (например, видеозвонок).
+// Она закрывает панель ЛУПИК. Страница своей панели не даёт: пусть остаётся та, что собрана программой.
+final class LupikWebView: WKWebView {
+    @available(macOS 10.12.2, *)
+    override func makeTouchBar() -> NSTouchBar? { return nil }
+}
+
 final class LupikApp: NSObject, NSApplicationDelegate, NSWindowDelegate, WKScriptMessageHandler, WKUIDelegate, UNUserNotificationCenterDelegate, NSTouchBarDelegate {
 
     private var window: NSWindow!
@@ -1877,7 +1884,7 @@ final class LupikApp: NSObject, NSApplicationDelegate, NSWindowDelegate, WKScrip
         if pref.responds(to: NSSelectorFromString("_setMediaCaptureRequiresSecureConnection:")) {
             pref.setValue(false, forKey: "mediaCaptureRequiresSecureConnection")
         }
-        web = WKWebView(frame: NSRect(x: 0, y: 0, width: 440, height: 720), configuration: conf)
+        web = LupikWebView(frame: NSRect(x: 0, y: 0, width: 440, height: 720), configuration: conf)
         web.autoresizingMask = [.width, .height]
         web.uiDelegate = self
 
