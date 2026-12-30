@@ -965,6 +965,8 @@ span.qi>span.tip .st,span.qi>span.tip .st.fr{color:#ffffff}
 .nlist{margin-top:6px;max-height:212px;overflow-y:auto;display:flex;flex-direction:column;gap:6px;padding:1px 0}
 .nit{display:flex;gap:10px;align-items:flex-start;padding:8px 8px;border-radius:var(--r-md);flex:none;border:1px solid transparent}
 .nit.new{background:var(--chb);border-color:var(--card-line)}
+.nit.go{cursor:pointer;outline:0}
+.nit.go:hover,.nit.go:focus-visible{background:var(--hover-soft)}
 .nit .ni{width:26px;height:26px;border-radius:var(--r-sm);background:var(--hover-soft);color:var(--acc);display:flex;align-items:center;justify-content:center;flex:none}
 .nit .ni svg{width:15px;height:15px}
 .nit .nb{flex:1;min-width:0}
@@ -2018,7 +2020,7 @@ html.hud #cap,html.hud #sub{translate:43px 0}
         <button class="drow" id="drSch"><span class="dri"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 2v3"/><path d="M17 15.5v1.7l1 .625"/><path d="M21 8.936V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h3.935"/><path d="M3 9h9.873"/><path d="M8 2v3"/><circle cx="17" cy="17" r="5"/></svg></span><span class="drt"><b>Клановые активности</b><em>Расписание клановых войн</em></span><i class="chv"></i></button>
         <button class="drow" id="drIco"><span class="dri"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22a1 1 0 0 1 0-20 10 9 0 0 1 10 9 5 5 0 0 1-5 5h-2.25a1.75 1.75 0 0 0-1.4 2.8l.3.4a1.75 1.75 0 0 1-1.4 2.8z"/><circle cx="13.5" cy="6.5" r=".5" fill="currentColor"/><circle cx="17.5" cy="10.5" r=".5" fill="currentColor"/><circle cx="6.5" cy="12.5" r=".5" fill="currentColor"/><circle cx="8.5" cy="7.5" r=".5" fill="currentColor"/></svg></span><span class="drt"><b>Оформление</b><em id="drIcoV"></em></span><i class="chv"></i></button>
         <button class="drow" id="drTb"><span class="dri"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="8" width="19" height="8" rx="2.5"/><path d="M6.5 12h4M14 12h.01M17.5 12h.01"/></svg></span><span class="drt"><b>Панель Touch Bar</b><em>Расставить кнопки по-своему</em></span><i class="chv"></i></button>
-        <div class="mver" id="ver">v2.62</div>
+        <div class="mver" id="ver">v2.64</div>
       </div>
       <div class="dpage ps5" id="dPs5">
       <div class="seg">
@@ -5364,7 +5366,7 @@ var STN=/*STN*/[
           prevLead=D.party.leader;
         }else prevLead='';
         pushProfile();
-        loadAv(D.friends.map(function(f){return f.id}).concat(D.party?D.party.members.map(function(m){return m.id}):[]));
+        loadAv(D.friends.map(function(f){return f.id}).concat(D.inReq.map(function(f){return f.id}),D.outReq.map(function(f){return f.id}),D.party?D.party.members.map(function(m){return m.id}):[]));
         fire();
       });
     }
@@ -6095,7 +6097,7 @@ var STN=/*STN*/[
   /* ───── связь отряда: общий эфир (радио и кенты) и голосовой звонок. Всё идёт через закрытый канал Supabase Realtime: party:<номер отряда> ───── */
   var Net=(function(){
     var CFG=Acc.cfg||{},ws=null,sess=0,pid='',lead=false,joined=false,status='off',why='',ref=0,hbT=0,rcT=0,tkT=0,lastRx=0,tries=0,lat=0,rtts=[],lastK=null,gotSt=false,sendT=0,cbs=[],leaderId='',cnt=0,stSeq=0,
-        calling={},pend={},retr={},pmute={},call={on:false,starting:false,mute:false,stream:null,peers:{},err:'',fix:false,solo:false},micWait=false,kmSnap=null,vkey='',soloOff=false,soloOk=false,
+        calling={},pend={},retr={},pmute={},call={on:false,starting:false,mute:false,stream:null,peers:{},err:'',fix:false,solo:false,listen:false},micWait=false,kmSnap=null,vkey='',soloOff=false,soloOk=false,
         micAsk=null,TST={on:false,wait:false,stream:null,tm:0,err:'',fix:false},LV={ctx:null,an:null,buf:null,src:null,key:null,sm:0,heard:0,t0:0},SC={run:false,steps:[],verdict:'',vk:''},lvIdle=false;
     var STUN=[{urls:'stun:stun.l.google.com:19302'},{urls:'stun:stun1.l.google.com:19302'}],ICE={iceServers:STUN.slice()},RLY={n:0,at:0,busy:false,cbs:[],err:''};
     try{soloOk=LS.getItem('lupik.solo.mic')==='1'}catch(e){}
@@ -6266,6 +6268,7 @@ var STN=/*STN*/[
     }
     var autoPid='';
     function callJoin(){
+      if(call.on&&call.listen&&!call.starting)callLeave(true);      /* слушали без микрофона: пробуем зайти заново, уже с микрофоном */
       if(call.on||call.starting)return;
       testStop();
       var solo=!pid&&Comp.active().length>0;
@@ -6276,13 +6279,24 @@ var STN=/*STN*/[
       call.starting=true;call.err='';call.fix=false;micWait=true;fire();
       if(!post('micCheck')){micWait=false;gum()}
     }
+    /* микрофона нет, он занят или не разрешён: в звонок отряда всё равно входим, чтобы слышать остальных.
+       Звук от вас при этом не идёт; «Включить звонок снова» или кнопка микрофона пробуют ещё раз */
+    var LISTEN_NOTE=' Вы слышите отряд, но вас не слышно.';
+    function joinListen(err,fix){
+      call.starting=false;call.on=true;call.listen=true;call.mute=false;micWait=false;
+      call.err=err+LISTEN_NOTE;call.fix=!!fix;
+      loadIce(function(){if(call.on&&!call.solo)bc({t:'cj'})});
+      fire();
+    }
     function micStatus(st){
       if(micAsk){var ma=micAsk;micAsk=null;if(st==='ok')ma.go();else ma.fail(st==='restricted'?'restricted':'denied');return}
       if(!micWait)return;micWait=false;
       if(st==='ok'){gum();return}
+      var me0=st==='restricted'?'Микрофон на этом устройстве запретили настройки системы (например, экранное время).':'Система не пускает ЛУПИК к микрофону. Откройте настройки и включите ЛУПИК в списке «Микрофон». Если он уже включён, нажмите «Сбросить разрешение».';
+      if(call.starting&&!call.solo&&pid){joinListen(me0,st!=='restricted');return}
       if(call.solo)soloOff=true;
       call.starting=false;kmSnap=null;call.fix=(st!=='restricted');
-      call.err=st==='restricted'?'Микрофон на этом устройстве запретили настройки системы (например, экранное время).':'Система не пускает ЛУПИК к микрофону. Откройте настройки и включите ЛУПИК в списке «Микрофон». Если он уже включён, нажмите «Сбросить разрешение».';
+      call.err=me0;
       fire();
     }
     /* запасной канал: адреса и ключи приходят с сервера (закрытая таблица в Supabase). В программе и в GitHub их нет.
@@ -6322,7 +6336,12 @@ var STN=/*STN*/[
         if(call.solo){soloOk=true;try{LS.setItem('lupik.solo.mic','1')}catch(e){}}else loadIce(function(){if(call.on&&!call.solo)bc({t:'cj'})});
         fire();
       }).catch(function(e){
-        var n=e&&e.name;if(call.solo)soloOff=true;call.starting=false;kmSnap=null;
+        var n=e&&e.name,fx=(n==='NotAllowedError'||n==='SecurityError');
+        if(call.starting&&!call.solo&&pid){
+          joinListen(fx?'Окно не получило микрофон. Нажмите «Сбросить разрешение» и разрешите ещё раз.':(n==='NotFoundError'||n==='OverconstrainedError'?'Микрофон не найден. Подключите его и нажмите «Включить звонок снова».':'Не получилось включить микрофон.'),fx);
+          return;
+        }
+        if(call.solo)soloOff=true;call.starting=false;kmSnap=null;
         call.fix=(n==='NotAllowedError'||n==='SecurityError');
         call.err=call.fix?'Окно не получило микрофон. Нажмите «Сбросить разрешение» и разрешите ещё раз.':(n==='NotFoundError'||n==='OverconstrainedError'?'Микрофон не найден. Подключите его и попробуйте ещё раз.':'Не получилось включить микрофон.');
         fire();
@@ -6525,7 +6544,8 @@ var STN=/*STN*/[
       Object.keys(call.peers).forEach(closePeer);
       camOff(true);vid.peer={};
       if(call.stream)call.stream.getTracks().forEach(function(t){try{t.stop()}catch(e){}});
-      call.stream=null;call.on=false;call.starting=false;call.mute=false;call.solo=false;micWait=false;pend={};retr={};
+      if(call.listen){call.err='';call.fix=false}
+      call.stream=null;call.on=false;call.listen=false;call.starting=false;call.mute=false;call.solo=false;micWait=false;pend={};retr={};
       try{if(kmSnap){var ks=kmSnap;kmSnap=null;Comp.restoreMute(ks)}}catch(e){}
       if(!silent||joined)bc({t:'cl'});
       fire();
@@ -6584,7 +6604,7 @@ var STN=/*STN*/[
       fire();
     }
     function camReset(){vid.wait=true;vid.err='';vid.fix=false;fire();if(!post('camReset')){vid.wait=false;fire()}}
-    function micToggle(){if(!call.on)return;call.mute=!call.mute;applyMute();fire()}
+    function micToggle(){if(!call.on)return;if(call.listen){callJoin();return}call.mute=!call.mute;applyMute();fire()}
     function stats(){
       Object.keys(call.peers).forEach(function(id){
         var P=call.peers[id];if(!P||!P.pc.getStats)return;
@@ -6617,10 +6637,10 @@ var STN=/*STN*/[
       var p=party(),nm={},ps=[],others=0,who=[];
       if(p)p.members.forEach(function(m){nm[m.id]=m.nick});
       if(call.on){
-        ps.push({id:me(),nick:nm[me()]||'Вы',me:true,txt:call.mute?'микрофон выключен':'вы в звонке',speak:false,cam:vid.on});
+        ps.push({id:me(),nick:nm[me()]||'Вы',me:true,txt:(call.mute||call.listen)?'микрофон выключен':'вы в звонке',speak:false,cam:vid.on});
         Object.keys(calling).forEach(function(id){if(id===me()||!nm[id])return;var P=call.peers[id];ps.push({id:id,nick:nm[id],me:false,txt:qual(P),speak:!!(P&&P.st==='ok'&&P.lvl>.02),cam:!!(vid.peer[id]&&P&&P.vstream)})});
       }else Object.keys(calling).forEach(function(id){if(nm[id]){others++;who.push(nm[id])}});
-      return {ch:status,why:why,on:call.on,starting:call.starting,mute:call.mute,err:call.err,fix:call.fix,cam:vid.on,camWait:vid.wait,camErr:vid.err,camFix:vid.fix,people:ps,others:others,who:who,test:TST.on,testWait:TST.wait,testErr:TST.err,testFix:TST.fix,sc:SC};
+      return {ch:status,why:why,on:call.on,starting:call.starting,mute:!!(call.mute||call.listen),listen:call.listen,err:call.err,fix:call.fix,cam:vid.on,camWait:vid.wait,camErr:vid.err,camFix:vid.fix,people:ps,others:others,who:who,test:TST.on,testWait:TST.wait,testErr:TST.err,testFix:TST.fix,sc:SC};
     }
     /* раз в секунду: подгонка, пульс эфира, опрос связи, «в звонке» у друзей протухает через 30 секунд */
     function tick(){
@@ -6663,7 +6683,9 @@ var STN=/*STN*/[
         lead=nl;
         if(lead){
           try{if(gotSt)Comp.adopt();else Comp.remote(null)}catch(e){}
-          try{Radio.follow(false,true)}catch(e){}
+          /* лидер вышел, и я остался в отряде один: общему радио слушать некому и вести некого, оно выключается.
+             Если в отряде ещё есть люди, эфир не обрывается, дальше веду я */
+          try{Radio.follow(false,!!(p&&p.members&&p.members.length>1))}catch(e){}
           sendSt();
         }else{
           gotSt=false;
@@ -6704,7 +6726,7 @@ var STN=/*STN*/[
       checkHide:function(){if(!SC.run){SC={run:false,steps:[],verdict:'',vk:''};fire()}},
       camToggle:camToggle,camOff:function(){camOff()},camStatus:camStatus,camReset:camReset,camSettings:function(){post('camSettings')},
       /* для окна видеозвонка: свой звук и видео, звук и видео каждого участника */
-      media:function(){var r={local:(call.on&&call.stream)?call.stream:null,mute:call.mute,cam:vid.stream,peers:{}};Object.keys(call.peers).forEach(function(i){var P=call.peers[i];r.peers[i]={a:(P.audio&&P.audio.srcObject)||null,v:P.vstream||null,cam:!!vid.peer[i],st:P.st}});return r},
+      media:function(){var r={local:(call.on&&call.stream)?call.stream:null,mute:!!(call.mute||call.listen),cam:vid.stream,peers:{}};Object.keys(call.peers).forEach(function(i){var P=call.peers[i];r.peers[i]={a:(P.audio&&P.audio.srcObject)||null,v:P.vstream||null,cam:!!vid.peer[i],st:P.st}});return r},
       callJoin:callJoin,callLeave:function(){if(call.solo)soloOff=true;callLeave(false)},solo:function(){return call.solo},relay:function(){return {n:RLY.n,err:RLY.err,ice:ICE.iceServers.length}},loadIce:loadIce,micToggle:micToggle,testMic:testMic,selfCheck:selfCheck,
       /* потоки звука для «слуха» кентов: свой микрофон (если не заглушён) и голоса участников (кроме тех, кого вы заглушили) */
       streams:function(){var r={local:null,peers:[]};if(call.on&&call.stream&&!call.mute)r.local=call.stream;Object.keys(call.peers).forEach(function(i){var P=call.peers[i];if(P&&P.audio&&P.audio.srcObject&&!pmute[i])r.peers.push({id:i,s:P.audio.srcObject})});return r},peerMute:function(id,v){pmute[id]=!!v;var P=call.peers[id];if(P&&P.audio)P.audio.muted=!!v},peerMuted:function(id){return !!pmute[id]},micStatus:micStatus,
@@ -7165,7 +7187,7 @@ var STN=/*STN*/[
       SUB.textContent='в звонке: '+(1+d.men.length+d.kents.length);
       if(camAuto&&d.on&&!demo){camAuto=false;if(!d.me.cam&&!d.camWait){try{Net.camToggle()}catch(e){}}}
     }
-    function open(){
+    function open(noCam){
       var d=data();
       if(isOpen||!d)return;
       try{Chat.close()}catch(e){}
@@ -7173,7 +7195,7 @@ var STN=/*STN*/[
       isOpen=true;key='';W.style.setProperty('--ring',acc());
       app.classList.add('vcopen');W.setAttribute('aria-hidden','false');
       render();syncBtn();
-      if(!demo){camAuto=true;render()}
+      if(!demo){camAuto=(noCam!==true);render()}      /* при открытии «сами» камера не включается: её включают кнопкой */
       if(!raf)raf=requestAnimationFrame(frame);
     }
     function close(){
@@ -7226,6 +7248,17 @@ var STN=/*STN*/[
     $('vcBack').addEventListener('click',function(e){e.stopPropagation();close()});
     document.addEventListener('keydown',function(e){if(e.key==='Escape'&&isOpen)close()});
     var vb=$('cmpMenuVid');if(vb)vb.addEventListener('click',function(e){e.stopPropagation();toggle()});
+    /* кто-то в звонке включил камеру: окно видеозвонка открывается и у остальных. Их собственная камера при этом сама не включается */
+    var seenCam={};
+    try{Net.onChange(function(){
+      var v=null,ps,i,now={},fresh=false;
+      if(demo)return;
+      try{v=Net.view()}catch(e){}
+      ps=(v&&v.on&&v.people)||[];
+      for(i=0;i<ps.length;i++)if(!ps[i].me&&ps[i].cam){now[ps[i].id]=1;if(!seenCam[ps[i].id])fresh=true}
+      seenCam=now;
+      if(fresh&&!isOpen&&!docked)open(true);
+    })}catch(e){}
     try{Net.onChange(function(){
       var d;
       if(!isOpen&&!docked)return;
@@ -8123,18 +8156,33 @@ var STN=/*STN*/[
       var h=Math.floor(m/60);if(h<24)return h+' ч назад';
       var d=new Date(ts);return ('0'+d.getDate()).slice(-2)+'.'+('0'+(d.getMonth()+1)).slice(-2);
     }
+    /* заявка в друзья, «теперь друзья» и приглашение в отряд открывают нужный раздел связи */
+    function goTab(n){var d=String((n&&n.id)||'');return /^(fr|fa)/.test(d)?'people':(/^inv/.test(d)?'squad':'')}
     function render(){
       var box=$('nList'),i,h='';
       if(!list.length){box.innerHTML='<div class="nempty">Пока ничего нового. Награды и новые вкусы будут появляться здесь.</div>';return}
       for(i=list.length-1;i>=0;i--){
         var n=list[i],e=document.createElement('div');
-        h+='<div class="nit'+(n.n?' new':'')+'"><i class="ni"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">'+(G[n.k]||G.rew)+'</svg></i><div class="nb"><div class="nt"></div><em>'+ago(n.ts)+'</em></div></div>';
+        var go=goTab(n);
+        h+='<div class="nit'+(n.n?' new':'')+(go?' go':'')+'"'+(go?' data-go="'+go+'" role="button" tabindex="0"':'')+'><i class="ni"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">'+(G[n.k]||G.rew)+'</svg></i><div class="nb"><div class="nt"></div><em>'+ago(n.ts)+'</em></div></div>';
       }
       box.innerHTML=h;
       var ts=box.querySelectorAll('.nt');
       for(i=0;i<ts.length;i++)ts[i].textContent=list[list.length-1-i].t;     /* текст кладём как текст, не как разметку */
     }
     $('nClr').addEventListener('click',function(e){e.stopPropagation();list=[];save();badge();render()});
+    function goNote(e){
+      var it=e.target&&e.target.closest?e.target.closest('.nit.go'):null,tb;
+      if(!it)return;
+      if(e.type==='keydown'&&e.key!=='Enter'&&e.key!==' ')return;
+      e.preventDefault();e.stopPropagation();
+      tb=it.getAttribute('data-go');
+      try{updOpen(false)}catch(x){}
+      var ok=false;try{ok=Hud.on()&&Hud.msgTab(tb)}catch(x){}
+      if(!ok){try{Chat.open(tb)}catch(x){}}
+    }
+    $('nList').addEventListener('click',goNote);
+    $('nList').addEventListener('keydown',goNote);
     badge();render();
     return {
       add:function(t,k,id){
@@ -8391,7 +8439,7 @@ var STN=/*STN*/[
   Ex.check(false);
 
   /* ───── обновление программы ───── */
-  var U={cur:'2.62',build:0,configured:true,st:'idle',ver:'',msg:'',silent:false,ph:'dl',t0:0,got:0,tot:0,est:0};
+  var U={cur:'2.64',build:0,configured:true,st:'idle',ver:'',msg:'',silent:false,ph:'dl',t0:0,got:0,tot:0,est:0};
   /* полоса хода обновления: скачивание 0–40 %, сборка 40–95 %, установка 100 % */
   function mb(n){var v=n/1e6;return (v>=10?String(Math.round(v)):v.toFixed(1)).replace('.',',')}
   function secTxt(n){n=Math.max(1,Math.round(n));return n>=90?('около '+Math.round(n/60)+' мин'):('около '+n+' сек')}
@@ -8621,7 +8669,9 @@ var STN=/*STN*/[
     function posOf(id){var m=String(ART_POS[id]||'50% 38%').match(/([\d.]+)%\s+([\d.]+)%/);return m?[+m[1]/100,+m[2]/100]:[.5,.38]}
     function rr(c,x,y,w,h,r){c.beginPath();c.moveTo(x+r,y);c.arcTo(x+w,y,x+w,y+h,r);c.arcTo(x+w,y+h,x,y+h,r);c.arcTo(x,y+h,x,y,r);c.arcTo(x,y,x+w,y,r);c.closePath()}
     function dotCol(){var st=app.getAttribute('data-state');return st==='running'?'#3ba55d':(st==='starting'||st==='stopping'?'#f0b232':(st==='warn'||st==='error'?'#f23f43':'#80848e'))}
-    function nameOf(){var f=F();return s.nick||(f?f.n:'Гость')}
+    /* пока своё имя в профиле не вписано, показываем ник аккаунта, а не название фракции */
+    function accNick(){try{var w=Acc.who();return w&&w.nick?String(w.nick):''}catch(e){return ''}}
+    function nameOf(){var f=F();return s.nick||accNick()||(f?f.n:'Гость')}
     /* код для друзей показан под ником; пока вы не вошли в аккаунт, его нет и строка скрыта */
     function codeSync(){
       var c='';try{c=(Soc.state()||{}).code||''}catch(e){}
@@ -8761,7 +8811,7 @@ var STN=/*STN*/[
       try{pr=f?Fac.prog():null}catch(e){}
       /* размер плашки на экране: когда окно растягивается и плашка становится больше, её надо нарисовать заново, иначе картинка растягивается и мылится */
       try{var pc=$('prPlate'),pq=pc.getBoundingClientRect();pz=Math.round(pq.width)+'x'+Math.round(pq.height)}catch(e){}
-      return JSON.stringify([pz,document.documentElement.getAttribute('data-theme'),s.nick,s.av,s.avImg.length,s.ban,s.banImg.length,s.bfx,s.afx,s.online,s.online?app.getAttribute('data-state'):'',f?f.id:'',li.l,pr?pr.frac.toFixed(3):0,fitHex(),imgKey()]);
+      return JSON.stringify([pz,document.documentElement.getAttribute('data-theme'),s.nick,accNick(),s.av,s.avImg.length,s.ban,s.banImg.length,s.bfx,s.afx,s.online,s.online?app.getAttribute('data-state'):'',f?f.id:'',li.l,pr?pr.frac.toFixed(3):0,fitHex(),imgKey()]);
     }
     function resetBase(){pBaseC={}}
 
@@ -8819,7 +8869,7 @@ var STN=/*STN*/[
       };
       fr.onerror=function(){toast('Не получилось прочитать файл')};fr.readAsDataURL(file);
     }
-    function tagText(f,l){var p=Fac.pres(l);return (s.nick?f.n+' · ':'')+Fac.rank(l)+(p?' · престиж '+p+'★':'')+' · уровень '+Fac.dl(l)}
+    function tagText(f,l){var p=Fac.pres(l);return ((s.nick||accNick())?f.n+' · ':'')+Fac.rank(l)+(p?' · престиж '+p+'★':'')+' · уровень '+Fac.dl(l)}
     function render(){
       var f=F();if(!f)return;
       buildTiles();sane();
@@ -10662,7 +10712,7 @@ var STN=/*STN*/[
       setTimeout(step,900);setInterval(step,10500);
     }
     else if(demo.indexOf('upd')===0){
-      U.cur='2.61';U.ver='2.62';U.configured=(demo!=='updunconf');
+      U.cur='2.63';U.ver='2.64';U.configured=(demo!=='updunconf');
       if(demo==='updavailon'){ui='starting';api.onStatus(base)}
       if(demo==='updnone'){U.st='none'}
       else if(demo==='updavail'||demo==='updavailon'){U.st='avail'}
